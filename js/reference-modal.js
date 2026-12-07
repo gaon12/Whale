@@ -139,11 +139,6 @@
 		);
 		popover.style.left = `${left}px`;
 		popover.style.top = `${top}px`;
-		popover.dataset.placement = above ? 'above' : 'below';
-		popover.style.setProperty(
-			'--whale-reference-arrow-left',
-			`${Math.max(12, Math.min(anchor.left + anchor.width / 2 - left, box.width - 12))}px`,
-		);
 	};
 
 	const showReference = (link) => {

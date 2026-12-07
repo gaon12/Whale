@@ -4,6 +4,16 @@ Whale shows the text of a footnote when a reader clicks its number. On desktop,
 hovering over the number or focusing it with the keyboard also opens the popup.
 At viewport widths below 1024px, a click opens a centered dialog instead.
 
+## Appearance
+
+Use a plain surface with square corners and a thin border. Show the note as
+`[number] text`. Do not add a shadow, a speech-bubble arrow, a visible heading,
+or a decorative icon. On mobile, keep the full-width close button below the
+note. Keep the theme colors, readable links, and keyboard focus indicators.
+
+The popup is a short reading aid. Its border separates the note from the
+article without making it look like a raised card.
+
 ## Editor support
 
 The same behavior works in the full-page edit preview and the preview pane

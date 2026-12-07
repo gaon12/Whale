@@ -35,7 +35,8 @@ before decoration.
   enough to avoid wrapping one character per line.
 - At widths of 1024px and above, show footnotes in a small popup near their
   number. On smaller screens, use a centered dialog. Show `[number] text`
-  on a white surface with a thin border. Put a full-width gray close button
+  on a white surface with square corners and a thin border. Do not use a
+  shadow or a speech-bubble arrow. Put a full-width gray close button
   below the text on mobile. Do not add a visible title or a decorative icon.
   Support links inside notes, repeated notes, and keyboard controls.
   Footnotes must also work in full-page and split editor previews. Read the

@@ -181,28 +181,9 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	width: max-content;
 	max-width: ~"min(40rem, calc(100vw - 1rem))";
 	border: 1px solid var(--whale-border-strong-color);
-	border-radius: 3px;
+	border-radius: 0;
 	background: var(--whale-surface-elevated-color);
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-}
-
-.Whale .whale-reference-popover::after {
-	content: "";
-	position: absolute;
-	left: var(--whale-reference-arrow-left);
-	bottom: -5px;
-	width: 8px;
-	height: 8px;
-	border-right: 1px solid var(--whale-border-strong-color);
-	border-bottom: 1px solid var(--whale-border-strong-color);
-	background: var(--whale-surface-elevated-color);
-	transform: translateX(-50%) rotate(45deg);
-}
-
-.Whale .whale-reference-popover[data-placement="below"]::after {
-	top: -5px;
-	bottom: auto;
-	transform: translateX(-50%) rotate(225deg);
+	box-shadow: none;
 }
 
 .Whale .whale-reference-modal.is-open {
@@ -220,7 +201,7 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 .Whale .whale-reference-modal-content {
 	max-height: ~"calc(100dvh - 2rem)";
 	overflow: hidden;
-	border-radius: 3px;
+	border-radius: 0;
 	box-shadow: none;
 }
 
