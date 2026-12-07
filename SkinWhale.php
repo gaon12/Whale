@@ -293,6 +293,7 @@ class SkinWhale extends SkinMustache {
 			$title && $title->getNamespace() !== NS_SPECIAL
 		) {
 			$modules[] = 'skins.whale.references';
+			$modules[] = 'skins.whale.codeCopy';
 		}
 		if ( $action === 'view' && $title && $title->getNamespace() !== NS_SPECIAL ) {
 			$modules[] = 'skins.whale.articlejs';

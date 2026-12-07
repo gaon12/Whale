@@ -1369,11 +1369,14 @@ assertIncludes(
 );
 assertIncludes(codeCopy, 'createCopyToolbar', 'Code block toolbar structure');
 if (
-	!skin.ResourceModules['skins.whale.articlejs'].scripts.includes(
-		'js/code-copy.js',
+	skin.ResourceModules['skins.whale.codeCopy'].scripts !== 'js/code-copy.js' ||
+	!skin.ResourceModules['skins.whale.articlejs'].dependencies.includes(
+		'skins.whale.codeCopy',
 	)
 ) {
-	throw new Error('Article resources should load code block copy controls.');
+	throw new Error(
+		'Article resources should depend on the shared code copy module.',
+	);
 }
 assertIncludes(
 	skinTemplate,

@@ -9,6 +9,29 @@ div.mw-highlight { position: relative; display: flow-root; margin: 1em 0; }
 .mw-highlight pre { margin: 0; tab-size: 4; }
 `;
 
+const installCopyControls = async (page) => {
+	await page.evaluate(() => {
+		const contentHooks = [];
+		window.mw = {
+			message: (key) => ({ text: () => key }),
+			hook: () => ({ add: (callback) => contentHooks.push(callback) }),
+		};
+		window.updateCodePreview = (content) => {
+			for (const callback of contentHooks) {
+				callback([content]);
+			}
+		};
+	});
+	await page.addScriptTag({ path: 'js/common.js' });
+	await page.evaluate(() => {
+		window.whale.copyText = async (text) => {
+			window.lastCopiedCode = text;
+			return true;
+		};
+	});
+	await page.addScriptTag({ path: 'js/code-copy.js' });
+};
+
 for (const width of [390, 1440]) {
 	for (const dark of [false, true]) {
 		for (const enhanced of [false, true]) {
@@ -32,20 +55,7 @@ console.log(answer);</pre></div>
 				await page.addStyleTag({ content: await skinStyles() });
 				await page.addStyleTag({ content: syntaxHighlightStyles });
 				if (enhanced) {
-					await page.evaluate(() => {
-						window.mw = {
-							message: (key) => ({ text: () => key }),
-							hook: () => ({ add: () => {} }),
-						};
-					});
-					await page.addScriptTag({ path: 'js/common.js' });
-					await page.evaluate(() => {
-						window.whale.copyText = async (text) => {
-							window.lastCopiedCode = text;
-							return true;
-						};
-					});
-					await page.addScriptTag({ path: 'js/code-copy.js' });
+					await installCopyControls(page);
 				}
 				for (const id of ['highlighted', 'numbered']) {
 					const block = page.locator(`#${id}`);
@@ -92,3 +102,49 @@ console.log(answer);</pre></div>
 		}
 	}
 }
+
+test('viewer and editor previews share copy controls after the split preview updates', async ({
+	page,
+}) => {
+	const code =
+		'<div class="mw-highlight mw-highlight-lang-javascript"><pre>const answer = 42;</pre></div>';
+	const markup = await renderSkin({
+		'html-title': 'Code previews',
+		'html-body-content': `<div id="mw-content-text">
+			<div id="viewer" class="mw-parser-output">${code}</div>
+			<div id="wikiPreview"><div class="mw-parser-output">${code}</div></div>
+			<div class="ext-WikiEditor-realtimepreview-preview"><div class="mw-parser-output">${code}</div></div>
+		</div>`,
+	});
+	await page.setContent(`<body class="Whale">${markup}</body>`);
+	await page.addStyleTag({ content: await skinStyles() });
+	await page.addStyleTag({ content: syntaxHighlightStyles });
+	await installCopyControls(page);
+	const viewer = page.locator('#viewer');
+	const full = page.locator('#wikiPreview');
+	const split = page.locator('.ext-WikiEditor-realtimepreview-preview');
+	for (const surface of [viewer, full, split]) {
+		await expect(surface.locator('.whale-code-toolbar')).toHaveCount(1);
+		await expect(surface.getByRole('button')).toHaveText('whale-code-copy');
+	}
+	const toolbarHtml = await viewer.locator('.whale-code-toolbar').innerHTML();
+	expect(await full.locator('.whale-code-toolbar').innerHTML()).toBe(
+		toolbarHtml,
+	);
+	expect(await split.locator('.whale-code-toolbar').innerHTML()).toBe(
+		toolbarHtml,
+	);
+	await split.evaluate((node) => {
+		node.innerHTML =
+			'<div class="mw-parser-output"><div class="mw-highlight mw-highlight-lang-python"><pre>print("updated preview")</pre></div></div>';
+		window.updateCodePreview(node);
+		window.updateCodePreview(node);
+	});
+	await expect(split.locator('.whale-code-toolbar')).toHaveCount(1);
+	await split.getByRole('button').click();
+	await expect(split.getByRole('button')).toHaveText('whale-code-copied');
+	expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
+		'print("updated preview")',
+	);
+	await expect(viewer.locator('pre')).toHaveText('const answer = 42;');
+});

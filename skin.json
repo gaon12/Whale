@@ -151,25 +151,28 @@
 			"dependencies": ["mediawiki.cookie", "skins.whale.common"]
 		},
 		"skins.whale.articlejs": {
-			"scripts": [
-				"js/share-button.js",
-				"js/external-link-warning.js",
-				"js/code-copy.js"
-			],
+			"scripts": ["js/share-button.js", "js/external-link-warning.js"],
 			"messages": [
 				"whale-share-copied",
 				"whale-external-link-show-decoded",
-				"whale-external-link-show-original",
-				"whale-code-copy",
-				"whale-code-copied",
-				"whale-code-copy-failed"
+				"whale-external-link-show-original"
 			],
 			"dependencies": [
 				"mediawiki.cookie",
 				"skins.whale.common",
 				"skins.whale.layoutjs",
-				"skins.whale.references"
+				"skins.whale.references",
+				"skins.whale.codeCopy"
 			]
+		},
+		"skins.whale.codeCopy": {
+			"scripts": "js/code-copy.js",
+			"messages": [
+				"whale-code-copy",
+				"whale-code-copied",
+				"whale-code-copy-failed"
+			],
+			"dependencies": "skins.whale.common"
 		},
 		"skins.whale.references": {
 			"scripts": "js/reference-modal.js",

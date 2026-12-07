@@ -31,16 +31,20 @@ $moduleSkin = new class extends SkinWhale {
 foreach ( [ 'view', 'edit', 'submit' ] as $action ) {
 	$moduleSkin->testAction = $action;
 	$modules = $moduleSkin->getWhaleClientModules();
-	if ( !in_array( 'skins.whale.references', $modules, true ) ) {
-		throw new RuntimeException( "Cite previews must load in the $action action." );
+	foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
+		if ( !in_array( $module, $modules, true ) ) {
+			throw new RuntimeException( "The $action action must load $module for previews." );
+		}
 	}
 	if ( in_array( 'skins.whale.articlejs', $modules, true ) !== ( $action === 'view' ) ) {
 		throw new RuntimeException( 'Edit previews must not load unrelated view-only article behavior.' );
 	}
 }
 $moduleSkin->testAction = 'history';
-if ( in_array( 'skins.whale.references', $moduleSkin->getWhaleClientModules(), true ) ) {
-	throw new RuntimeException( 'Page history does not need Cite preview behavior.' );
+foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
+	if ( in_array( $module, $moduleSkin->getWhaleClientModules(), true ) ) {
+		throw new RuntimeException( "Page history does not need $module." );
+	}
 }
 $renderer = new WhaleRenderer( $skin );
 $account = new WhaleAccountRenderer( $skin );

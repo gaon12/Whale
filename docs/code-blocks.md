@@ -21,6 +21,20 @@ The rule works without JavaScript and is more specific than Whale's ordinary
 `pre` rule. It does not change spacing around plain preformatted text or inline
 code. The copy toolbar remains a separate control above the code.
 
+## Copy controls in editor previews
+
+The article viewer, full-page edit preview, and split editor preview use the
+same copy toolbar. `SkinWhale.php` loads the separate `skins.whale.codeCopy`
+module for `view`, `edit`, and `submit`. The view-only article module depends
+on it, so the viewer still waits for copy controls before it reports ready.
+
+`js/code-copy.js` prepares the initial code blocks and listens to the
+`wikipage.content` hook. When WikiEditor replaces its preview after an edit,
+the hook adds a copy toolbar to the new code blocks. Repeating the hook does
+not add duplicate toolbars. A copy action reads the code from its own block,
+so a preview can be copied without using stale code from the viewer or another
+preview pane.
+
 ## Validation
 
 Run formatting and lint checks first:
@@ -28,12 +42,15 @@ Run formatting and lint checks first:
 ```powershell
 npm run format:check
 npm run lint
+php vendor/squizlabs/php_codesniffer/bin/phpcs -p -s
 ```
 
 Then run the checks and browser tests:
 
 ```powershell
 npm test
+composer test
+composer analyse
 $env:WHALE_BROWSER_CHANNEL = 'msedge'
 npx playwright test tests/browser/code-blocks.spec.mjs
 ```
@@ -43,3 +60,6 @@ They check both edges of ordinary and numbered code blocks, with and without
 copy controls, at mobile and desktop widths in light and dark themes. They also
 check that plain `pre` margins stay unchanged and that copying still uses only
 the code text. The tests do not run the SyntaxHighlight parser itself.
+An editor fixture also checks matching viewer and preview controls, updated
+preview text, and repeated content hooks. PHP tests check that edit and submit
+actions load the copy module. The fixture does not run the WikiEditor extension.

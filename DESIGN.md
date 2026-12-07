@@ -76,3 +76,5 @@ skin layout.
 Code blocks must not show empty strips caused by margins inside a highlighted
 code wrapper. Keep spacing outside SyntaxHighlight's wrapper and padding inside
 the code. See [Code blocks](docs/code-blocks.md) for the layout rule and checks.
+Use the same code copy toolbar in the article viewer and editor previews,
+including split previews that update while the user types.
