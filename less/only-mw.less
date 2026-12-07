@@ -343,6 +343,12 @@
 	line-height: 1.55;
 }
 
+/* SyntaxHighlight owns the outer spacing. Keep pre margins inside its box at zero,
+   even before copy controls load or when an editor preview has no copy controls. */
+.Whale .content-wrapper .whale-content .whale-content-main .mw-highlight pre {
+	margin: 0;
+}
+
 .Whale .content-wrapper .whale-content .whale-content-main pre code {
 	padding: 0;
 	border: 0;

@@ -72,3 +72,7 @@ Check light and dark themes, long section lists, wrapped categories, infoboxes,
 and overlap between fixed navigation and page tools. When comparing screens,
 separate differences caused by content length from differences caused by the
 skin layout.
+
+Code blocks must not show empty strips caused by margins inside a highlighted
+code wrapper. Keep spacing outside SyntaxHighlight's wrapper and padding inside
+the code. See [Code blocks](docs/code-blocks.md) for the layout rule and checks.
