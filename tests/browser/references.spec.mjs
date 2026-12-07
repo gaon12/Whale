@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { createServer } from 'node:http';
+import { expect, test } from '@playwright/test';
 import { renderSkin, skinStyles } from './helpers.mjs';
 
 let fixtureMarkup = '';
@@ -265,4 +265,132 @@ test('mobile focus stays in the modal and dismissing the backdrop restores the s
 	await page.mouse.click(4, 4);
 	await expect(modal).toBeHidden();
 	await expect(source).toBeFocused();
+});
+
+const splitPreviewFixture = async (page) => {
+	await fixture(page);
+	await page.evaluate(() => {
+		history.replaceState(null, '', '?action=edit&section=0');
+		const article = document.getElementById('whale-article');
+		const original = article.querySelector('.mw-parser-output');
+		const preview = document.createElement('div');
+		preview.className = 'ext-WikiEditor-realtimepreview-preview';
+		preview.style.cssText = 'height:500px;overflow:auto;padding:0 6px';
+		preview.append(original.cloneNode(true));
+		preview.querySelector('.reference-text').textContent =
+			'분할 미리보기에서 갱신한 각주입니다.';
+		const full = document.createElement('div');
+		full.id = 'wikiPreview';
+		full.hidden = true;
+		full.append(original);
+		const panes = document.createElement('div');
+		panes.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:16px';
+		const editor = document.createElement('textarea');
+		editor.setAttribute('aria-label', '문서 편집');
+		editor.value =
+			'본문<ref>분할 미리보기에서 갱신한 각주입니다.</ref>\n<references />';
+		panes.append(editor, preview);
+		article.replaceChildren(full, panes);
+		window.mw.config = { get: () => 'Page' };
+		window.mw.util = { getUrl: () => '/w/index.php?title=Page' };
+	});
+};
+
+test('split editor preview resolves its own notes after dynamic refresh and preserves the edit position', async ({
+	page,
+}) => {
+	await splitPreviewFixture(page);
+	const pane = page.locator('.ext-WikiEditor-realtimepreview-preview');
+	const trigger = pane.locator('#cite_ref-first a');
+	const popup = page.locator('#whale-reference-popover');
+	const scrollBefore = await page.evaluate(() => window.scrollY);
+	await trigger.click();
+	await expect(popup).toBeVisible();
+	await expect(popup).toContainText('[1] 분할 미리보기에서 갱신한 각주입니다.');
+	await expect(popup).not.toContainText('첫 번째 각주입니다.');
+	expect(new URL(page.url()).hash).toBe('');
+	expect(await pane.evaluate((node) => node.scrollTop)).toBe(0);
+	expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
+	await page.keyboard.press('Escape');
+	await pane.evaluate((node) => {
+		node.innerHTML = node.innerHTML.replace(
+			'분할 미리보기에서 갱신한 각주입니다.',
+			'다시 입력한 최신 각주입니다.',
+		);
+	});
+	await trigger.click();
+	await expect(popup).toContainText('[1] 다시 입력한 최신 각주입니다.');
+	await page.keyboard.press('Escape');
+	await pane.locator('#cite_ref-second a').click();
+	await expect(popup).toContainText(
+		'[2] 두 번째 각주는 다른 내용을 보여줍니다.',
+	);
+});
+
+test('preview parser URLs open notes but links to a different page keep native navigation', async ({
+	page,
+}) => {
+	await splitPreviewFixture(page);
+	const trigger = page.locator(
+		'.ext-WikiEditor-realtimepreview-preview #cite_ref-first a',
+	);
+	const popup = page.locator('#whale-reference-popover');
+	await trigger.evaluate((node) => {
+		node.href = '/w/index.php?title=Page#cite_note-first';
+	});
+	await trigger.click();
+	await expect(popup).toContainText('[1] 분할 미리보기에서 갱신한 각주입니다.');
+	expect(new URL(page.url()).searchParams.get('action')).toBe('edit');
+	await page.keyboard.press('Escape');
+	await trigger.evaluate((node) => {
+		node.href = '#cite_note-missing';
+	});
+	await trigger.click();
+	await expect(popup).toBeHidden();
+	expect(new URL(page.url()).hash).toBe('#cite_note-missing');
+	await trigger.evaluate((node) => {
+		node.href = '/wiki/Other#cite_note-first';
+	});
+	await trigger.click();
+	await expect(page).toHaveURL(`${fixtureBase}/wiki/Other#cite_note-first`);
+});
+
+test('whole-page edit previews resolve notes independently of the split preview', async ({
+	page,
+}) => {
+	await splitPreviewFixture(page);
+	await page.locator('#wikiPreview').evaluate((node) => {
+		node.hidden = false;
+	});
+	const popup = page.locator('#whale-reference-popover');
+	await page.locator('#wikiPreview #cite_ref-first a').click();
+	await expect(popup).toContainText('[1] 첫 번째 각주입니다.');
+	await expect(popup).not.toContainText('분할 미리보기에서 갱신한 각주');
+	await page.keyboard.press('Escape');
+	await page.locator('#wikiPreview #cite_ref-second a').click();
+	await expect(popup).toContainText(
+		'[2] 두 번째 각주는 다른 내용을 보여줍니다.',
+	);
+	expect(new URL(page.url()).hash).toBe('');
+});
+
+test('scrolling the preview dismisses its popup and an explicit note jump scrolls only that pane', async ({
+	page,
+}) => {
+	await splitPreviewFixture(page);
+	const pane = page.locator('.ext-WikiEditor-realtimepreview-preview');
+	const trigger = pane.locator('#cite_ref-first a');
+	const popup = page.locator('#whale-reference-popover');
+	await trigger.click();
+	await expect(popup).toBeVisible();
+	await pane.evaluate((node) => {
+		node.scrollTop = 10;
+	});
+	await expect(popup).toBeHidden();
+	await trigger.click();
+	const scrollBefore = await page.evaluate(() => window.scrollY);
+	await popup.getByRole('link', { name: '[1]', exact: true }).click();
+	await expect(popup).toBeHidden();
+	expect(await pane.evaluate((node) => node.scrollTop)).toBeGreaterThan(500);
+	expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
 });

@@ -289,6 +289,11 @@ class SkinWhale extends SkinMustache {
 		];
 		$title = $this->getTitle();
 		$action = $this->getRequest()->getVal( 'action', 'view' );
+		if ( in_array( $action, [ 'view', 'edit', 'submit' ], true ) &&
+			$title && $title->getNamespace() !== NS_SPECIAL
+		) {
+			$modules[] = 'skins.whale.references';
+		}
 		if ( $action === 'view' && $title && $title->getNamespace() !== NS_SPECIAL ) {
 			$modules[] = 'skins.whale.articlejs';
 		}

@@ -10,6 +10,38 @@ spl_autoload_register( static function ( string $name ) use ( $manifest ): void 
 } );
 
 $skin = ( new ReflectionClass( SkinWhale::class ) )->newInstanceWithoutConstructor();
+$moduleSkin = new class extends SkinWhale {
+	public string $testAction = 'view';
+
+	public function getTitle(): ?MediaWiki\Title\Title {
+		return new MediaWiki\Title\Title();
+	}
+
+	public function getRequest(): WebRequest {
+		return new class( $this->testAction ) extends WebRequest {
+			public function __construct( private string $action ) {
+			}
+
+			public function getVal( string $name, ?string $default = null ): ?string {
+				return $name === 'action' ? $this->action : $default;
+			}
+		};
+	}
+};
+foreach ( [ 'view', 'edit', 'submit' ] as $action ) {
+	$moduleSkin->testAction = $action;
+	$modules = $moduleSkin->getWhaleClientModules();
+	if ( !in_array( 'skins.whale.references', $modules, true ) ) {
+		throw new RuntimeException( "Cite previews must load in the $action action." );
+	}
+	if ( in_array( 'skins.whale.articlejs', $modules, true ) !== ( $action === 'view' ) ) {
+		throw new RuntimeException( 'Edit previews must not load unrelated view-only article behavior.' );
+	}
+}
+$moduleSkin->testAction = 'history';
+if ( in_array( 'skins.whale.references', $moduleSkin->getWhaleClientModules(), true ) ) {
+	throw new RuntimeException( 'Page history does not need Cite preview behavior.' );
+}
 $renderer = new WhaleRenderer( $skin );
 $account = new WhaleAccountRenderer( $skin );
 if ( $renderer->getLoginData() !== $account->getLoginData() ||

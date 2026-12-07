@@ -8,6 +8,8 @@
 		'aria-owns',
 	];
 	const desktop = window.matchMedia('(min-width: 1024px)');
+	const previewSelector =
+		'#wikiPreview, .ext-WikiEditor-realtimepreview-preview';
 	let activeReferenceTarget = null;
 	let activeTrigger = null;
 	let hideTimer = null;
@@ -21,15 +23,41 @@
 		try {
 			const url = new URL(href, window.location.href);
 			const current = new URL(window.location.href);
+			const preview = link.closest(previewSelector);
+			// Preview links can point to the article without action=edit.
+			// Ignore editor-only URL options when comparing links in a preview.
+			const normalizePageUrl = (destination) => {
+				const normalized = new URL(destination);
+				normalized.hash = '';
+				if (preview) {
+					for (const name of ['action', 'section', 'preview']) {
+						normalized.searchParams.delete(name);
+					}
+				}
+				normalized.searchParams.sort();
+				return normalized.href;
+			};
+			const destinations = [current];
+			const pageName = mw.config?.get('wgPageName');
+			if (preview && pageName && mw.util?.getUrl) {
+				destinations.push(new URL(mw.util.getUrl(pageName), current));
+			}
 			if (
 				!url.hash ||
 				url.origin !== current.origin ||
-				url.pathname !== current.pathname ||
-				url.search !== current.search
+				!destinations.some(
+					(destination) =>
+						normalizePageUrl(url) === normalizePageUrl(destination),
+				)
 			) {
 				return null;
 			}
-			const target = whale.getAnchorTarget(url.hash);
+			// Both preview panes can use the same footnote IDs.
+			// Search only the pane that contains the clicked link.
+			const scope = preview || document;
+			const target = scope.querySelector(
+				`#${CSS.escape(decodeURIComponent(url.hash.slice(1)))}`,
+			);
 			const source = target?.querySelector(
 				'.reference-text, .mw-reference-text',
 			);
@@ -231,7 +259,16 @@
 						},
 					}),
 				);
-				whale.scrollToTarget(activeReferenceTarget);
+				const preview = activeReferenceTarget.closest(
+					'.ext-WikiEditor-realtimepreview-preview',
+				);
+				if (preview) {
+					preview.scrollTop +=
+						activeReferenceTarget.getBoundingClientRect().top -
+						preview.getBoundingClientRect().top;
+				} else {
+					whale.scrollToTarget(activeReferenceTarget);
+				}
 				return;
 			}
 			const link = getReferenceLink(event.target);
@@ -249,7 +286,15 @@
 				hidePopover(true);
 			}
 		});
-		window.addEventListener('scroll', () => hidePopover(), { passive: true });
+		document.addEventListener(
+			'scroll',
+			(event) => {
+				if (!popover?.contains(event.target)) {
+					hidePopover();
+				}
+			},
+			{ capture: true, passive: true },
+		);
 		window.addEventListener('resize', () => hidePopover());
 		document.addEventListener(
 			'whale:openModal',

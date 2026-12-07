@@ -38,6 +38,10 @@ before decoration.
   on a white surface with a thin border. Put a full-width gray close button
   below the text on mobile. Do not add a visible title or a decorative icon.
   Support links inside notes, repeated notes, and keyboard controls.
+  Footnotes must also work in full-page and split editor previews. Read the
+  note from the same preview pane as the clicked number. Opening a note must
+  keep the editing position. Only an explicit click on the number inside the
+  popup should scroll to the note. See [Footnote previews](docs/reference-previews.md).
 - On the homepage, keep the author's two-column layout below a short welcome
   message. Separate sections with thin borders. Stack the columns only at
   widths of 640px and below. Keep the authored column structure, layout
