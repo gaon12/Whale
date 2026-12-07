@@ -71,6 +71,14 @@ instead of copying sample text or extra navigation invented by a mockup.
 
 ## Identity and scope
 
+The login dialog is one white surface, 420px wide on desktop, with square
+corners, 32px inner spacing, and no shadow. Do not add a colored header, a
+round lock badge, or leading field icons. Fields and the primary button are
+48px high. Keep the password visibility control and the existing form labels,
+links, validation, and keyboard behavior. Use a light 18% backdrop. On phones,
+the dialog sits at the bottom, uses 20px side padding, and scrolls internally
+when the visible height is short.
+
 Use the logo and theme colors to express the site's identity. The top
 navigation bar uses a solid primary color.
 Do not add large hero sections, other decorative gradients, decorative cards,
@@ -95,6 +103,13 @@ Check light and dark themes, long section lists, wrapped categories, infoboxes,
 and overlap between fixed navigation and page tools. When comparing screens,
 separate differences caused by content length from differences caused by the
 skin layout.
+
+`tests/browser/login-modal.spec.mjs` checks the rendered login form at four
+widths in light and dark themes. It covers password visibility, the remember
+checkbox, a failed login response, focus return, and a short mobile viewport.
+It uses a local API stub. Real authentication and ResourceLoader integration
+are checked by `tests/browser/mediawiki.spec.mjs` when an isolated MediaWiki
+installation is configured.
 
 Code blocks must not show empty strips caused by margins inside a highlighted
 code wrapper. Keep spacing outside SyntaxHighlight's wrapper and padding inside

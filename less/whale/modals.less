@@ -112,48 +112,29 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 
 .Whale .whale-login-modal .whale-modal-header {
 	justify-content: flex-start;
-	min-height: 5.4rem;
-	padding: 1.1rem 4rem 1.1rem 1.4rem;
+	min-height: 0;
+	flex-shrink: 0;
+	padding: 2rem 4.5rem 1.25rem 2rem;
 	border-bottom: 0;
-	background-color: var(--whale-surface-muted-color);
+	background-color: transparent;
 }
 
 .Whale .whale-login-modal .whale-modal-title {
 	margin: 0;
 	padding: 0;
 	color: var(--whale-text-color, #252a30);
-	font-size: 1.35rem;
-	font-weight: 650;
+	font-size: 1.5rem;
+	font-weight: 600;
 	line-height: 1.25;
 	text-align: left;
 }
 
 .Whale .whale-login-heading {
-	display: flex;
-	align-items: center;
-	gap: 0.85rem;
-}
-
-.Whale .whale-login-heading-icon {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	flex: 0 0 auto;
-	width: 2.65rem;
-	height: 2.65rem;
-	border: 1px solid var(--whale-border-color);
-	border-radius: 50%;
-	background-color: var(--whale-surface-elevated-color);
-	color: var(--whale-main-color);
-}
-
-.Whale .whale-login-heading-icon .whale-icon {
-	width: 1.25rem;
-	height: 1.25rem;
+	min-width: 0;
 }
 
 .Whale .whale-login-subtitle {
-	margin: 0.2rem 0 0;
+	margin: 0.5rem 0 0;
 	color: var(--whale-content-muted-color);
 	font-size: 0.875rem;
 	line-height: 1.4;
@@ -412,15 +393,23 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	padding: 1rem;
 }
 
+.Whale .whale-login-modal.is-open {
+	display: flex !important;
+	align-items: center;
+	padding: 1.5rem 0;
+}
+
 .Whale .whale-login-modal .whale-modal-dialog {
-	margin-top: ~"min(10vh, 5rem)";
+	width: ~"min(26.25rem, calc(100% - 2rem))";
+	margin: auto;
 }
 
 .Whale .whale-login-modal .whale-modal-content {
+	max-height: ~"calc(100dvh - 3rem)";
 	overflow: hidden;
 	border: 1px solid var(--whale-border-strong-color);
-	border-radius: 0.65rem;
-	box-shadow: 0 1rem 3rem rgba(15, 30, 44, 0.24);
+	border-radius: 0;
+	box-shadow: none;
 }
 
 .Whale .whale-login-modal .whale-modal-content::before {
@@ -429,18 +418,20 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 }
 
 .Whale .whale-login-modal .whale-modal-body {
-	padding: 1.35rem 1.4rem 1.5rem;
+	min-height: 0;
+	padding: 0 2rem 2rem;
+	overflow-y: auto;
 	background-color: var(--whale-surface-elevated-color, #fff);
 }
 
 .Whale .whale-login-modal .whale-login-form {
 	display: grid;
-	gap: 0.9rem;
+	gap: 1.25rem;
 }
 
 .Whale .whale-login-modal .whale-form-field {
 	display: grid;
-	gap: 0.35rem;
+	gap: 0.5rem;
 }
 
 .Whale .whale-login-modal .whale-form-label {
@@ -473,40 +464,41 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	display: none;
 }
 
+.Whale .whale-login-modal .whale-alert:not(.whale-alert-hidden) {
+	margin-bottom: 1rem;
+}
+
 .Whale .whale-login-modal .whale-form-control {
 	display: block;
 	width: 100%;
 	box-sizing: border-box;
-	height: 2.9rem;
+	height: 3rem;
 	border: 1px solid var(--whale-border-strong-color, #c5ccd3);
 	border-radius: var(--whale-radius-sm, 0.3rem);
 	background-color: var(--whale-surface-elevated-color, #fff);
 	color: var(--whale-text-color, #252a30);
 	font-size: 0.95rem;
 	line-height: 1.5;
-	padding: 0.48rem 2.9rem 0.48rem 2.55rem;
+	padding: 0.65rem 0.875rem;
 	margin: 0;
-	box-shadow: inset 0 1px 1px rgba(25, 43, 54, 0.04);
+	box-shadow: none;
 	transition: background-color 0.14s ease, border-color 0.14s ease,
 		box-shadow 0.14s ease;
+}
+
+.Whale .whale-login-modal .whale-modal-close {
+	top: 1rem;
+	right: 1rem;
+}
+
+.Whale .whale-login-modal .loginPassword {
+	padding-inline-end: 3.25rem;
 }
 
 .Whale .whale-login-modal .whale-login-input-group {
 	position: relative;
 }
 
-.Whale .whale-login-modal .whale-login-field-icon {
-	position: absolute;
-	top: 50%;
-	left: 0.85rem;
-	z-index: 1;
-	display: inline-flex;
-	color: var(--whale-content-muted-color);
-	transform: translateY(-50%);
-	pointer-events: none;
-}
-
-.Whale .whale-login-modal .whale-login-field-icon .whale-icon,
 .Whale .whale-login-modal .whale-login-password-toggle .whale-icon {
 	width: 1.05rem;
 	height: 1.05rem;
@@ -519,8 +511,8 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 2.35rem;
-	height: 2.35rem;
+	width: 2.75rem;
+	height: 2.75rem;
 	padding: 0;
 	border: 0;
 	border-radius: var(--whale-radius-sm);
@@ -580,6 +572,7 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	vertical-align: middle;
 	margin: 0;
 	color: var(--whale-content-muted-color, #626c76);
+	font-size: 0.875rem;
 }
 
 .Whale .whale-login-modal .whale-login-checkbox:not(#noop) input[type="checkbox"] {
@@ -658,7 +651,7 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 }
 
 .Whale .whale-login-modal .whale-btn-primary {
-	height: 2.9rem;
+	height: 3rem;
 	background: var(--whale-main-color);
 	border-color: var(--whale-main-color);
 	font-size: 1rem;
@@ -680,10 +673,10 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0.2rem 0.65rem;
+	gap: 0.25rem 1rem;
 	margin-top: 0;
-	padding-top: 0.75rem;
-	border-top: 1px solid var(--whale-border-color);
+	padding-top: 0.25rem;
+	border-top: 0;
 }
 
 .Whale .whale-login-modal .whale-login-links a {
@@ -729,7 +722,7 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 }
 
 .whale-modal-backdrop.is-open {
-	opacity: 0.48;
+	opacity: 0.18;
 }
 
 /* The responsive layout stacks this input group. Keep its connected control
@@ -754,6 +747,8 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 
 	.Whale .whale-login-modal.is-open {
 		display: flex !important;
+		align-items: flex-end;
+		padding: 0;
 		overflow: hidden;
 	}
 
@@ -762,13 +757,21 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 		margin: auto 0 0;
 	}
 
+	.Whale .whale-login-modal .whale-modal-header {
+		padding: 1.5rem 4rem 1.25rem 1.25rem;
+	}
+
+	.Whale .whale-login-modal .whale-modal-body {
+		padding: 0 1.25rem 1.5rem;
+	}
+
 	.Whale .whale-login-modal .whale-modal-content {
 		max-height: ~"calc(100dvh - 1rem)";
 		padding-bottom: env(safe-area-inset-bottom);
 		border-right: 0;
 		border-bottom: 0;
 		border-left: 0;
-		border-radius: 0.75rem 0.75rem 0 0;
+		border-radius: 0;
 	}
 
 

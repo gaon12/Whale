@@ -6,11 +6,8 @@
 			<div class="whale-modal-header">
 				<button type="button" class="whale-modal-close" data-whale-dismiss="modal" aria-label="{{close-label}}"><span aria-hidden="true">&times;</span></button>
 				<div class="whale-login-heading">
-					<span class="whale-login-heading-icon" aria-hidden="true">{{{ html-lock-icon }}}</span>
-					<div>
-						<h2 class="whale-modal-title" id="whale-login-modal-label">{{title}}</h2>
-						<p class="whale-login-subtitle" id="whale-login-modal-description">{{subtitle}}</p>
-					</div>
+					<h2 class="whale-modal-title" id="whale-login-modal-label">{{title}}</h2>
+					<p class="whale-login-subtitle" id="whale-login-modal-description">{{subtitle}}</p>
 				</div>
 			</div>
 			<div class="whale-modal-body">
@@ -19,14 +16,12 @@
 					<div class="whale-form-field">
 						<label for="wpName1" class="whale-form-label">{{name-label}}</label>
 						<div class="whale-login-input-group">
-							<span class="whale-login-field-icon" aria-hidden="true">{{{ html-user-icon }}}</span>
 							<input class="loginText whale-form-control" id="wpName1" placeholder="{{name-placeholder}}" value="" name="wpName" autocomplete="username" autocapitalize="none" spellcheck="false" required data-whale-modal-autofocus>
 						</div>
 					</div>
 					<div class="whale-form-field">
 						<label for="wpPassword1" class="whale-form-label">{{password-label}}</label>
 						<div class="whale-login-input-group">
-							<span class="whale-login-field-icon" aria-hidden="true">{{{ html-lock-icon }}}</span>
 							<input class="loginPassword whale-form-control" id="wpPassword1" placeholder="{{password-placeholder}}" type="password" name="wpPassword" autocomplete="current-password" required>
 							<button type="button" class="whale-login-password-toggle" aria-controls="wpPassword1" aria-pressed="false" aria-label="{{show-password-label}}" data-show-label="{{show-password-label}}" data-hide-label="{{hide-password-label}}">{{{ html-eye-icon }}}</button>
 						</div>
