@@ -19,7 +19,7 @@
 	margin: 0;
 	padding: 0;
 	background-color: var(--whale-surface-color);
-	border: 1px solid var(--whale-border-color);
+	border: 0;
 	border-radius: var(--whale-radius);
 	box-shadow: none;
 }
@@ -131,7 +131,7 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 1.25rem;
-	padding: 1.25rem 1.25rem 0;
+	padding: 1.5rem 1.5rem 0;
 }
 
 .Whale .content-wrapper .whale-content > .whale-content-header > .whale-notice + .whale-content-heading {
@@ -172,8 +172,7 @@
 	border-radius: var(--whale-radius-control) 0 0 var(--whale-radius-control);
 }
 
-/* Document tools: one row of identical white 36px buttons with
-   softened labels. "Edit" is not singled out with a filled color. */
+/* Secondary tools stay quiet. Edit is the primary action. */
 .Whale .content-wrapper .whale-content .whale-content-header .content-tools .tools-btn {
 	min-height: 2.25rem;
 	padding: 0.25rem 0.75rem;
@@ -238,6 +237,19 @@
 	box-shadow: var(--whale-focus-ring);
 }
 
+.Whale .content-wrapper .whale-content .whale-content-header .content-tools .tools-edit {
+	background-color: var(--whale-main-color);
+	border-color: var(--whale-main-color);
+	color: var(--whale-main-contrast-color);
+	font-weight: 500;
+}
+
+.Whale .content-wrapper .whale-content .whale-content-header .content-tools .tools-edit:hover {
+	background-color: var(--whale-second-color);
+	border-color: var(--whale-second-color);
+	color: var(--whale-second-contrast-color);
+}
+
 .Whale .content-wrapper .whale-content .whale-content-header .content-tools .whale-dropdown-menu {
 	top: 92%;
 }
@@ -260,7 +272,7 @@
 
 .Whale .whale-redirect-notice {
 	margin-top: 0.875rem;
-	margin-inline: 1.25rem;
+	margin-inline: 1.5rem;
 }
 
 .Whale .whale-redirect-notice .mw-redirectedfrom {
@@ -326,7 +338,7 @@
 	border: 0;
 	background-color: transparent;
 	color: var(--whale-text-color);
-	padding: 1.25rem;
+	padding: 1.5rem;
 	overflow: visible;
 	/* Break Korean between words (eojeol), not between syllables. Unbreakable
 	   strings such as URLs still wrap through overflow-wrap. */

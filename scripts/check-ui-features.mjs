@@ -947,11 +947,11 @@ assertIncludes(
 	'background-color: var(--whale-code-background)',
 	'Article code treatment',
 );
-assertIncludes(styles, '--whale-canvas-color: #f8f8f9', 'Page canvas token');
+assertIncludes(styles, '--whale-canvas-color: #fff', 'Page canvas token');
 assertIncludes(styles, '--whale-surface-color: #fff', 'Document surface token');
 assertIncludes(
 	styles,
-	'--whale-surface-muted-color: #f5f8fa',
+	'--whale-surface-muted-color: #f6f8fa',
 	'Elevated surface token',
 );
 assertIncludes(styles, '--whale-table-background', 'Table color tokens');
@@ -1013,14 +1013,10 @@ assertIncludes(
 	'body.whale-auto-dark .Whale .content-wrapper .whale-content .whale-content-main table.wikitable tr > td',
 	'Auto dark table cell override',
 );
+assertIncludes(styles, '--whale-radius: 0', 'Document surface corner radius');
 assertIncludes(
 	styles,
-	'--whale-radius: 12px',
-	'Document surface corner radius',
-);
-assertIncludes(
-	styles,
-	'--whale-radius-sm: 0.3rem',
+	'--whale-radius-sm: 2px',
 	'Shared control corner radius',
 );
 // Desktop proportions are measured in chrome.spec.mjs.
@@ -1029,34 +1025,30 @@ assertIncludes(
 	'--whale-nav-height: 3.25rem',
 	'Liberty navigation height',
 );
+assertIncludes(styles, '--whale-reading-size: 1rem', 'Readable article size');
 assertIncludes(
 	styles,
-	'--whale-reading-size: 0.9375rem',
-	'Readable article size',
-);
-assertIncludes(
-	styles,
-	'--whale-reading-leading: 1.5',
+	'--whale-reading-leading: 1.7',
 	'Readable article leading',
 );
-assertIncludes(styles, '--whale-link-color: #0275d8', 'Light link color token');
-assertIncludes(styles, '--whale-link-color: #ec9f19', 'Dark link color token');
+assertIncludes(styles, '--whale-link-color: #176fc1', 'Light link color token');
+assertIncludes(styles, '--whale-link-color: #84c9ff', 'Dark link color token');
 assertIncludes(
 	styles,
 	'max-width: var(--whale-layout-width)',
 	'Centered desktop frame width',
 );
-// The navbar is the only surface allowed a gradient (main -> second theme color).
+// The skin uses solid surfaces, including the navigation bar.
 const gradientCount = styles.split('gradient(').length - 1;
-if (gradientCount !== 1) {
+if (gradientCount !== 0) {
 	throw new Error(
-		`Only the navbar may use a gradient; found ${gradientCount} gradient declarations.`,
+		`Skin surfaces must be solid; found ${gradientCount} gradient declarations.`,
 	);
 }
 assertIncludes(
 	getRuleBlock(styles, '.Whale .whale-nav-wrapper', 'Navbar surface'),
-	'linear-gradient(135deg, var(--whale-main-color), var(--whale-second-color))',
-	'Navbar theme gradient',
+	'background-image: none',
+	'Solid navbar surface',
 );
 assertIncludes(
 	styles,
@@ -1065,8 +1057,8 @@ assertIncludes(
 );
 assertIncludes(
 	styles,
-	'--whale-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04)',
-	'Subtle surface elevation',
+	'--whale-shadow-sm: none',
+	'Flat document and control surfaces',
 );
 assertIncludes(
 	styles,

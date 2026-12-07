@@ -1,8 +1,30 @@
 # Whale design guide
 
-Whale is a flat, document-focused wiki skin. A white article area and sidebar
-sit on a light gray background. Reading and a clear order of information come
-before decoration.
+Whale is an open, document-focused wiki skin. The article and sidebar share a
+white page. A solid blue navigation bar, clear text, and thin separators give
+the page structure. Avoid raised controls and rounded card frames.
+
+## Shared visual rules
+
+| Role | Light default | Use |
+| --- | --- | --- |
+| Page and article | `#FFFFFF` | One continuous reading surface |
+| Main action | `#1778C8` | Navigation and the primary edit action |
+| Text | `#202D3A` | Headings and body text |
+| Secondary text | `#667785` | Dates, field hints, and utility labels |
+| Border | `#E0E6EC` | Quiet separators |
+| Muted surface | `#F6F8FA` | Toolbars and hover context |
+
+Site and user palettes still override the theme colors. Use Pretendard for
+both content and controls. Article text is 16px with a line height of 1.7;
+most navigation and utility text is 14–15px. Document surfaces have square
+corners. Interactive controls use a 2px corner radius and no decorative shadow.
+Reserve a small shadow for menus that overlap other content. Keyboard focus
+indicators remain visible.
+
+The design references are a full article screen and a separate login state.
+Keep the real logo, authored content, translated labels, and existing actions
+instead of copying sample text or extra navigation invented by a mockup.
 
 ## Page layout
 
@@ -12,7 +34,7 @@ before decoration.
   Search replaces the same line with the search field. Keep the search query
   and the standard search form. `/` opens search, and Esc closes it. Put the
   logout link in the account menu.
-- On desktop, place one white article area beside a 320px sidebar, with a
+- On desktop, place an unboxed article beside a 320px sidebar, with a
   16px gap. Use a 280px sidebar at viewport widths from 1024px to 1199px.
   The navigation bar and page share a container with 16px of padding on each
   side and a maximum width of 1400px. Use a maximum width of 1280px at viewport
@@ -29,8 +51,7 @@ before decoration.
   Leave parent page links and revision details in the normal subtitle.
 - Put categories before the article text. Use an even 1px border and align
   links vertically. On narrow screens, let the category list wrap naturally.
-- The reading design target is 16px text with a line height of 1.7. The current
-  default in `less/whale/base.less` is 15px with a line height of 1.5. Keep
+- The reading default is 16px text with a line height of 1.7. Keep
   long table content inside the article area, and keep table labels wide
   enough to avoid wrapping one character per line.
 - At widths of 1024px and above, show footnotes in a small popup near their
@@ -50,14 +71,16 @@ before decoration.
 
 ## Identity and scope
 
-Use the logo and theme colors to express the site's identity. Only the top
-navigation bar uses a gradient from the primary color to the secondary color.
+Use the logo and theme colors to express the site's identity. The top
+navigation bar uses a solid primary color.
 Do not add large hero sections, other decorative gradients, decorative cards,
 large shadows, or colored strips along the left edge of standard controls.
 
-The existing article and sidebar cards use a 12px corner radius. Buttons and
-search fields use a 10px corner radius. Show errors and warnings through clear
-text and an even border color.
+The article has no outer border or card shadow. A thin vertical rule separates
+the sidebar; feed headings use horizontal rules above plain lists. The edit
+action uses a solid theme color, while secondary actions stay quiet. Homepage
+columns keep their authored order and use section separators instead of boxes.
+Show errors and warnings through clear text and an even border color.
 
 Keep the desktop section markers beside the scrollbar, as requested by the
 user. Each marker follows the actual position of its section in the document.
