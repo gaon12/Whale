@@ -1,55 +1,69 @@
-# Whale 디자인 기준
+# Whale design guide
 
-문서 중심의 평평한 위키 구성을 기준으로 한다. 회색 바탕 위에 흰 문서
-영역과 사이드바 카드를 두고, 장식보다 읽기 밀도와 정돈된 위계를 우선한다.
+Whale is a flat, document-focused wiki skin. A white article area and sidebar
+sit on a light gray background. Reading and a clear order of information come
+before decoration.
 
-## 화면 구성
+## Page layout
 
-- 상단 탐색은 52px 높이의 단순한 바를 사용한다. 가온 위키 로고와
-  기존 파란색 테마를 유지한다.
-- 모바일 navbar는 한 줄이다. 탐색 메뉴는 버튼으로 펼치고, 검색은 같은
-  줄을 검색창으로 전환한다. 검색어와 기본 검색 폼을 유지하며 `/`로 열고
-  Esc로 닫을 수 있다. 로그아웃은 계정 메뉴에서 제공한다.
-- PC에서는 흰 문서 영역 하나와 오른쪽 320px 목록을 16px 간격으로 둔다.
-  1024~1199px에서는 목록을 280px로 줄인다. 상단바와 본문은 같은 컨테이너를
-  쓰며 안쪽 여백은 양옆 16px, 최대 폭은 1400px(1200~1399px 화면에서는
-  1280px)이다. 1440px 화면에서 문서 영역은 1032px이다.
-- 공지는 navbar 아래, 흰 문서 영역 바깥에 놓는다. PC에서는 전체 폭을
-  사용하고, 공지 아래에서 문서와 오른쪽 목록이 같은 높이로 시작한다.
-- 문서 안은 제목, 수정 시각, 문서 도구, 분류, 본문 순으로 이어진다.
-  제목과 본문을 별도 카드로 나누지 않는다.
-- 넘겨주기로 이동한 출처 안내는 제목 부제에서 분리한다. 문서 도구 아래,
-  분류 위에 문서 폭을 사용하는 안내 줄을 두고 이동 아이콘, 옅은 배경,
-  균일한 테두리로 구분한다. 서버에서 처음부터 분리해 출력하며 원문 링크와
-  언어별 문구를 보존한다. 상위 문서 경로나 판 정보는 기존 부제에 남긴다.
-- 분류는 본문 시작 전에 놓는다. 균일한 1px 테두리와 세로 가운데 정렬을
-  사용하며, 좁은 화면에서는 분류 목록만 자연스럽게 줄바꿈한다.
-- 본문은 16px, 줄 높이 1.7이다. 표와 정보상자에서 긴 내용이 영역을
-  넘거나 항목 이름이 한 글자씩 꺾이지 않도록 한다.
-- 각주는 1024px 이상에서 번호 가까이에 작은 팝업으로, 그 아래에서는
-  중앙 모달로 보여준다. 얇은 테두리의 흰 바탕에 `[번호] 본문`을 표시하고,
-  모바일 모달 하단에 회색 바탕의 넓은 `닫기` 버튼을 둔다. 별도 제목이나
-  장식용 아이콘은 쓰지 않는다. 본문 링크, 반복 각주, 키보드 조작을 지원한다.
-- 대문은 중앙의 짧은 환영 문구 아래에 작성자가 정한 좌우 열을 유지한다.
-  각 열 안의 정보 구역은 얇은 경계로 구분하며, 640px 이하에서만 세로로
-  쌓는다. 작성자가 제공한 열 구조, 배치 CSS, 내용과 링크를 보존한다.
+- Use a simple navigation bar that is 52px tall. Keep the Gaon Wiki logo and
+  the existing blue theme.
+- Keep mobile navigation on one line. A button opens the navigation menu.
+  Search replaces the same line with the search field. Keep the search query
+  and the standard search form. `/` opens search, and Esc closes it. Put the
+  logout link in the account menu.
+- On desktop, place one white article area beside a 320px sidebar, with a
+  16px gap. Use a 280px sidebar at viewport widths from 1024px to 1199px.
+  The navigation bar and page share a container with 16px of padding on each
+  side and a maximum width of 1400px. Use a maximum width of 1280px at viewport
+  widths from 1200px to 1399px. At 1440px, the article area is 1032px wide.
+- Put site notices below the navigation bar and outside the white article
+  area. On desktop, notices span both columns. The article and sidebar start
+  at the same height below the notice.
+- Arrange the article header and content in this order: title, last edit
+  time, page tools, categories, and article text. Keep the title and text in
+  the same article area.
+- Show a redirect source on its own line below the page tools and above the
+  categories. Use an icon, a light background, and an even border. Render
+  this line on the server. Keep its original links and translated text.
+  Leave parent page links and revision details in the normal subtitle.
+- Put categories before the article text. Use an even 1px border and align
+  links vertically. On narrow screens, let the category list wrap naturally.
+- The reading design target is 16px text with a line height of 1.7. The current
+  default in `less/whale/base.less` is 15px with a line height of 1.5. Keep
+  long table content inside the article area, and keep table labels wide
+  enough to avoid wrapping one character per line.
+- At widths of 1024px and above, show footnotes in a small popup near their
+  number. On smaller screens, use a centered dialog. Show `[number] text`
+  on a white surface with a thin border. Put a full-width gray close button
+  below the text on mobile. Do not add a visible title or a decorative icon.
+  Support links inside notes, repeated notes, and keyboard controls.
+- On the homepage, keep the author's two-column layout below a short welcome
+  message. Separate sections with thin borders. Stack the columns only at
+  widths of 640px and below. Keep the authored column structure, layout
+  styles, content, and links.
 
-## 아이덴티티와 개선 범위
+## Identity and scope
 
-색상과 로고로 가온 위키의 정체성을 표현한다. 상단바만 테마의 주 색에서
-보조 색으로 이어지는 그라데이션을 쓴다. 대형 히어로, 그 밖의 그라데이션,
-장식용 카드, 큰 그림자, 왼쪽 강조 띠를 기본 UI에 추가하지 않는다.
-문서·사이드바 카드는 12px, 버튼·검색창은 10px 둥근 모서리를 쓴다.
-오류·경고는 문구와 균일한 테두리 색으로 구분한다.
+Use the logo and theme colors to express the site's identity. Only the top
+navigation bar uses a gradient from the primary color to the secondary color.
+Do not add large hero sections, other decorative gradients, decorative cards,
+large shadows, or colored strips along the left edge of standard controls.
 
-PC 목차는 사용자가 요청한 스크롤바 옆 위치 표시를 유지한다.
-각 표시는 문단의 실제 문서 좌표에 대응하며 사이드바 아래 목록으로
-대체하지 않는다. 모바일 목차에는 모든 항목과 키보드 조작을 제공한다.
-고정 헤더의 실제 높이를 측정하여 본문이 가려지지 않도록 한다.
+The existing article and sidebar cards use a 12px corner radius. Buttons and
+search fields use a 10px corner radius. Show errors and warnings through clear
+text and an even border color.
 
-## 검증
+Keep the desktop section markers beside the scrollbar, as requested by the
+user. Each marker follows the actual position of its section in the document.
+Do not replace them with a list below the sidebar. Mobile section navigation
+must include every section and support keyboard controls. Measure the actual
+fixed header height so it does not cover article content.
 
-320, 390, 768, 1024, 1440px에서 문서와 대문을 확인한다. 밝은 테마와
-어두운 테마, 긴 목차, 분류 줄바꿈, 정보상자, 고정 탐색과 도구 버튼의
-겹침을 검사한다. 기존 화면을 비교할 때 내용의 길이 차이와 스킨의
-레이아웃 차이를 구분한다.
+## Validation
+
+Check article and homepage layouts at widths of 320, 390, 768, 1024, and 1440px.
+Check light and dark themes, long section lists, wrapped categories, infoboxes,
+and overlap between fixed navigation and page tools. When comparing screens,
+separate differences caused by content length from differences caused by the
+skin layout.
