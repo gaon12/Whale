@@ -34,6 +34,20 @@ the hook adds a copy toolbar to the new code blocks. Repeating the hook does
 not add duplicate toolbars. A copy action reads the code from its own block,
 so a preview can be copied without using stale code from the viewer or another
 preview pane.
+Source editor internals, such as CodeMirror lines and editable content, do not
+receive copy controls. The toolbar belongs to rendered output, not source input.
+
+## Language labels
+
+The left side of the toolbar shows the language from SyntaxHighlight's
+`mw-highlight-lang-*` class. The copy button stays on the right. Common names
+use their usual spelling, such as JavaScript, Python, and C++. An unlisted
+language keeps the name from its class. A plain `pre` without a language does
+not get a made-up label.
+
+Language labels use text content, not HTML. A long label is shortened with an
+ellipsis so it cannot cover the copy button on a narrow screen. Labels and
+button text are outside `pre`, so neither is included in the copied code.
 
 ## Validation
 
@@ -63,3 +77,5 @@ the code text. The tests do not run the SyntaxHighlight parser itself.
 An editor fixture also checks matching viewer and preview controls, updated
 preview text, and repeated content hooks. PHP tests check that edit and submit
 actions load the copy module. The fixture does not run the WikiEditor extension.
+The browser tests also check language labels, their position beside the copy
+button, and the language change when a split preview is replaced.

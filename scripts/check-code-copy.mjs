@@ -285,7 +285,9 @@ const plainPre = new TestElement('pre', {
 });
 plainContainer.append(plainPre);
 
-const highlight = new TestElement('div', { className: 'mw-highlight' });
+const highlight = new TestElement('div', {
+	className: 'mw-highlight mw-highlight-lang-bash',
+});
 const highlightedPre = new TestElement('pre', {
 	textContent: 'printf "highlighted\\n";',
 });
@@ -397,6 +399,7 @@ assert(
 );
 const highlightToolbar = highlight.querySelector('.whale-code-toolbar');
 const highlightButton = highlightToolbar?.querySelector('.whale-code-copy');
+const languageLabel = highlightToolbar?.querySelector('.whale-code-language');
 assert(
 	highlightToolbar &&
 		highlightButton &&
@@ -406,9 +409,15 @@ assert(
 );
 assert(
 	highlight.querySelectorAll('.whale-code-toolbar').length === 1 &&
-		highlightToolbar.children.length === 1 &&
-		highlightToolbar.children[0] === highlightButton,
-	'The reused highlight wrapper should contain exactly one toolbar with one copy button.',
+		highlightToolbar.children.length === 2 &&
+		highlightToolbar.children[0] === languageLabel &&
+		highlightToolbar.children[1] === highlightButton &&
+		languageLabel.textContent === 'Bash',
+	'The highlight toolbar should show its language before one copy button.',
+);
+assert(
+	plainToolbar.querySelectorAll('.whale-code-language').length === 0,
+	'Plain preformatted text without a language should not get a language label.',
 );
 
 assert(
@@ -421,6 +430,7 @@ assert(
 		plainWrapper.querySelectorAll('.whale-code-copy').length === 1 &&
 		highlight.querySelectorAll('.whale-code-toolbar').length === 1 &&
 		highlight.querySelectorAll('.whale-code-copy').length === 1 &&
+		highlight.querySelectorAll('.whale-code-language').length === 1 &&
 		plainPre.parentElement === plainWrapper &&
 		highlightedPre.parentElement === highlight,
 	'Reprocessing content should not create duplicate wrappers, toolbars, or buttons.',
@@ -445,6 +455,20 @@ assert(
 		dynamicToolbar.children.length === 1 &&
 		dynamicToolbar.children[0] === dynamicButton,
 	'The hook should prepare a pre passed directly as its content root.',
+);
+
+const unlistedLanguage = new TestElement('div', {
+	className: 'mw-highlight mw-highlight-lang-custom-language',
+});
+unlistedLanguage.append(
+	new TestElement('pre', { textContent: 'custom source' }),
+);
+content.append(unlistedLanguage);
+hookCallbacks[0]([unlistedLanguage]);
+assert(
+	unlistedLanguage.querySelector('.whale-code-language')?.textContent ===
+		'custom-language',
+	'An unlisted language should keep its name from the SyntaxHighlight class.',
 );
 
 const originalPlainText = plainPre.textContent;

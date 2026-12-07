@@ -1,5 +1,33 @@
 (() => {
 	const RESET_DELAY_MS = 2000;
+	const LANGUAGE_NAMES = {
+		bash: 'Bash',
+		c: 'C',
+		'c++': 'C++',
+		cpp: 'C++',
+		'c#': 'C#',
+		csharp: 'C#',
+		css: 'CSS',
+		html: 'HTML',
+		java: 'Java',
+		javascript: 'JavaScript',
+		js: 'JavaScript',
+		json: 'JSON',
+		lua: 'Lua',
+		php: 'PHP',
+		powershell: 'PowerShell',
+		python: 'Python',
+		py: 'Python',
+		ruby: 'Ruby',
+		rust: 'Rust',
+		sh: 'Shell',
+		shell: 'Shell',
+		sql: 'SQL',
+		typescript: 'TypeScript',
+		ts: 'TypeScript',
+		xml: 'XML',
+		yaml: 'YAML',
+	};
 	let feedbackSequence = 0;
 
 	const getMessage = (key) => mw.message(key).text();
@@ -18,15 +46,40 @@
 		return button;
 	};
 
-	const createCopyToolbar = () => {
+	const getLanguageName = (wrapper) => {
+		const prefix = 'mw-highlight-lang-';
+		const languageClass = wrapper.className
+			.split(/\s+/)
+			.find((name) => name.startsWith(prefix));
+		const language = languageClass?.slice(prefix.length) || '';
+		return Object.hasOwn(LANGUAGE_NAMES, language)
+			? LANGUAGE_NAMES[language]
+			: language;
+	};
+
+	const createCopyToolbar = (wrapper) => {
 		const toolbar = document.createElement('div');
 		toolbar.className = 'whale-code-toolbar';
+		const language = getLanguageName(wrapper);
+		if (language) {
+			const label = document.createElement('span');
+			label.className = 'whale-code-language';
+			label.textContent = language;
+			toolbar.append(label);
+		}
 		toolbar.append(createCopyButton());
 		return toolbar;
 	};
 
 	const prepareCodeBlock = (pre) => {
-		if (pre.dataset.whaleCodeCopyReady === 'true') {
+		// Source editors may use pre elements for their own rendering.
+		// Add controls to rendered code, not to the editor's internal lines.
+		if (
+			pre.dataset.whaleCodeCopyReady === 'true' ||
+			pre.closest(
+				'.CodeMirror, .cm-editor, .ace_editor, [contenteditable="true"]',
+			)
+		) {
 			return;
 		}
 
@@ -44,7 +97,7 @@
 			wrapper.append(pre);
 		}
 
-		wrapper.prepend(createCopyToolbar());
+		wrapper.prepend(createCopyToolbar(wrapper));
 		pre.dataset.whaleCodeCopyReady = 'true';
 	};
 

@@ -44,7 +44,7 @@ for (const width of [390, 1440]) {
 					'html-body-content': `<div id="mw-content-text"><div class="mw-parser-output">
 						<div class="mw-highlight mw-highlight-lang-javascript" id="highlighted"><pre><span class="kd">const</span> answer = 42;
 console.log(answer);</pre></div>
-						<div class="mw-highlight mw-highlight-lines mw-content-ltr" id="numbered"><pre><span class="linenos" data-line="1"></span>print("hello")
+						<div class="mw-highlight mw-highlight-lang-python mw-highlight-lines mw-content-ltr" id="numbered"><pre><span class="linenos" data-line="1"></span>print("hello")
 <span class="linenos" data-line="2"></span>print("world")</pre></div>
 						<pre id="plain">plain preformatted text</pre>
 					</div></div>`,
@@ -84,6 +84,19 @@ console.log(answer);</pre></div>
 				}
 				if (enhanced) {
 					const block = page.locator('#highlighted');
+					const language = block.locator('.whale-code-language');
+					await expect(language).toHaveText('JavaScript');
+					await expect(
+						page.locator('#numbered .whale-code-language'),
+					).toHaveText('Python');
+					await expect(page.locator('#plain .whale-code-language')).toHaveCount(
+						0,
+					);
+					const labelBounds = await language.boundingBox();
+					const buttonBounds = await block.getByRole('button').boundingBox();
+					expect(labelBounds.x + labelBounds.width).toBeLessThanOrEqual(
+						buttonBounds.x,
+					);
 					await block.getByRole('button').click();
 					await expect(block.getByRole('button')).toHaveText(
 						'whale-code-copied',
@@ -113,6 +126,7 @@ test('viewer and editor previews share copy controls after the split preview upd
 		'html-body-content': `<div id="mw-content-text">
 			<div id="viewer" class="mw-parser-output">${code}</div>
 			<div id="wikiPreview"><div class="mw-parser-output">${code}</div></div>
+			<div class="CodeMirror"><pre>const sourceEditorLine = 42;</pre></div>
 			<div class="ext-WikiEditor-realtimepreview-preview"><div class="mw-parser-output">${code}</div></div>
 		</div>`,
 	});
@@ -120,11 +134,16 @@ test('viewer and editor previews share copy controls after the split preview upd
 	await page.addStyleTag({ content: await skinStyles() });
 	await page.addStyleTag({ content: syntaxHighlightStyles });
 	await installCopyControls(page);
+	await expect(page.locator('.CodeMirror > pre')).toHaveCount(1);
+	await expect(page.locator('.CodeMirror .whale-code-toolbar')).toHaveCount(0);
 	const viewer = page.locator('#viewer');
 	const full = page.locator('#wikiPreview');
 	const split = page.locator('.ext-WikiEditor-realtimepreview-preview');
 	for (const surface of [viewer, full, split]) {
 		await expect(surface.locator('.whale-code-toolbar')).toHaveCount(1);
+		await expect(surface.locator('.whale-code-language')).toHaveText(
+			'JavaScript',
+		);
 		await expect(surface.getByRole('button')).toHaveText('whale-code-copy');
 	}
 	const toolbarHtml = await viewer.locator('.whale-code-toolbar').innerHTML();
@@ -141,6 +160,7 @@ test('viewer and editor previews share copy controls after the split preview upd
 		window.updateCodePreview(node);
 	});
 	await expect(split.locator('.whale-code-toolbar')).toHaveCount(1);
+	await expect(split.locator('.whale-code-language')).toHaveText('Python');
 	await split.getByRole('button').click();
 	await expect(split.getByRole('button')).toHaveText('whale-code-copied');
 	expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
