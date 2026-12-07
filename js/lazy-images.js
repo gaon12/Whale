@@ -28,6 +28,7 @@
 	};
 
 	const markLoaded = (shell) => {
+		shell?.style.removeProperty('aspect-ratio');
 		shell?.classList.remove('is-loading');
 		shell?.classList.add('is-loaded');
 	};
