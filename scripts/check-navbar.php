@@ -85,6 +85,34 @@ if (
 	exit( 1 );
 }
 
+$siblings = $renderer->parseForTest( <<<NAV
+    - Orphan -> Orphan
+- First -> First
+    - Child -> Child
+      icon: book
+        - Grandchild -> Grandchild
+          title: Nested page
+    - Sibling -> Sibling
+      title: Another child
+- Second -> Second
+        - Skipped level -> Skipped
+    - New child -> New
+NAV );
+
+if (
+	count( $siblings ) !== 2 ||
+	count( $siblings[0]['children'] ) !== 2 ||
+	$siblings[0]['children'][0]['icon'] !== 'book' ||
+	$siblings[0]['children'][0]['children'][0]['title'] !== 'Nested page' ||
+	$siblings[0]['children'][1]['title'] !== 'Another child' ||
+	$siblings[0]['children'][1]['children'] !== [] ||
+	count( $siblings[1]['children'] ) !== 1 ||
+	$siblings[1]['children'][0]['text'] !== 'New child'
+) {
+	fwrite( STDERR, "Navbar fields and children must stay with their own parent.\n" );
+	exit( 1 );
+}
+
 $external = $renderer->parseForTest( <<<NAV
 - text: External
   link: https://example.org/path

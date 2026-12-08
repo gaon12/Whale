@@ -685,6 +685,12 @@ Create or edit `MediaWiki:Whale-Navbar` on your wiki.
 
 Put child items under `children:`.
 
+The menu supports three levels. Items keep their source order. A child item
+without a parent at the previous level is ignored. The parser tracks item
+indexes while reading fields, then builds the nested menu from the last item
+to the first. This avoids shared array references and keeps PHPStan able to
+check the menu structure.
+
 ```text
 - text: Help
   link: Help:Contents

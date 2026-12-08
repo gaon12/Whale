@@ -20,6 +20,8 @@ class WhaleNavbarParser {
 	private function parseSimpleNavbar( string $data ): array {
 		$items = [];
 		$stack = [];
+		$rootIndexes = [];
+		$childIndexes = [];
 
 		foreach ( explode( "\n", $data ) as $line ) {
 			$line = rtrim( $line, "\r" );
@@ -38,20 +40,19 @@ class WhaleNavbarParser {
 					continue;
 				}
 
-				$item['children'] = [];
+				if ( $level > 1 && !isset( $stack[$level - 1] ) ) {
+					continue;
+				}
+
+				$itemIndex = count( $items );
+				$items[] = $item;
+				$childIndexes[$itemIndex] = [];
 				if ( $level === 1 ) {
-					$items[] = $item;
-					$stack = [ 1 => &$items[count( $items ) - 1] ];
-					continue;
+					$rootIndexes[] = $itemIndex;
+				} else {
+					$childIndexes[$stack[$level - 1]][] = $itemIndex;
 				}
-
-				if ( !isset( $stack[$level - 1] ) ) {
-					continue;
-				}
-
-				$stack[$level - 1]['children'][] = $item;
-				$childIndex = count( $stack[$level - 1]['children'] ) - 1;
-				$stack[$level] = &$stack[$level - 1]['children'][$childIndex];
+				$stack[$level] = $itemIndex;
 				foreach ( array_keys( $stack ) as $stackLevel ) {
 					if ( $stackLevel > $level ) {
 						unset( $stack[$stackLevel] );
@@ -66,11 +67,23 @@ class WhaleNavbarParser {
 					continue;
 				}
 
-				$this->applyNavbarField( $stack[$level], $matches[2], $matches[3] );
+				$this->applyNavbarField( $items[$stack[$level]], $matches[2], $matches[3] );
 			}
 		}
 
-		return $items;
+		// Build children before their parents so the stack only needs item indexes.
+		for ( $index = count( $items ) - 1; $index >= 0; $index-- ) {
+			$items[$index]['children'] = [];
+			foreach ( $childIndexes[$index] as $childIndex ) {
+				$items[$index]['children'][] = $items[$childIndex];
+			}
+		}
+
+		$result = [];
+		foreach ( $rootIndexes as $index ) {
+			$result[] = $items[$index];
+		}
+		return $result;
 	}
 
 	private function getNavbarIndentLevel( string $indent, bool $isItem ): int {
@@ -139,9 +152,7 @@ class WhaleNavbarParser {
 			return;
 		}
 
-		$children = $item['children'] ?? [];
 		$item = $updated;
-		$item['children'] = is_array( $children ) ? $children : [];
 	}
 
 	/**
