@@ -10,3 +10,6 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+
+# Keep upstream runtime files unchanged, including their whitespace.
+resources/avatar/vendor/** -whitespace

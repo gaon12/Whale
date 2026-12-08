@@ -1,0 +1,13 @@
+{
+	"name": "gaon12/whale-avatar-runtime",
+	"description": "Bundled DiceBear runtime for Whale installations without Composer",
+	"license": "GPL-3.0-or-later",
+	"require": {
+		"php": ">=8.2",
+		"dicebear/core": "^10.0",
+		"dicebear/styles": "^10.1"
+	},
+	"config": {
+		"sort-packages": true
+	}
+}
