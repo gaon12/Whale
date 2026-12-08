@@ -1,4 +1,6 @@
 (() => {
+	const observedSortTables = new WeakSet();
+
 	const prepareEmptyCells = (content) => {
 		// Special-page previews and dynamically parsed content skip PHP decoration.
 		for (const cell of content.querySelectorAll('table td, table th')) {
@@ -39,7 +41,10 @@
 
 	const syncSortState = (table) => {
 		for (const header of table.querySelectorAll('th.headerSort')) {
-			header.classList.add('whale-sortable-header');
+			if (header.closest('table') !== table) continue;
+			if (!header.classList.contains('whale-sortable-header')) {
+				header.classList.add('whale-sortable-header');
+			}
 			header.setAttribute(
 				'aria-sort',
 				header.classList.contains('headerSortUp')
@@ -48,24 +53,27 @@
 						? 'descending'
 						: 'none',
 			);
+			table.dataset.whaleSortable = 'ready';
 		}
 	};
 
-	const initSortableTables = async (content) => {
+	const observeSortableTables = (content) => {
 		if (!document.body.classList.contains('whale-sortable-tables-enabled'))
 			return;
 		const tables = [...content.querySelectorAll('table.sortable')];
-		if (tables.length === 0) return;
-		await mw.loader.using('jquery.tablesorter');
+		if (content.matches?.('table.sortable')) tables.unshift(content);
 		for (const table of tables) {
-			if (table.dataset.whaleSortable === 'ready') continue;
-			// Keep the core sorter as the sole owner of span mapping and handlers.
-			const coreTable = window.jQuery(table);
-			if (!coreTable.data('tablesorter')) coreTable.tablesorter();
-			coreTable.on('sortEnd.tablesorter.whale', () => syncSortState(table));
-			table.dataset.whaleSortable = 'ready';
+			if (observedSortTables.has(table)) continue;
+			observedSortTables.add(table);
+			// MediaWiki initializes and sorts the table. Only mirror its DOM state.
 			table.classList.add('whale-sortable');
 			syncSortState(table);
+			new MutationObserver(() => syncSortState(table)).observe(table, {
+				attributes: true,
+				attributeFilter: ['class'],
+				childList: true,
+				subtree: true,
+			});
 		}
 	};
 
@@ -100,9 +108,7 @@
 			for (const table of content.querySelectorAll('table.mw-collapsible')) {
 				positionCollapsibleToggle(table);
 			}
-			void initSortableTables(content).catch((error) => {
-				console.error('Whale table initialization failed.', error);
-			});
+			observeSortableTables(content);
 			syncTableWrappers(content);
 		};
 		const content = document.getElementById('mw-content-text');

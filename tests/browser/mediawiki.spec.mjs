@@ -274,9 +274,21 @@ test.describe('MediaWiki integration', () => {
 					document.getElementById('sorting-example')?.dataset.whaleSortable ===
 					'ready',
 			);
-			await page.locator('#sorting-example th').first().click();
+			const sortHeader = page.locator('#sorting-example th').first();
+			await sortHeader.click();
 			await expect(
 				page.locator('#sorting-example tbody tr').last(),
+			).toContainText('Z');
+			await expect(sortHeader).toHaveAttribute('aria-sort', 'ascending');
+			await sortHeader.click();
+			await expect(
+				page.locator('#sorting-example tbody tr').last(),
+			).toContainText('A');
+			await expect(sortHeader).toHaveAttribute('aria-sort', 'descending');
+			await sortHeader.press('Enter');
+			await expect(sortHeader).toHaveAttribute('aria-sort', 'none');
+			await expect(
+				page.locator('#sorting-example tbody tr').first(),
 			).toContainText('Z');
 			const foldToggle = page.locator('.whale-folding-toggle');
 			await foldToggle.click();

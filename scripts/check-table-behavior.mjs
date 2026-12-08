@@ -19,29 +19,20 @@ const header = {
 	addEventListener() {
 		throw new Error('The skin must not add a second sort handler.');
 	},
+	closest: () => table,
 };
 const table = {
 	dataset: {},
 	classList: classes(),
-	querySelectorAll: () => [header],
+	querySelectorAll: () =>
+		header.classList.contains('headerSort') ? [header] : [],
 };
 const content = {
 	querySelectorAll: (selector) =>
 		selector === 'table.sortable' ? [table] : [],
 };
-const loaderCalls = [];
-let coreInitializations = 0;
-let sortEnd;
+const observers = [];
 let onContent;
-const coreTable = {
-	data: () => (coreInitializations > 0 ? {} : null),
-	tablesorter: () => {
-		coreInitializations++;
-	},
-	on: (_event, callback) => {
-		sortEnd = callback;
-	},
-};
 runInNewContext(
 	readFileSync(new URL('../js/table.js', import.meta.url), 'utf8'),
 	{
@@ -55,8 +46,8 @@ runInNewContext(
 		},
 		mw: {
 			loader: {
-				using: async (name) => {
-					loaderCalls.push(name);
+				using: () => {
+					throw new Error('The skin must not load the core sorter itself.');
 				},
 			},
 			hook: (name) => ({
@@ -65,7 +56,16 @@ runInNewContext(
 				},
 			}),
 		},
-		window: { jQuery: () => coreTable, addEventListener() {} },
+		window: { addEventListener() {} },
+		MutationObserver: class {
+			constructor(callback) {
+				this.callback = callback;
+				observers.push(this);
+			}
+			observe(target) {
+				assert.equal(target, table);
+			}
+		},
 		whale: {
 			ready: (callback) => callback(),
 			rafThrottle: (callback) => callback,
@@ -73,25 +73,22 @@ runInNewContext(
 		console,
 	},
 );
-await new Promise(setImmediate);
-assert.equal(
-	coreInitializations,
-	1,
-	'Late-loaded modules must initialize at DOM readiness, without waiting for load.',
-);
-assert.equal(loaderCalls[0], 'jquery.tablesorter');
+assert.equal(table.dataset.whaleSortable, undefined);
+assert.equal(observers.length, 1);
+header.classList.add('headerSort');
+observers[0].callback();
 assert.equal(table.dataset.whaleSortable, 'ready');
+assert.equal(header.attributes['aria-sort'], 'none');
 onContent([content]);
-await new Promise(setImmediate);
 assert.equal(
-	coreInitializations,
+	observers.length,
 	1,
-	'Content hooks must not initialize an existing core sorter twice.',
+	'Repeated content hooks must not add another observer or sorter.',
 );
 header.classList.add('headerSortUp');
-sortEnd();
+observers[0].callback();
 assert.equal(header.attributes['aria-sort'], 'ascending');
 header.classList.values.delete('headerSortUp');
 header.classList.add('headerSortDown');
-sortEnd();
+observers[0].callback();
 assert.equal(header.attributes['aria-sort'], 'descending');

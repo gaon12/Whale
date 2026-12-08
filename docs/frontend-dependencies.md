@@ -1,0 +1,50 @@
+# Frontend dependencies
+
+Whale's own JavaScript uses native DOM APIs. It does not call the jQuery API,
+declare a jQuery module dependency, or ship Bootstrap. The dependency check in
+`scripts/check-legacy-dependencies.mjs` applies to every skin source file,
+including the table adapter.
+
+This does not make a MediaWiki page independent of jQuery. In the supported
+MediaWiki versions, core modules still use it. For example, `mediawiki.base`
+depends on jQuery, `mw.Api` uses it internally, and the core table sorting and
+collapsing modules are jQuery plugins. Extensions and site scripts can also
+load their own dependencies. Whale must not remove the global library or
+block these modules.
+
+## Preserve native table behavior
+
+MediaWiki's `mediawiki.page.ready` module initializes sortable tables from the
+`wikipage.content` hook. It also initializes tables inserted by an editor
+preview or another feature that fires that hook. When a table is sortable and
+collapsible, core initializes sorting before collapsing.
+
+Whale leaves sorting and its event handlers to core. Its table adapter uses a
+`MutationObserver` to read the header classes and update the skin's sort
+indicators and `aria-sort` attributes. It handles tables initialized before or
+after the skin loads and observes each table only once. Nested tables keep
+their own header state. Whale does not add another click handler, replace the
+sorting algorithm, change sort keys, or move table rows itself.
+
+Keep this boundary when changing tables. Replacing the core sorter would also
+require matching number and date parsing, custom sort values, multiple sort
+columns, row and column spans, and extension integrations. Removing jQuery
+from the complete site requires a separate MediaWiki and extension migration.
+
+## Validation
+
+```bash
+npm run format:check
+npm run lint
+npm test
+npm run test:browser -- tests/browser/table-sorting-state.spec.mjs tests/browser/tables.spec.mjs tests/browser/table-overflow.spec.mjs
+```
+
+The isolated table tests run without a jQuery global or a module loader. They
+check delayed core initialization, sort state changes, repeated content hooks,
+and dynamic preview content. MediaWiki 1.39 and 1.43 integration tests verify
+real ascending and descending sorting together with table folding. The core
+API, login, theme settings, and preview hooks keep their existing contracts.
+
+Core references: [page initialization](https://github.com/wikimedia/mediawiki/blob/REL1_43/resources/src/mediawiki.page.ready/ready.js)
+and [module dependencies](https://github.com/wikimedia/mediawiki/blob/REL1_43/resources/Resources.php).

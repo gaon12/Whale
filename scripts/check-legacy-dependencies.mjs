@@ -45,12 +45,11 @@ for (const path of sourceFiles) {
 	const source = readFileSync(path, 'utf8');
 	const displayPath = relative(root, path);
 
-	// The table adapter calls MediaWiki's bundled sorter; it does not vendor a
-	// separate library. Keep that integration boundary isolated to one file.
-	const isCoreTableAdapter =
-		displayPath.replaceAll('\\', '/') === 'js/table.js';
-	if (!isCoreTableAdapter && /\bjQuery\b|(?:^|[^\w$])\$\s*\(/m.test(source)) {
+	if (/\bjQuery\b|(?:^|[^\w$])\$\s*\(/m.test(source)) {
 		failures.push(`${displayPath}: jQuery API usage`);
+	}
+	if (/['"]jquery(?:\.|['"])/i.test(source)) {
+		failures.push(`${displayPath}: explicit jQuery module dependency`);
 	}
 
 	if (

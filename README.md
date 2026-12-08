@@ -1,5 +1,10 @@
 # Whale MediaWiki Skin
 
+Whale uses native JavaScript for its own UI and does not ship Bootstrap or
+call the jQuery API. MediaWiki and extensions still have their own frontend
+dependencies. See [Frontend dependencies](docs/frontend-dependencies.md) for
+the compatibility boundary and table behavior.
+
 한국어 설명은 바로 아래에 있습니다. English documentation starts in the second half of this file.
 
 ## 한국어
