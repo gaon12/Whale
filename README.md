@@ -20,7 +20,7 @@ Whale을 쓰려면 아래 조건이 필요합니다.
 | --- | --- |
 | MediaWiki | 1.39 이상 |
 | PHP | 8.2 이상 |
-| Composer | PHP 의존성 설치에 필요 |
+| Composer | Development checks only; not needed on the wiki server |
 | 스킨 폴더 이름 | 반드시 `Whale` |
 | 설치 위치 | MediaWiki 설치 폴더 안의 `skins/Whale` |
 
@@ -38,8 +38,11 @@ Git을 쓴다면 예시는 다음과 같습니다.
 cd /path/to/mediawiki/skins
 git clone https://github.com/gaon12/Whale.git Whale
 cd Whale
-composer install --no-dev --optimize-autoloader
 ```
+
+The repository includes the avatar runtime. Cloning or pulling the skin is
+enough; do not run Composer on the wiki server. See
+[Avatar runtime](docs/avatar-runtime.md) for maintenance and troubleshooting.
 
 압축 파일을 받아서 넣어도 됩니다. 중요한 것은 최종 경로가 이렇게 되는 것입니다.
 
@@ -477,7 +480,7 @@ Feature requests, bug reports, documentation fixes, and pull requests are welcom
 | --- | --- |
 | MediaWiki | 1.39 or later |
 | PHP | 8.2 or later |
-| Composer | Required for PHP dependencies |
+| Composer | Development checks only; not needed on the wiki server |
 | Skin directory name | Exactly `Whale` |
 | Install location | `skins/Whale` inside your MediaWiki directory |
 
@@ -491,8 +494,11 @@ Put this repository inside MediaWiki's `skins` directory.
 cd /path/to/mediawiki/skins
 git clone https://github.com/gaon12/Whale.git Whale
 cd Whale
-composer install --no-dev --optimize-autoloader
 ```
+
+The repository includes the avatar runtime. Cloning or pulling the skin is
+enough; do not run Composer on the wiki server. See
+[Avatar runtime](docs/avatar-runtime.md) for maintenance and troubleshooting.
 
 The final layout should look like this.
 

@@ -65,16 +65,6 @@ jobs:
           rsync -az --delete \
             --exclude '.git' \
             --exclude 'node_modules' \
-            --exclude 'vendor' \
+            --exclude '/vendor/' \
             -e "ssh -i ~/.ssh/whale_deploy_key -p $WHALE_DEPLOY_PORT" \
             ./ "$WHALE_DEPLOY_USER@$WHALE_DEPLOY_HOST:$WHALE_DEPLOY_PATH"
-
-      - name: Install production PHP dependencies
-        run: |
-          ssh -i ~/.ssh/whale_deploy_key -p "$WHALE_DEPLOY_PORT" \
-            "$WHALE_DEPLOY_USER@$WHALE_DEPLOY_HOST" \
-            'bash -s' -- "$WHALE_DEPLOY_PATH" <<'REMOTE'
-          set -euo pipefail
-          cd "$1"
-          composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-          REMOTE

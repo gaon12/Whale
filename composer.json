@@ -61,8 +61,6 @@
 		}
 	},
 	"require": {
-		"php": ">=8.2",
-		"dicebear/core": "^10.0",
-		"dicebear/styles": "^10.1"
+		"php": ">=8.2"
 	}
 }

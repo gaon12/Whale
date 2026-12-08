@@ -5,9 +5,7 @@ use DiceBear\Avatar;
 use DiceBear\OptionsDescriptor;
 use DiceBear\Style;
 
-if ( is_file( __DIR__ . '/vendor/autoload.php' ) ) {
-	require_once __DIR__ . '/vendor/autoload.php';
-}
+require_once __DIR__ . '/resources/avatar/vendor/autoload.php';
 
 class WhaleAvatar {
 	private const DEFAULT_STYLE = 'identicon';

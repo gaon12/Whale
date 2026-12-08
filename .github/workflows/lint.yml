@@ -79,6 +79,11 @@ jobs:
       - name: Audit PHP dependencies
         run: composer audit
 
+      - name: Validate and audit the bundled avatar runtime
+        run: |
+          composer --working-dir=resources/avatar validate --strict
+          composer --working-dir=resources/avatar audit --locked
+
       - name: Run PHPCS
         run: composer test
 
@@ -110,9 +115,12 @@ jobs:
             pdo_sqlite, simplexml, sqlite3, tokenizer, xml, xmlreader, xmlwriter
           tools: composer:v2
           coverage: none
-      - name: Install skin dependencies
+      - name: Check avatars without installing skin dependencies
         run: |
-          composer install --no-interaction --prefer-dist
+          test ! -d vendor
+          php scripts/check-avatar.php
+      - name: Install browser test tools
+        run: |
           npm ci
           npx playwright install --with-deps chromium
       - name: Install an isolated real MediaWiki wiki

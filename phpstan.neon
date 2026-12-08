@@ -1,6 +1,7 @@
 parameters:
 	level: max
 	bootstrapFiles:
+		- resources/avatar/vendor/autoload.php
 		- tests/phpstan/mediawiki-stubs.php
 	paths:
 		- SkinWhale.php

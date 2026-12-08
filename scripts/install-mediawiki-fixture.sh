@@ -27,7 +27,6 @@ php maintenance/install.php --dbtype sqlite --dbpath "$fixture_root/cache" \
   --pass Whale-local-fixture-2026 'Whale Integration' FixtureAdmin
 cat >> LocalSettings.php <<'PHP'
 
-require_once __DIR__ . '/skins/Whale/vendor/autoload.php';
 wfLoadSkin( 'Whale' );
 wfLoadExtension( 'Cite' );
 $wgDefaultSkin = 'whale';

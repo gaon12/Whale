@@ -406,6 +406,13 @@ test.describe('MediaWiki integration', () => {
 				'FixtureAdmin',
 			);
 			await expect(page.locator('#whale-login-modal')).toHaveCount(0);
+			const avatar = page.locator('#login-menu img.profile-img');
+			await expect(avatar).toBeVisible();
+			await expect(avatar).toHaveAttribute('src', /^data:image\/svg\+xml/);
+			await expect
+				.poll(() => avatar.evaluate((image) => image.naturalWidth))
+				.toBeGreaterThan(0);
+			await expect(page.locator('.profile-img-fallback')).toHaveCount(0);
 			expect(errors).toEqual([]);
 		});
 	}
