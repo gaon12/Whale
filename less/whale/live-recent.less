@@ -1,12 +1,12 @@
 /* Wiki navigation: readable links in a compact, flat sidebar. */
 .Whale .content-wrapper .whale-sidebar-column { grid-column: 2; min-width: 0; }
-.Whale .content-wrapper .whale-sidebar { position: sticky; top: ~"calc(var(--whale-nav-clearance, var(--whale-nav-height)) + 1rem)"; width: 100%; border-inline-start: 1px solid var(--whale-border-color); }
+.Whale .content-wrapper .whale-sidebar { position: sticky; top: ~"calc(var(--whale-nav-clearance, var(--whale-nav-height)) + 1rem)"; width: 100%; }
 .Whale .content-wrapper .live-recent-wrapper { z-index: 1; }
 .Whale .content-wrapper .mobile-live-recent-wrapper { display: none; margin-top: 0.75rem; }
-/* Feed titles and lists sit directly on the page, without card frames. */
+/* Each feed has a square frame so its boundary stays visible on the page. */
 .Whale .content-wrapper .live-recent-stack { display: flex; flex-direction: column; gap: var(--whale-layout-gap); }
 .Whale .content-wrapper .live-recent {
-	width: 100%; overflow: hidden; border: 0; border-radius: 0;
+	width: 100%; overflow: hidden; border: 1px solid var(--whale-border-color); border-radius: 0;
 	background-color: var(--whale-surface-color);
 }
 .Whale .content-wrapper .live-recent-tabs { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0 1.25rem; padding: 0.4rem 0 0; border-bottom: 1px solid var(--whale-border-color); }

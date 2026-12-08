@@ -81,7 +81,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 			measurements.navBottom,
 		);
 		expect(measurements.noticeBottom).toBeLessThan(measurements.documentTop);
-		expect(measurements.headerBorder).toBe('0px');
+		expect(measurements.headerBorder).toBe('1px');
 		expect(measurements.overflow).toBe(false);
 		if (width >= 1024) {
 			expect(measurements.sidebarTop).toBe(measurements.documentTop);

@@ -1,7 +1,7 @@
 # Whale design guide
 
 Whale is an open, document-focused wiki skin. The article and sidebar share a
-white page. A solid blue navigation bar, clear text, and thin separators give
+white page. A solid blue navigation bar, clear text, and visible 1px borders give
 the page structure. Avoid raised controls and rounded card frames.
 
 ## Shared visual rules
@@ -12,7 +12,7 @@ the page structure. Avoid raised controls and rounded card frames.
 | Main action | `#1778C8` | Navigation and the primary edit action |
 | Text | `#202D3A` | Headings and body text |
 | Secondary text | `#667785` | Dates, field hints, and utility labels |
-| Border | `#E0E6EC` | Quiet separators |
+| Border | `#CBD5DF` | Article frames and section separators |
 | Muted surface | `#F6F8FA` | Toolbars and hover context |
 
 Site and user palettes still override the theme colors. Use Pretendard for
@@ -34,7 +34,7 @@ instead of copying sample text or extra navigation invented by a mockup.
   Search replaces the same line with the search field. Keep the search query
   and the standard search form. `/` opens search, and Esc closes it. Put the
   logout link in the account menu.
-- On desktop, place an unboxed article beside a 320px sidebar, with a
+- On desktop, place a square, bordered article beside a 320px sidebar, with a
   16px gap. Use a 280px sidebar at viewport widths from 1024px to 1199px.
   The navigation bar and page share a container with 16px of padding on each
   side and a maximum width of 1400px. Use a maximum width of 1280px at viewport
@@ -84,10 +84,12 @@ navigation bar uses a solid primary color.
 Do not add large hero sections, other decorative gradients, decorative cards,
 large shadows, or colored strips along the left edge of standard controls.
 
-The article has no outer border or card shadow. A thin vertical rule separates
-the sidebar; feed headings use horizontal rules above plain lists. The edit
-action uses a solid theme color, while secondary actions stay quiet. Homepage
-columns keep their authored order and use section separators instead of boxes.
+Use an even 1px border around the article and each sidebar feed. A horizontal
+rule separates the article header from its body. Keep feed heading separators
+visible and use the shared border color in both themes. Homepage columns keep
+their authored order, with a square outer border and separators between their
+sections. Keep these areas free of shadows. The edit action uses a solid theme
+color, while secondary actions stay quiet.
 Show errors and warnings through clear text and an even border color.
 
 Keep the desktop section markers beside the scrollbar, as requested by the
