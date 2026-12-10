@@ -3,7 +3,7 @@
 Whale includes the DiceBear PHP runtime and its dependencies under
 `resources/avatar/vendor`. A normal `git clone` or `git pull` includes these
 files. The wiki server does not need Composer, Node.js, a build step, or access
-to an avatar API. MediaWiki and Whale still require PHP 8.2 or later.
+to an avatar API. MediaWiki and Whale require PHP 8.3 or later.
 
 `WhaleAvatar.php` loads this bundled autoloader when the registered user's
 menu needs an avatar. The default style is `identicon`. The existing

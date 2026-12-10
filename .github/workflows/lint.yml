@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       matrix:
-        php: ['8.2', '8.3']
+        php: ['8.3', '8.4']
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -97,7 +97,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mediawiki: ['1.39', '1.43']
+        mediawiki: ['1.47']
     env:
       WHALE_MEDIAWIKI_BASE_URL: http://127.0.0.1:8080
     steps:
@@ -108,11 +108,11 @@ jobs:
           cache: npm
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           # Keep the disposable core fixture independent of runner-default extensions.
           extensions: >-
             none, calendar, ctype, curl, dom, fileinfo, iconv, intl, mbstring,
-            pdo_sqlite, simplexml, sqlite3, tokenizer, xml, xmlreader, xmlwriter
+            openssl, pdo_sqlite, simplexml, sodium, sqlite3, tokenizer, xml, xmlreader, xmlwriter
           tools: composer:v2
           coverage: none
       - name: Check avatars without installing skin dependencies

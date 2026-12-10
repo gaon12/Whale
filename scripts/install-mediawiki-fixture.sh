@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-version="${1:?Expected MediaWiki version 1.39 or 1.43}"
+version="${1:?Expected MediaWiki version 1.47}"
 case "$version" in
-  1.39|1.43) ;;
+  1.47) ;;
   *) echo "Unsupported fixture version: $version" >&2; exit 1 ;;
 esac
 
@@ -13,12 +13,7 @@ mkdir "$fixture_root"
 git clone --depth 1 --branch "REL${version/./_}" https://github.com/wikimedia/mediawiki.git "$fixture_root"
 
 cd "$fixture_root"
-# The EOL 1.39 dependency lock is used only in this disposable compatibility fixture.
-if [[ "$version" == "1.39" ]]; then
-  composer install --no-dev --prefer-dist --no-interaction --no-progress --no-security-blocking
-else
-  composer install --no-dev --prefer-dist --no-interaction --no-progress
-fi
+composer install --no-dev --prefer-dist --no-interaction --no-progress
 ln -s "$skin_root" skins/Whale
 git clone --depth 1 --branch "REL${version/./_}" https://github.com/wikimedia/mediawiki-extensions-Cite.git extensions/Cite
 mkdir -p cache
@@ -34,6 +29,9 @@ $wgSitename = '가온 위키';
 $wgWhaleEnableLiveRC = true;
 $wgWhaleEnableSectionCollapse = true;
 $wgShowExceptionDetails = true;
+$wgDevelopmentWarnings = true;
+// Custom folding syntax uses legacy parser hooks.
+$wgUseParsoidParser = false;
 $wgNamespacesWithSubpages[NS_MAIN] = true;
 PHP
 php maintenance/edit.php --user FixtureAdmin '대문' < "$skin_root/examples/main-page.wiki"

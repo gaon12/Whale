@@ -23,8 +23,8 @@ Whale을 쓰려면 아래 조건이 필요합니다.
 
 | 항목 | 필요한 값 |
 | --- | --- |
-| MediaWiki | 1.39 이상 |
-| PHP | 8.2 이상 |
+| MediaWiki | 1.47 이상 |
+| PHP | 8.3 이상 |
 | Composer | Development checks only; not needed on the wiki server |
 | 스킨 폴더 이름 | 반드시 `Whale` |
 | 설치 위치 | MediaWiki 설치 폴더 안의 `skins/Whale` |
@@ -483,8 +483,8 @@ Feature requests, bug reports, documentation fixes, and pull requests are welcom
 
 | Item | Required value |
 | --- | --- |
-| MediaWiki | 1.39 or later |
-| PHP | 8.2 or later |
+| MediaWiki | 1.47 or later |
+| PHP | 8.3 or later |
 | Composer | Development checks only; not needed on the wiki server |
 | Skin directory name | Exactly `Whale` |
 | Install location | `skins/Whale` inside your MediaWiki directory |
@@ -608,6 +608,11 @@ Short URLs appear in the footer/tools UI as a copyable modal for the latest revi
 External links navigate directly by default. Sites that need a confirmation dialog can enable `$wgWhaleEnableExternalLinkWarning = true;` in `LocalSettings.php` and set `$wgWhaleExternalLinkTrustedOrigins = [ 'https://www.example.org' ];` to exempt trusted origins from confirmation.
 
 ### 7. Styling Folding Blocks
+
+MediaWiki 1.47 uses Parsoid by default. Custom `{{{#!folding ... }}}` blocks
+require the legacy parser: add `$wgUseParsoidParser = false;` to
+`LocalSettings.php` if your wiki uses this syntax. Native collapsible tables
+work with either parser.
 
 Folding blocks render as a title header, a separate toggle bar, and a body area.
 
@@ -955,13 +960,13 @@ startup races, long contents, dynamic images and document/homepage layout.
 
 ### Real MediaWiki integration
 
-CI also installs isolated SQLite wikis for MediaWiki 1.39 and 1.43 and runs
+CI also installs isolated SQLite wikis for MediaWiki 1.47 and runs
 `npm run test:mediawiki` against the actual skin registration, ResourceLoader,
 parser hooks, footer data and authenticated user-options API. The standalone
 browser suite skips these cases unless `WHALE_MEDIAWIKI_BASE_URL` is set.
 `scripts/install-mediawiki-fixture.sh` creates the same fixture on Linux;
 set `WHALE_MEDIAWIKI_FIXTURE` to a fresh directory and pass the core version.
 The fixture contains a disposable `FixtureAdmin` account and must not be
-pointed at an existing wiki. The EOL 1.39 dependency lock requires disabling
-Composer's install advisory block inside that fixture only; the skin's
-normal dependency audit remains enabled.
+pointed at an existing wiki. Development warnings are enabled so deprecated
+core API calls fail the rendering regression checks.
+The fixture uses the legacy parser to cover custom folding syntax as well.

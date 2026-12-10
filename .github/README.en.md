@@ -8,7 +8,8 @@ This guide explains the setup slowly so a first-time MediaWiki skin installer ca
 
 | Item | Required value |
 | --- | --- |
-| MediaWiki | 1.39 or later |
+| MediaWiki | 1.47 or later |
+| PHP | 8.3 or later |
 | Skin directory name | Exactly `Whale` |
 | Install location | `skins/Whale` inside your MediaWiki directory |
 

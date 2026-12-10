@@ -2,7 +2,7 @@
 
 이 문서는 Liberty 계열 스킨을 이미 알고 있는 운영자와 기여자가 Whale을 빠르게 비교할 수 있도록 정리한 참고 문서입니다.
 
-Whale은 Liberty의 wiki-reading UX를 바탕으로 하지만, 단순한 색상 변경판이 아니라 MediaWiki 1.39 이상 환경에 맞춰 기능과 설정 구조를 다시 정리한 스킨입니다.
+Whale은 Liberty의 wiki-reading UX를 바탕으로 하지만, 단순한 색상 변경판이 아니라 MediaWiki 1.47 이상 환경에 맞춰 기능과 설정 구조를 다시 정리한 스킨입니다.
 
 실제 동작은 <https://beta.gaonwiki.com> 에서 테스트할 수 있습니다.
 
@@ -10,7 +10,7 @@ Whale은 Liberty의 wiki-reading UX를 바탕으로 하지만, 단순한 색상 
 
 | 영역 | Liberty 계열에서 익숙한 방식 | Whale의 방식 |
 | --- | --- | --- |
-| 지원 대상 | 과거 Liberty 배포판의 설치 환경에 맞춰 사용 | MediaWiki 1.39 이상을 기준으로 정리 |
+| 지원 대상 | 과거 Liberty 배포판의 설치 환경에 맞춰 사용 | MediaWiki 1.47 이상을 기준으로 정리 |
 | 상단 내비게이션 | 사이트별 커스텀 메뉴와 스킨 로직이 섞이기 쉬움 | `MediaWiki:Whale-Navbar` 문서에서 메뉴를 선언하고, 아이콘/권한/그룹 조건을 함께 관리 |
 | 검색 영역 | 입력창과 버튼이 분리되어 보일 수 있음 | 입력창과 이동/검색 버튼을 하나의 연결된 컨트롤처럼 표시 |
 | 하단 도구 | 스크롤 버튼 중심 | 스크롤 버튼과 별도 도구 메뉴를 제공하고, 테마 전환과 단축 URL 같은 보조 기능을 묶음 |
@@ -50,7 +50,7 @@ Whale은 Liberty와 비슷한 사용감을 목표로 하지만, 설정 이름과
 
 ## English summary
 
-Whale is inspired by the Liberty-style wiki reading experience, but it is not just a visual recolor. It reorganizes the skin for MediaWiki 1.39+, adds first-class user preferences, palette-based themes, dark mode, bottom tools, short URLs, missing-page help, responsive table/image helpers, and maintained localization files.
+Whale is inspired by the Liberty-style wiki reading experience, but it is not just a visual recolor. It reorganizes the skin for MediaWiki 1.47+, adds first-class user preferences, palette-based themes, dark mode, bottom tools, short URLs, missing-page help, responsive table/image helpers, and maintained localization files.
 
 You can test the current behavior at <https://beta.gaonwiki.com>.
 

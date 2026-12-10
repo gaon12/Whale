@@ -9,4 +9,4 @@ if ( function_exists( 'wfLoadSkin' ) ) {
 
 }
 
-die( 'This version of the Whale skin requires MediaWiki 1.39+' );
+die( 'This version of the Whale skin requires MediaWiki 1.47+' );

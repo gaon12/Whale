@@ -21,7 +21,7 @@
 	"version": "1.13.13",
 	"callback": "WhaleCompatibility::onRegistration",
 	"requires": {
-		"MediaWiki": ">= 1.39.0"
+		"MediaWiki": ">= 1.47.0"
 	},
 	"ValidSkinNames": {
 		"whale": {

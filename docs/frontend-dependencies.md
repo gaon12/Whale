@@ -1,5 +1,14 @@
 # Frontend dependencies
 
+Whale requires MediaWiki 1.47 or later and PHP 8.3 or later. Upgrade core
+before installing this version of the skin.
+
+MediaWiki 1.47 uses Parsoid by default. Whale's custom `{{{#!folding ... }}}`
+syntax still uses the legacy `ParserBeforeInternalParse` hook. Sites using
+that syntax must set `$wgUseParsoidParser = false;` in `LocalSettings.php`.
+The integration fixture selects the legacy parser to cover these blocks too.
+Native collapsible tables do not need this setting.
+
 Whale's own JavaScript uses native DOM APIs. It does not call the jQuery API,
 declare a jQuery module dependency, or ship Bootstrap. The dependency check in
 `scripts/check-legacy-dependencies.mjs` applies to every skin source file,
@@ -42,9 +51,9 @@ npm run test:browser -- tests/browser/table-sorting-state.spec.mjs tests/browser
 
 The isolated table tests run without a jQuery global or a module loader. They
 check delayed core initialization, sort state changes, repeated content hooks,
-and dynamic preview content. MediaWiki 1.39 and 1.43 integration tests verify
+and dynamic preview content. MediaWiki 1.47 integration tests verify
 real ascending and descending sorting together with table folding. The core
 API, login, theme settings, and preview hooks keep their existing contracts.
 
-Core references: [page initialization](https://github.com/wikimedia/mediawiki/blob/REL1_43/resources/src/mediawiki.page.ready/ready.js)
-and [module dependencies](https://github.com/wikimedia/mediawiki/blob/REL1_43/resources/Resources.php).
+Core references: [page initialization](https://github.com/wikimedia/mediawiki/blob/REL1_47/resources/src/mediawiki.page.ready/ready.js)
+and [module dependencies](https://github.com/wikimedia/mediawiki/blob/REL1_47/resources/Resources.php).

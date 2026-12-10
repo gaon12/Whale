@@ -1,6 +1,6 @@
 <?php
 
-/** Keep the declared MediaWiki 1.39 minimum compatible with later namespaces. */
+/** Normalize footer data and resolve MediaWiki class aliases. */
 class WhaleCompatibility {
 	/**
 	 * @param array<array-key,mixed> $links
