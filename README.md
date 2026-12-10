@@ -614,6 +614,10 @@ change the interwiki and wiki-domain rules, and add personal trusted domains
 in Preferences → Whale skin → Link security settings. Internal documents
 always navigate directly, regardless of these choices.
 
+The warning dialog follows the reader's light, dark, or automatic theme.
+Its close button keeps the header background when automatically focused;
+hover feedback and a visible keyboard focus ring remain available.
+
 | Link type | Default behavior | Configurable per reader |
 | --- | --- | --- |
 | Internal document | Navigate directly | No |

@@ -214,3 +214,84 @@ test('interwiki and same-domain external warnings are optional, while internal d
 	await page.locator('#destination').click();
 	await expect(page).toHaveURL('https://wiki.test/wiki/Internal');
 });
+
+for (const width of [320, 1440]) {
+	for (const [theme, scheme, dark] of [
+		['', 'light', false],
+		['whale-dark', 'light', true],
+		['whale-auto-dark', 'light', false],
+		['whale-auto-dark', 'dark', true],
+	]) {
+		test(`external warning colors and close focus work in ${theme || 'light'}/${scheme} at ${width}px`, async ({
+			page,
+		}) => {
+			const errors = [];
+			page.on('pageerror', (error) => errors.push(error.message));
+			await page.emulateMedia({ colorScheme: scheme });
+			await setup(page, { width });
+			if (theme)
+				await page
+					.locator('body')
+					.evaluate((body, name) => body.classList.add(name), theme);
+			await page.locator('#destination').click();
+			const modal = page.getByRole('dialog', { name: '외부 링크로 이동' });
+			const close = modal.getByRole('button', { name: '닫기', exact: true });
+			await expect(close).toBeFocused();
+			await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+			const colors = await modal.evaluate((dialog) => {
+				const rgb = (value) =>
+					value
+						.match(/[\d.]+/g)
+						.slice(0, 3)
+						.map(Number);
+				const luminance = (color) =>
+					rgb(color).reduce((total, value, index) => {
+						const channel = value / 255;
+						return (
+							total +
+							[0.2126, 0.7152, 0.0722][index] *
+								(channel <= 0.04045
+									? channel / 12.92
+									: ((channel + 0.055) / 1.055) ** 2.4)
+						);
+					}, 0);
+				const surface = getComputedStyle(
+					dialog.querySelector('.whale-modal-content'),
+				).backgroundColor;
+				const contrast = (foreground, background) => {
+					const a = luminance(foreground);
+					const b = luminance(background);
+					return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+				};
+				const samples = [
+					'.whale-modal-title',
+					'.whale-external-link-description',
+					'.whale-external-link-url',
+					'.whale-external-link-continue',
+					'.whale-modal-close',
+				].map((selector) => {
+					const style = getComputedStyle(dialog.querySelector(selector));
+					return contrast(
+						style.color,
+						style.backgroundColor === 'rgba(0, 0, 0, 0)'
+							? surface
+							: style.backgroundColor,
+					);
+				});
+				return { luminance: luminance(surface), samples };
+			});
+			expect(colors.luminance < 0.1).toBe(dark);
+			for (const contrast of colors.samples)
+				expect(contrast).toBeGreaterThanOrEqual(4.5);
+			await page.keyboard.press('Tab');
+			await page.keyboard.press('Shift+Tab');
+			await expect(close).toBeFocused();
+			await expect(close).not.toHaveCSS('box-shadow', 'none');
+			await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+			await page.keyboard.press('Escape');
+			await expect(modal).toBeHidden();
+			await expect(page.locator('#destination')).toBeFocused();
+			expect(errors).toEqual([]);
+		});
+	}
+}
