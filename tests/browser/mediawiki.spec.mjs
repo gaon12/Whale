@@ -81,6 +81,24 @@ test.describe('MediaWiki integration', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('native section edit links share the heading row and open the editor', async ({
+		page,
+	}) => {
+		await page.goto(`${base}/index.php?title=Folding_fixture&useskin=whale`);
+		const row = page
+			.locator('.mw-heading')
+			.filter({ has: page.locator('#Notes') });
+		const heading = await row.locator('#Notes').boundingBox();
+		const edit = row.locator('.mw-editsection a');
+		await expect(edit).toBeVisible();
+		const link = await edit.boundingBox();
+		expect(link.x).toBeGreaterThanOrEqual(heading.x + heading.width - 1);
+		expect(link.y).toBeLessThan(heading.y + heading.height);
+		await edit.click();
+		await expect(page).toHaveURL(/action=edit&section=1/);
+		await expect(page.locator('#wpTextbox1')).toBeVisible();
+	});
+
 	test('the native mobile bar stays compact while its menu and search remain usable', async ({
 		page,
 	}) => {

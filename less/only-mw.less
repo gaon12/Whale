@@ -209,8 +209,19 @@
 	font-size: 1em;
 }
 
-/* MediaWiki 1.43+ wraps headings in .mw-heading; the wrapper carries the
-   size, so the inner heading must not multiply it again. */
+/* Core places edit links beside the heading, inside this shared row. */
+.Whale .content-wrapper .whale-content .whale-content-main .mw-heading {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.Whale .content-wrapper .whale-content .whale-content-main .mw-heading > .mw-editsection {
+	align-self: baseline;
+	max-width: none;
+}
+
+/* The wrapper carries the size, so the inner heading must not multiply it. */
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > h1,
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > h2,
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > h3,
@@ -218,6 +229,8 @@
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > h5,
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > h6 {
 	font-size: inherit;
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading h1,
@@ -242,11 +255,10 @@
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading h5.whale-section-heading,
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading h6.whale-section-heading {
 	display: flex;
-	width: 100%;
-	margin-top: 1.2em;
-	margin-bottom: 0.8em;
-	padding-bottom: 5px;
-	border-bottom: 1px solid var(--whale-heading-border-color, var(--whale-border-color));
+	width: auto;
+	margin: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
 	box-shadow: none;
 	overflow: visible;
 }

@@ -54,6 +54,16 @@ require matching number and date parsing, custom sort values, multiple sort
 columns, row and column spans, and extension integrations. Removing jQuery
 from the complete site requires a separate MediaWiki and extension migration.
 
+## Section heading edit links
+
+MediaWiki places section edit links beside the heading inside `.mw-heading`.
+Whale uses this wrapper as a single row and lets the title shrink and wrap
+inside it. The inner heading does not add another full-width row, margin,
+or divider. Edit and source-edit links keep their existing URLs and remain
+keyboard accessible, including when section folding is disabled.
+Run `npm run test:browser -- tests/browser/section-edit-links.spec.mjs` to
+check short and long headings from 320px to 1440px.
+
 ## Validation
 
 ```bash
