@@ -151,6 +151,18 @@ modal.setAttribute(
 	'data-whale-trusted-origins',
 	JSON.stringify(['https://trusted.example', 'invalid-url']),
 );
+modal.setAttribute(
+	'data-whale-trusted-domains',
+	JSON.stringify([
+		'allowed.test',
+		'*.children.test',
+		'예시.test',
+		'bad.test/path',
+		'*.bad..test',
+		'*',
+		'https://bad.test',
+	]),
+);
 const urlBox = new TestElement('div');
 urlBox.setAttribute('data-whale-external-url', '');
 const continueLink = new TestElement('a');
@@ -218,6 +230,29 @@ if (
 }
 document.openEvents.length = 0;
 
+for (const href of [
+	'http://ALLOWED.test:8080/path',
+	'https://allowed.test./path',
+	'https://a.children.test',
+	'https://nested.a.children.test',
+	'https://예시.test/path',
+]) {
+	if (document.dispatchClick(createLink(href)))
+		throw new Error(`Trusted domain should navigate directly: ${href}`);
+}
+for (const href of [
+	'https://allowed.test.attacker.test',
+	'https://notallowed.test',
+	'https://children.test',
+	'https://a.children.test.attacker.test',
+	'https://allowed.test@attacker.test',
+	'https://bad.test/path',
+]) {
+	if (!document.dispatchClick(createLink(href)))
+		throw new Error(`Untrusted domain must warn: ${href}`);
+}
+document.openEvents.length = 0;
+
 const javascriptLink = createLink('javascript:alert(1)');
 if (document.dispatchClick(javascriptLink)) {
 	throw new Error('javascript: links should not open the external warning.');
@@ -272,4 +307,20 @@ if (
 	toggle.textContent !== 'whale-external-link-show-original'
 ) {
 	throw new Error('Decoded URL toggle should switch the displayed URL only.');
+}
+
+for (const overrides of [
+	{ ctrlKey: true },
+	{ metaKey: true },
+	{ shiftKey: true },
+	{ type: 'auxclick', button: 1 },
+]) {
+	if (
+		!document.dispatchClick(externalLink, overrides) ||
+		continueLink.target !== '_blank'
+	) {
+		throw new Error(
+			'New-tab requests must confirm before opening the external destination.',
+		);
+	}
 }

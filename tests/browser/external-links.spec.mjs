@@ -1,0 +1,146 @@
+import { expect, test } from '@playwright/test';
+import { renderSkin, skinStyles } from './helpers.mjs';
+
+const setup = async (
+	page,
+	{
+		width = 1440,
+		domains = ['allowed.test', '*.children.test'],
+		enabled = true,
+	} = {},
+) => {
+	await page.setViewportSize({ width, height: 900 });
+	const markup = await renderSkin({
+		'html-title': 'External link example',
+		'html-body-content':
+			'<div id="mw-content-text"><a id="destination" href="https://external.test/a%20path">외부 링크</a></div>',
+		'data-whale-external-link-warning': enabled
+			? {
+					enabled: true,
+					'trusted-domains': JSON.stringify(domains),
+					'trusted-origins': JSON.stringify(['https://origin.test:8443']),
+					title: '외부 링크로 이동',
+					description: '주소를 확인한 뒤 계속해 주세요.',
+					'cancel-label': '취소',
+					'continue-label': '계속 이동',
+					'close-label': '닫기',
+				}
+			: false,
+	});
+	await page.context().route('**/*', (route) =>
+		route.fulfill({
+			contentType: 'text/html; charset=utf-8',
+			body:
+				route.request().url() === 'https://wiki.test/wiki/Example'
+					? `<body class="Whale">${markup}</body>`
+					: 'External destination',
+		}),
+	);
+	await page.goto('https://wiki.test/wiki/Example');
+	await page.addStyleTag({ content: await skinStyles() });
+	await page.evaluate(() => {
+		window.mw = {
+			message: (key) => ({ text: () => key }),
+			cookie: { set: () => {} },
+		};
+	});
+	await page.addScriptTag({ path: 'js/common.js' });
+	await page.addScriptTag({ path: 'js/layout.js' });
+	await page.addScriptTag({ path: 'js/external-link-warning.js' });
+};
+
+for (const width of [320, 1440]) {
+	test(`untrusted links require confirmation and cancel restores focus at ${width}px`, async ({
+		page,
+	}) => {
+		await setup(page, { width });
+		await page.locator('#destination').click();
+		const modal = page.getByRole('dialog', { name: '외부 링크로 이동' });
+		await expect(modal).toBeVisible();
+		await expect(page).toHaveURL('https://wiki.test/wiki/Example');
+		await expect(modal.locator('[data-whale-external-url]')).toHaveText(
+			'https://external.test/a%20path',
+		);
+		await modal.getByRole('button', { name: '취소', exact: true }).click();
+		await expect(modal).toBeHidden();
+		await expect(page.locator('#destination')).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(modal).toBeVisible();
+		await modal.getByRole('link', { name: '계속 이동' }).click();
+		await expect(page).toHaveURL('https://external.test/a%20path');
+	});
+}
+
+test('trusted hostnames, explicit subdomains and old origin rules navigate directly', async ({
+	page,
+}) => {
+	for (const url of [
+		'http://allowed.test:8080/path',
+		'https://a.children.test/path',
+		'https://origin.test:8443/path',
+		'https://wiki.test/wiki/Internal',
+	]) {
+		await setup(page);
+		await page.locator('#destination').evaluate((link, href) => {
+			link.href = href;
+		}, url);
+		await page.locator('#destination').click();
+		await expect(page).toHaveURL(url);
+	}
+});
+
+test('lookalike hosts and malformed trust entries still require confirmation', async ({
+	page,
+}) => {
+	await setup(page, {
+		domains: [
+			'allowed.test',
+			'*.children.test',
+			'https://bad.test',
+			'bad.test/path',
+			'*',
+		],
+	});
+	for (const url of [
+		'https://allowed.test.attacker.test',
+		'https://notallowed.test',
+		'https://children.test',
+		'https://allowed.test@attacker.test',
+		'https://bad.test',
+	]) {
+		await page.locator('#destination').evaluate((link, href) => {
+			link.href = href;
+		}, url);
+		await page.locator('#destination').click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(page).toHaveURL('https://wiki.test/wiki/Example');
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toBeHidden();
+	}
+});
+
+test('a new-tab request opens the modal before creating a popup', async ({
+	page,
+}) => {
+	await setup(page);
+	let popups = 0;
+	page.on('popup', () => {
+		popups++;
+	});
+	await page.locator('#destination').click({ modifiers: ['Control'] });
+	await expect(page.getByRole('dialog')).toBeVisible();
+	expect(popups).toBe(0);
+	const popupPromise = page.waitForEvent('popup');
+	await page.getByRole('link', { name: '계속 이동' }).click();
+	const popup = await popupPromise;
+	await expect(popup).toHaveURL('https://external.test/a%20path');
+	await popup.close();
+});
+
+test('disabled warnings keep ordinary external navigation', async ({
+	page,
+}) => {
+	await setup(page, { enabled: false });
+	await page.locator('#destination').click();
+	await expect(page).toHaveURL('https://external.test/a%20path');
+});

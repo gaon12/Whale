@@ -2,6 +2,7 @@
 	let pendingUrl = '';
 	let decodedVisible = false;
 	let trustedOrigins = new Set();
+	let trustedDomains = [];
 
 	const getModal = () => document.getElementById('whale-external-link-modal');
 	const getUrlBox = () =>
@@ -20,6 +21,39 @@
 	};
 
 	const getMessage = (key) => mw.message(key).text();
+	const readList = (modal, attribute) => {
+		try {
+			const values = JSON.parse(modal.getAttribute(attribute) || '[]');
+			return Array.isArray(values) ? values : [];
+		} catch {
+			return [];
+		}
+	};
+
+	const normalizeDomain = (entry) => {
+		if (typeof entry !== 'string') return null;
+		const value = entry.trim();
+		const wildcard = value.startsWith('*.');
+		const domain = wildcard ? value.slice(2) : value;
+		if (!domain || /[\s/:?#@\\%*]/u.test(domain)) return null;
+		try {
+			const host = new URL(`https://${domain}`).hostname.replace(/\.$/, '');
+			if (
+				host.length > 253 ||
+				host
+					.split('.')
+					.some(
+						(label) =>
+							label.length > 63 ||
+							!/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label),
+					)
+			)
+				return null;
+			return { host, wildcard };
+		} catch {
+			return null;
+		}
+	};
 
 	const setDisplayedUrl = () => {
 		const urlBox = getUrlBox();
@@ -56,13 +90,23 @@
 				return false;
 			}
 
-			return url.origin !== location.origin && !trustedOrigins.has(url.origin);
+			const host = url.hostname.replace(/\.$/, '');
+			const trustedDomain = trustedDomains.some((domain) =>
+				domain.wildcard
+					? host.endsWith(`.${domain.host}`)
+					: host === domain.host,
+			);
+			return (
+				url.origin !== location.origin &&
+				!trustedOrigins.has(url.origin) &&
+				!trustedDomain
+			);
 		} catch {
 			return false;
 		}
 	};
 
-	const openWarning = (link) => {
+	const openWarning = (link, event) => {
 		const modal = getModal();
 		const continueLink = getContinueLink();
 		if (!modal || !continueLink) {
@@ -73,7 +117,10 @@
 		decodedVisible = false;
 
 		continueLink.href = pendingUrl;
-		continueLink.target = link.target || '_blank';
+		continueLink.target =
+			event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey
+				? '_blank'
+				: link.target || '_self';
 		setDisplayedUrl();
 		document.dispatchEvent(
 			new CustomEvent('whale:openModal', {
@@ -88,28 +135,27 @@
 		if (!modal) {
 			return;
 		}
-		try {
-			const origins = JSON.parse(
-				modal.getAttribute('data-whale-trusted-origins') || '[]',
-			);
-			if (Array.isArray(origins)) {
-				trustedOrigins = new Set(
-					origins.flatMap((origin) => {
-						try {
-							const url = new URL(origin);
-							return ['http:', 'https:'].includes(url.protocol)
-								? [url.origin]
-								: [];
-						} catch {
-							return [];
-						}
-					}),
-				);
+		trustedOrigins = new Set(
+			readList(modal, 'data-whale-trusted-origins').flatMap((origin) => {
+				if (typeof origin !== 'string') return [];
+				try {
+					const url = new URL(origin);
+					return ['http:', 'https:'].includes(url.protocol) ? [url.origin] : [];
+				} catch {
+					return [];
+				}
+			}),
+		);
+		trustedDomains = readList(modal, 'data-whale-trusted-domains')
+			.map(normalizeDomain)
+			.filter(Boolean);
+		const onLinkClick = (event) => {
+			if (
+				event.defaultPrevented ||
+				(event.type === 'click' ? event.button !== 0 : event.button !== 1)
+			) {
+				return;
 			}
-		} catch {
-			trustedOrigins = new Set();
-		}
-		document.addEventListener('click', (event) => {
 			const toggle = whale.closest(
 				event.target,
 				'[data-whale-external-toggle]',
@@ -121,22 +167,16 @@
 				return;
 			}
 
-			if (event.defaultPrevented || event.button !== 0) {
-				return;
-			}
-
-			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-				return;
-			}
-
 			const link = whale.closest(event.target, 'a[href]');
 			if (!isExternalLink(link)) {
 				return;
 			}
 
-			if (openWarning(link)) {
+			if (openWarning(link, event)) {
 				event.preventDefault();
 			}
-		});
+		};
+		document.addEventListener('click', onLinkClick);
+		document.addEventListener('auxclick', onLinkClick);
 	});
 })();

@@ -607,6 +607,13 @@ Short URLs appear in the footer/tools UI as a copyable modal for the latest revi
 
 External links navigate directly by default. Sites that need a confirmation dialog can enable `$wgWhaleEnableExternalLinkWarning = true;` in `LocalSettings.php` and set `$wgWhaleExternalLinkTrustedOrigins = [ 'https://www.example.org' ];` to exempt trusted origins from confirmation.
 
+Use `$wgWhaleExternalLinkTrustedDomains = [ 'example.org', '*.partners.example.org' ];`
+to trust hostnames across HTTP, HTTPS, and ports. A plain hostname matches
+only that host. `*.partners.example.org` matches its subdomains, but not
+`partners.example.org` itself. Similar-looking names such as
+`example.org.attacker.test` are not trusted. Existing exact origin rules keep
+working. Warnings also cover special pages, edit previews, and new-tab clicks.
+
 ### 7. Styling Folding Blocks
 
 Custom `{{{#!folding ... }}}` blocks work with both Parsoid and the legacy

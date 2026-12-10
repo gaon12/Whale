@@ -545,16 +545,19 @@ class WhaleRenderer {
 	 * @return array<string,string|bool>
 	 */
 	public function getExternalLinkWarningData(): array {
-		if ( ( $GLOBALS['wgWhaleEnableExternalLinkWarning'] ?? false ) !== true ) {
+		if ( !$this->skin->isWhaleExternalLinkWarningEnabled() ) {
 			return [];
 		}
 		$skin = $this->skin;
 		$trusted = $GLOBALS['wgWhaleExternalLinkTrustedOrigins'] ?? [];
 		$trusted = is_array( $trusted ) ? array_values( array_filter( $trusted, 'is_string' ) ) : [];
+		$domains = $GLOBALS['wgWhaleExternalLinkTrustedDomains'] ?? [];
+		$domains = is_array( $domains ) ? array_values( array_filter( $domains, 'is_string' ) ) : [];
 
 		return [
 			'enabled' => true,
 			'trusted-origins' => json_encode( $trusted ) ?: '[]',
+			'trusted-domains' => json_encode( $domains ) ?: '[]',
 			'title' => $skin->msg( 'whale-external-link-title' )->text(),
 			'description' => $skin->msg( 'whale-external-link-description' )->text(),
 			'cancel-label' => $skin->msg( 'cancel' )->text(),

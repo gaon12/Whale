@@ -88,6 +88,7 @@
 		"WhaleEnableHeadingAnchors": true,
 		"WhaleEnableExternalLinkWarning": false,
 		"WhaleExternalLinkTrustedOrigins": [],
+		"WhaleExternalLinkTrustedDomains": [],
 		"WhaleEnableReadingProgress": true,
 		"WhaleEnableResponsiveTables": true,
 		"WhaleEnableSortableTables": true,
@@ -161,12 +162,8 @@
 			"dependencies": ["mediawiki.cookie", "skins.whale.common"]
 		},
 		"skins.whale.articlejs": {
-			"scripts": ["js/share-button.js", "js/external-link-warning.js"],
-			"messages": [
-				"whale-share-copied",
-				"whale-external-link-show-decoded",
-				"whale-external-link-show-original"
-			],
+			"scripts": "js/share-button.js",
+			"messages": ["whale-share-copied"],
 			"dependencies": [
 				"mediawiki.cookie",
 				"skins.whale.common",
@@ -174,6 +171,14 @@
 				"skins.whale.references",
 				"skins.whale.codeCopy"
 			]
+		},
+		"skins.whale.externalLinkWarning": {
+			"scripts": "js/external-link-warning.js",
+			"messages": [
+				"whale-external-link-show-decoded",
+				"whale-external-link-show-original"
+			],
+			"dependencies": ["skins.whale.common", "skins.whale.layoutjs"]
 		},
 		"skins.whale.codeCopy": {
 			"scripts": "js/code-copy.js",

@@ -97,6 +97,21 @@ foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
 	}
 }
 $renderer = new WhaleRenderer( $skin );
+$GLOBALS['wgWhaleEnableExternalLinkWarning'] = true;
+$GLOBALS['wgWhaleExternalLinkTrustedDomains'] = [ 'allowed.test', '*.children.test', false ];
+$warningData = $renderer->getExternalLinkWarningData();
+if ( json_decode( $warningData['trusted-domains'], true ) !== [ 'allowed.test', '*.children.test' ] ||
+	!in_array( 'skins.whale.externalLinkWarning', $moduleSkin->getWhaleClientModules(), true )
+) {
+	throw new RuntimeException( 'Enabled warnings must pass trusted domains and load on history pages too.' );
+}
+$GLOBALS['wgWhaleEnableExternalLinkWarning'] = false;
+if ( $renderer->getExternalLinkWarningData() !== [] ||
+	in_array( 'skins.whale.externalLinkWarning', $moduleSkin->getWhaleClientModules(), true )
+) {
+	throw new RuntimeException( 'Disabled external warnings must omit both markup and the client module.' );
+}
+unset( $GLOBALS['wgWhaleEnableExternalLinkWarning'], $GLOBALS['wgWhaleExternalLinkTrustedDomains'] );
 $account = new WhaleAccountRenderer( $skin );
 if ( $renderer->getLoginData() !== $account->getLoginData() ||
 	$renderer->getLoginModalData() !== $account->getLoginModalData()

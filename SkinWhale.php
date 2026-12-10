@@ -287,6 +287,9 @@ class SkinWhale extends SkinMustache {
 		$modules = [
 			'skins.whale.layoutjs'
 		];
+		if ( $this->isWhaleExternalLinkWarningEnabled() ) {
+			$modules[] = 'skins.whale.externalLinkWarning';
+		}
 		$title = $this->getTitle();
 		$action = $this->getRequest()->getVal( 'action', 'view' );
 		if ( in_array( $action, [ 'view', 'edit', 'submit' ], true ) &&
@@ -573,6 +576,10 @@ class SkinWhale extends SkinMustache {
 		}
 
 		return true;
+	}
+
+	public function isWhaleExternalLinkWarningEnabled(): bool {
+		return ( $GLOBALS['wgWhaleEnableExternalLinkWarning'] ?? false ) === true;
 	}
 
 	private function isWhaleFeatureEnabled( string $configKey, string $optionKey ): bool {
