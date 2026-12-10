@@ -212,13 +212,16 @@
 /* Core places edit links beside the heading, inside this shared row. */
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: baseline;
 	gap: 0.5rem;
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading > .mw-editsection {
 	align-self: baseline;
-	max-width: none;
+	max-width: 100%;
+	overflow: visible;
+	white-space: normal;
 }
 
 /* The wrapper carries the size, so the inner heading must not multiply it. */
@@ -231,6 +234,7 @@
 	font-size: inherit;
 	flex: 1 1 auto;
 	min-width: 0;
+	max-width: 100%;
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .mw-heading h1,
@@ -244,7 +248,7 @@
 	border-bottom: none;
 	margin-bottom: 0;
 	padding-bottom: 0;
-	overflow-wrap: inherit;
+	overflow-wrap: anywhere;
 	overflow: inherit;
 }
 

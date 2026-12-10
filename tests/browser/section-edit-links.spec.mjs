@@ -3,7 +3,7 @@ import { renderSkin, skinStyles } from './helpers.mjs';
 
 for (const width of [320, 390, 768, 1440]) {
 	for (const decorated of [false, true]) {
-		test(`section edit links stay beside ${decorated ? 'decorated' : 'plain'} headings at ${width}px`, async ({
+		test(`section edit links wrap only when ${decorated ? 'decorated' : 'plain'} headings need space at ${width}px`, async ({
 			page,
 		}) => {
 			await page.setViewportSize({ width, height: 1000 });
@@ -12,7 +12,9 @@ for (const width of [320, 390, 768, 1440]) {
 					const title =
 						level === 3
 							? '긴 문단 제목이 여러 줄로 자연스럽게 표시되는 경우 '.repeat(4)
-							: `문단 ${level}`;
+							: level === 4
+								? 'LongUnbrokenHeading'.repeat(8)
+								: `문단 ${level}`;
 					const controls = decorated
 						? '<button class="whale-section-toggle" type="button" aria-label="문단 접기"></button>'
 						: '';
@@ -30,8 +32,22 @@ for (const width of [320, 390, 768, 1440]) {
 					.locator('h1, h2, h3, h4, h5, h6')
 					.boundingBox();
 				const edit = await row.locator('.mw-editsection').boundingBox();
-				expect(edit.x).toBeGreaterThanOrEqual(heading.x + heading.width - 1);
-				expect(edit.y).toBeLessThan(heading.y + heading.height);
+				const sameLine = edit.y < heading.y + heading.height - 1;
+				if (sameLine) {
+					expect(edit.x).toBeGreaterThanOrEqual(heading.x + heading.width - 1);
+				} else {
+					expect(edit.y).toBeGreaterThanOrEqual(heading.y + heading.height - 1);
+				}
+				const level = await row.getAttribute('class');
+				if (/mw-heading[34]/.test(level)) expect(sameLine).toBe(false);
+				if (/mw-heading6/.test(level)) expect(sameLine).toBe(true);
+				const rowBounds = await row.boundingBox();
+				expect(edit.x + edit.width).toBeLessThanOrEqual(
+					rowBounds.x + rowBounds.width + 1,
+				);
+				expect(heading.x + heading.width).toBeLessThanOrEqual(
+					rowBounds.x + rowBounds.width + 1,
+				);
 				expect(
 					await row
 						.locator('.mw-editsection')
