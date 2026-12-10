@@ -13,6 +13,12 @@ test.describe('MediaWiki integration', () => {
 		);
 	});
 
+	test.afterEach(async ({ page }) => {
+		await expect(page.locator('body')).not.toContainText(
+			/Skins must now pass `menus`|injectLegacyMenusIntoPersonalTools/,
+		);
+	});
+
 	test('the real skin renders and ResourceLoader initializes without runtime errors', async ({
 		page,
 	}) => {

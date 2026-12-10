@@ -33,6 +33,16 @@
 					"bodyClasses": ["Whale", "width-size"],
 					"bodyOnly": true,
 					"responsive": true,
+					"menus": [
+						"associated-pages",
+						"views",
+						"actions",
+						"variants",
+						"user-page",
+						"user-interface-preferences",
+						"notifications",
+						"user-menu"
+					],
 					"templateDirectory": "templates",
 					"tempUserBanner": false,
 					"styles": ["skins.whale.styles"]
