@@ -617,6 +617,8 @@ always navigate directly, regardless of these choices.
 The warning dialog follows the reader's light, dark, or automatic theme.
 Its close button keeps the header background when automatically focused;
 hover feedback and a visible keyboard focus ring remain available.
+The Continue action keeps its button text color after link dragging or
+selection is cleared, including when its destination has been visited.
 
 | Link type | Default behavior | Configurable per reader |
 | --- | --- | --- |

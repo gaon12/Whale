@@ -288,6 +288,35 @@ for (const width of [320, 1440]) {
 			await expect(close).toBeFocused();
 			await expect(close).not.toHaveCSS('box-shadow', 'none');
 			await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+			// Browsers hide visited colors from getComputedStyle. Use the same
+			// specificity as a:visited to check the ordinary link color conflict.
+			await page.addStyleTag({
+				content: 'a:any-link { color: var(--whale-link-color); }',
+			});
+			const proceed = modal.getByRole('link', { name: '계속 이동' });
+			const button = await proceed.boundingBox();
+			await page.mouse.move(
+				button.x + button.width / 2,
+				button.y + button.height / 2,
+			);
+			await page.mouse.down();
+			await page.mouse.move(button.x - 20, button.y - 20, { steps: 8 });
+			await page.mouse.up();
+			await page.mouse.move(1, 1);
+			await page.evaluate(() => {
+				window.getSelection().removeAllRanges();
+				document.activeElement.blur();
+			});
+			const labelColor = await proceed.evaluate((link) => {
+				const probe = document.createElement('span');
+				probe.style.color = 'var(--whale-main-contrast-color)';
+				link.append(probe);
+				const color = getComputedStyle(probe).color;
+				probe.remove();
+				return color;
+			});
+			await expect(proceed).toHaveCSS('color', labelColor);
+			await expect(page).toHaveURL('https://wiki.test/wiki/Example');
 			await page.keyboard.press('Escape');
 			await expect(modal).toBeHidden();
 			await expect(page.locator('#destination')).toBeFocused();
