@@ -15,7 +15,7 @@ test.describe('MediaWiki integration', () => {
 
 	test.afterEach(async ({ page }) => {
 		await expect(page.locator('body')).not.toContainText(
-			/Skins must now pass `menus`|injectLegacyMenusIntoPersonalTools/,
+			/Skins must now pass `menus`|injectLegacyMenusIntoPersonalTools|OutputPage::getRevisionTimestamp/,
 		);
 	});
 

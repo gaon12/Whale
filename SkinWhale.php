@@ -835,7 +835,7 @@ JS
 	}
 
 	public function getWhaleRevisionMetadata(): string {
-		$timestamp = $this->getOutput()->getRevisionTimestamp();
+		$timestamp = $this->getOutput()->getMetadata()->getRevisionTimestamp();
 		if ( !is_string( $timestamp ) || $timestamp === '' ) {
 			return '';
 		}

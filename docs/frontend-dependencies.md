@@ -4,7 +4,9 @@ Whale requires MediaWiki 1.47 or later and PHP 8.3 or later. Upgrade core
 before installing this version of the skin. The skin requests the modern
 `user-page`, `user-interface-preferences`, `notifications`, and `user-menu`
 menus explicitly instead of the deprecated combined `personal` menu.
-Run `composer test` for the menu regression checks, and
+Revision dates come from `OutputPage::getMetadata()->getRevisionTimestamp()`
+so the timestamp still belongs to the displayed revision, including old revisions.
+Run `composer test` for the menu and timestamp regression checks, and
 `npm run test:mediawiki` against the isolated 1.47 fixture to check rendering
 with development warnings enabled.
 

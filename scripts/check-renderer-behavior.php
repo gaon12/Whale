@@ -10,6 +10,56 @@ spl_autoload_register( static function ( string $name ) use ( $manifest ): void 
 } );
 
 $skin = ( new ReflectionClass( SkinWhale::class ) )->newInstanceWithoutConstructor();
+$revisionSkin = new class extends SkinWhale {
+	public ?string $timestamp = null;
+
+	public function getOutput(): OutputPage {
+		return new class( $this->timestamp ) extends OutputPage {
+			public function __construct( private ?string $timestamp ) {
+			}
+
+			public function getMetadata(): MediaWiki\Parser\ParserOutput {
+				return new class( $this->timestamp ) extends MediaWiki\Parser\ParserOutput {
+					public function __construct( private ?string $timestamp ) {
+					}
+
+					public function getRevisionTimestamp(): ?string {
+						return $this->timestamp;
+					}
+				};
+			}
+		};
+	}
+
+	public function getLanguage(): Language {
+		return new class extends Language {
+			public function userTimeAndDate( string $timestamp, User $user ): string {
+				return 'Formatted <' . $timestamp . '>';
+			}
+		};
+	}
+
+	public function msg( string $key, mixed ...$params ): Message {
+		if ( $key !== 'whale-last-modified' ) {
+			throw new RuntimeException( 'Revision metadata must use the localized last-modified message.' );
+		}
+		return new class( $params[0] ) extends Message {
+			public function __construct( private string $formatted ) {
+			}
+
+			public function escaped(): string {
+				return htmlspecialchars( $this->formatted, ENT_QUOTES, 'UTF-8' );
+			}
+		};
+	}
+};
+foreach ( [ null, '', '20261210090000', '20240101000000' ] as $timestamp ) {
+	$revisionSkin->timestamp = $timestamp;
+	$expected = $timestamp ? 'Formatted &lt;' . $timestamp . '&gt;' : '';
+	if ( $revisionSkin->getWhaleRevisionMetadata() !== $expected ) {
+		throw new RuntimeException( 'Revision metadata must format the displayed timestamp and omit missing timestamps.' );
+	}
+}
 $moduleSkin = new class extends SkinWhale {
 	public string $testAction = 'view';
 

@@ -128,8 +128,8 @@ class User {
 }
 
 class OutputPage {
-	public function getRevisionTimestamp(): ?string {
-		return null;
+	public function getMetadata(): MediaWiki\Parser\ParserOutput {
+		return new MediaWiki\Parser\ParserOutput();
 	}
 	public string $mBodytext = '';
 
@@ -691,6 +691,14 @@ namespace MediaWiki\Content {
 	}
 
 	class TextContent extends Content {
+	}
+}
+
+namespace MediaWiki\Parser {
+	class ParserOutput {
+		public function getRevisionTimestamp(): ?string {
+			return null;
+		}
 	}
 }
 
