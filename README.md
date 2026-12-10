@@ -701,6 +701,13 @@ Section edit links stay beside the heading when there is enough room. When
 the title and links cannot fit together, the links move below the title.
 Long titles wrap without overlapping or hiding the edit controls.
 
+While a reader views the current revision, Whale checks for a newer revision
+once a minute. A fixed notice offers **View latest version** when an edit is
+found; the reader chooses when to open it. The check uses the page ID, pauses
+in hidden tabs and during editing, and skips old revisions and diff views.
+Closing the notice dismisses it for that page view. Network failures retry
+on the next interval without interrupting reading.
+
 The category bar keeps VisualEditor's edit link vertically centered in its
 own column, including when categories wrap or hidden categories are shown.
 On narrow screens the category list scrolls while the edit link stays visible.
