@@ -10,11 +10,18 @@ Run `composer test` for the menu and timestamp regression checks, and
 `npm run test:mediawiki` against the isolated 1.47 fixture to check rendering
 with development warnings enabled.
 
-MediaWiki 1.47 uses Parsoid by default. Whale's custom `{{{#!folding ... }}}`
-syntax still uses the legacy `ParserBeforeInternalParse` hook. Sites using
-that syntax must set `$wgUseParsoidParser = false;` in `LocalSettings.php`.
-The integration fixture selects the legacy parser to cover these blocks too.
-Native collapsible tables do not need this setting.
+Custom `{{{#!folding ... }}}` blocks support the default Parsoid parser and
+the legacy parser. The legacy parser uses `ParserBeforeInternalParse`;
+Parsoid uses the `WhaleFolding` DOM processor registered in `skin.json`.
+Both share `WhaleFoldingParser` and leave shared cached output expanded.
+Only Whale adds the interactive toggle and each user's collapsed state.
+The Parsoid processor preserves parameter source metadata so HTML-to-wikitext
+conversion keeps the authored folding syntax. It also reuses parsed extension
+nodes to preserve Cite reference IDs regardless of extension load order.
+Edit folding blocks in source mode; their parameter wrapper remains opaque
+to visual editors.
+No `$wgUseParsoidParser` override is required. Purge existing pages after
+updating so cached output is regenerated with the new processor.
 
 Whale's own JavaScript uses native DOM APIs. It does not call the jQuery API,
 declare a jQuery module dependency, or ship Bootstrap. The dependency check in

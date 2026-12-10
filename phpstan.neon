@@ -3,6 +3,7 @@ parameters:
 	bootstrapFiles:
 		- resources/avatar/vendor/autoload.php
 		- tests/phpstan/mediawiki-stubs.php
+		- tests/phpstan/parsoid-stubs.php
 	paths:
 		- SkinWhale.php
 		- SpecialWhaleShortUrl.php
@@ -12,6 +13,7 @@ parameters:
 		- WhaleMainPage.php
 		- WhaleCompatibility.php
 		- WhaleFoldingParser.php
+		- WhaleParsoidFolding.php
 		- WhaleContributionGraph.php
 		- WhaleHooks.php
 		- WhaleNavbarParser.php

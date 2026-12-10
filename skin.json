@@ -259,11 +259,23 @@
 		"WhaleMainPage": "WhaleMainPage.php",
 		"WhaleCompatibility": "WhaleCompatibility.php",
 		"WhaleFoldingParser": "WhaleFoldingParser.php",
+		"WhaleParsoidFolding": "WhaleParsoidFolding.php",
 		"WhaleAvatar": "WhaleAvatar.php",
 		"WhaleHooks": "WhaleHooks.php",
 		"WhaleShortUrl": "WhaleShortUrl.php",
 		"SpecialWhaleShortUrl": "SpecialWhaleShortUrl.php"
 	},
+	"ParsoidModules": [
+		{
+			"name": "WhaleFolding",
+			"domProcessors": [
+				{
+					"class": "WhaleParsoidFolding",
+					"services": ["MainConfig"]
+				}
+			]
+		}
+	],
 	"SpecialPages": {
 		"WhaleShortUrl": "SpecialWhaleShortUrl"
 	},

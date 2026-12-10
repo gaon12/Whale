@@ -609,10 +609,10 @@ External links navigate directly by default. Sites that need a confirmation dial
 
 ### 7. Styling Folding Blocks
 
-MediaWiki 1.47 uses Parsoid by default. Custom `{{{#!folding ... }}}` blocks
-require the legacy parser: add `$wgUseParsoidParser = false;` to
-`LocalSettings.php` if your wiki uses this syntax. Native collapsible tables
-work with either parser.
+Custom `{{{#!folding ... }}}` blocks work with both Parsoid and the legacy
+parser. No parser setting is needed on MediaWiki 1.47. Parsoid keeps the
+original folding source when converting HTML back to wikitext. Purge pages
+that already have cached parser output after upgrading the skin.
 
 Folding blocks render as a title header, a separate toggle bar, and a body area.
 
