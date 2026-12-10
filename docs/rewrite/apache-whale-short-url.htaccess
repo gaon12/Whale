@@ -1,6 +1,8 @@
-# Whale short URL rewrite example.
-# Place this in your MediaWiki document root or merge it into your existing
-# Apache vhost rewrite rules.
+# Apache 2.4 short URLs for MediaWiki installed at /w.
+# Put this in the web server DocumentRoot .htaccess, before generic rewrites.
+# For /var/www/html/w/index.php, use /var/www/html/.htaccess.
+# A root installation must change /w/index.php to /index.php.
+# The query string is replaced so it cannot change the selected short code.
 
 RewriteEngine On
-RewriteRule ^s/([0-9A-Za-z]+)$ %{DOCUMENT_ROOT}/index.php?title=Special:WhaleShortUrl/$1 [L,QSA]
+RewriteRule ^s/([0-9A-Za-z]+)$ /w/index.php?title=Special:WhaleShortUrl/$1 [END]

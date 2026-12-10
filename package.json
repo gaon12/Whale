@@ -8,7 +8,7 @@
 		"lint": "biome lint .",
 		"test": "node scripts/run-js-tests.mjs",
 		"test:browser": "playwright test",
-		"test:mediawiki": "playwright test tests/browser/mediawiki.spec.mjs tests/browser/parsoid-folding.spec.mjs tests/browser/external-link-preferences.spec.mjs tests/browser/revision-notice-mediawiki.spec.mjs tests/browser/missing-pages-mediawiki.spec.mjs"
+		"test:mediawiki": "playwright test tests/browser/mediawiki.spec.mjs tests/browser/parsoid-folding.spec.mjs tests/browser/external-link-preferences.spec.mjs tests/browser/revision-notice-mediawiki.spec.mjs tests/browser/missing-pages-mediawiki.spec.mjs tests/browser/short-urls-mediawiki.spec.mjs"
 	},
 	"repository": {
 		"type": "git",

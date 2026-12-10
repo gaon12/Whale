@@ -221,18 +221,24 @@ Apache `.htaccess` 예시는 다음과 같습니다.
 
 ```apache
 RewriteEngine On
-RewriteRule ^s/([A-Za-z0-9]+)$ /index.php?title=Special:WhaleShortUrl/$1 [L,QSA]
+RewriteRule ^s/([A-Za-z0-9]+)$ /w/index.php?title=Special:WhaleShortUrl/$1 [END]
 ```
 
 Nginx 예시는 다음과 같습니다.
 
 ```nginx
 location ~ ^/s/([A-Za-z0-9]+)$ {
-	rewrite ^/s/([A-Za-z0-9]+)$ /index.php?title=Special:WhaleShortUrl/$1 last;
+	rewrite ^/s/([A-Za-z0-9]+)$ /w/index.php?title=Special:WhaleShortUrl/$1? last;
 }
 ```
 
 경로 접두어를 바꾸고 싶다면 `LocalSettings.php`에서 `$wgWhaleShortUrlPathPrefix`도 같은 값으로 맞춰 주세요.
+
+These examples assume MediaWiki is installed at `/w`. Use the real entry
+point from `$wgScriptPath`: `/w/index.php` for that layout, or `/index.php`
+for a root installation. Put the Apache rule in the web server DocumentRoot
+`.htaccess`, before catch-all rules. A root `/s/...` request does not enter
+a `.htaccess` that exists only inside `/w`.
 
 ### 9. 내비게이션 메뉴 만들기
 
@@ -738,18 +744,41 @@ Apache `.htaccess` example:
 
 ```apache
 RewriteEngine On
-RewriteRule ^s/([A-Za-z0-9]+)$ /index.php?title=Special:WhaleShortUrl/$1 [L,QSA]
+RewriteRule ^s/([A-Za-z0-9]+)$ /w/index.php?title=Special:WhaleShortUrl/$1 [END]
 ```
 
 Nginx example:
 
 ```nginx
 location ~ ^/s/([A-Za-z0-9]+)$ {
-	rewrite ^/s/([A-Za-z0-9]+)$ /index.php?title=Special:WhaleShortUrl/$1 last;
+	rewrite ^/s/([A-Za-z0-9]+)$ /w/index.php?title=Special:WhaleShortUrl/$1? last;
 }
 ```
 
 If you change the path prefix, set `$wgWhaleShortUrlPathPrefix` in `LocalSettings.php` to the same value.
+
+These examples assume `$wgScriptPath = '/w'`. Change `/w/index.php` to the
+actual MediaWiki entry point; a root installation uses `/index.php`. The
+Apache file belongs in the web server DocumentRoot, before generic article
+or homepage rewrites. For `/var/www/html/w/index.php`, use
+`/var/www/html/.htaccess`, rather than placing a root `/s/...` rule only
+inside `/var/www/html/w`.
+
+The Apache rule uses `END` to prevent another rewrite pass from changing
+the target. It replaces the incoming query string instead of appending it.
+For a server or virtual-host rule, use `^/s/` instead of `^s/`.
+
+Check both the handler and the public route after applying the rule:
+
+```sh
+curl -IL 'https://wiki.example/w/index.php?title=Special:WhaleShortUrl/CODE'
+curl -IL 'https://wiki.example/s/CODE'
+```
+
+Replace `CODE` with a link generated for an existing document. Both chains
+must end at that document. If the handler works but `/s/CODE` opens the
+homepage, correct the web-server rule and its ordering. The skin cannot
+change a server rule merely through `git pull`.
 
 ### 9. Navigation Menu
 
