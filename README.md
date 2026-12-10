@@ -701,6 +701,10 @@ Section edit links stay beside the heading when there is enough room. When
 the title and links cannot fit together, the links move below the title.
 Long titles wrap without overlapping or hiding the edit controls.
 
+The category bar keeps VisualEditor's edit link vertically centered in its
+own column, including when categories wrap or hidden categories are shown.
+On narrow screens the category list scrolls while the edit link stays visible.
+
 EmbedVideo manages its own thumbnails and image loading. Whale leaves those
 images in their original picture containers, so the thumbnail and consent
 overlay remain aligned while ordinary article images retain lazy loading.

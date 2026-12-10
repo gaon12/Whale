@@ -31,6 +31,67 @@ export const documentFixture = async (page, width = 1440) => {
 };
 
 for (const width of [320, 390, 768, 1024, 1440]) {
+	for (const categoryRows of ['short', 'many', 'hidden']) {
+		test(`category editing stays vertically centered with ${categoryRows} categories at ${width}px`, async ({
+			page,
+		}) => {
+			await documentFixture(page, width);
+			// VisualEditor prepends this floated link for logged-in readers.
+			await page.addStyleTag({
+				content:
+					'.mw-editsection-like { font-size:small; margin-inline-start:1em; vertical-align:baseline; line-height:0; } .mw-editsection-like a { display:inline-block; line-height:1; } .mw-editsection-like .mw-editsection-bracket { display:none; } .ve-init-mw-desktopArticleTarget-categoryEdit { float:right; margin-top:1ex; }',
+			});
+			await page.evaluate((rows) => {
+				const categories = document.getElementById('catlinks');
+				categories.insertAdjacentHTML(
+					'afterbegin',
+					'<span class="ve-init-mw-desktopArticleTarget-categoryEdit mw-editsection-like"><span class="mw-editsection-bracket">[</span><a href="#edit-categories">편집</a><span class="mw-editsection-bracket">]</span></span>',
+				);
+				const list = categories.querySelector('.mw-normal-catlinks ul');
+				if (rows === 'short')
+					list.innerHTML = '<li><a href="#category">예시</a></li>';
+				else
+					for (let i = 0; i < 12; i++)
+						list.insertAdjacentHTML(
+							'beforeend',
+							`<li><a href="#category-${i}">추가 분류 항목 ${i}</a></li>`,
+						);
+				if (rows === 'hidden')
+					document
+						.getElementById('mw-hidden-catlinks')
+						.classList.remove('mw-hidden-cats-hidden');
+			}, categoryRows);
+			const edit = page.locator(
+				'.ve-init-mw-desktopArticleTarget-categoryEdit',
+			);
+			const box = await page.locator('#catlinks').boundingBox();
+			const link = await edit.boundingBox();
+			expect(
+				Math.abs(link.y + link.height / 2 - (box.y + box.height / 2)),
+			).toBeLessThan(1);
+			const editLink = await edit
+				.getByRole('link', { name: '편집', exact: true })
+				.boundingBox();
+			expect(
+				Math.abs(editLink.y + editLink.height / 2 - (box.y + box.height / 2)),
+			).toBeLessThan(1);
+			for (const row of await page.locator('#catlinks > div:visible').all()) {
+				const bounds = await row.boundingBox();
+				expect(bounds.x + bounds.width).toBeLessThanOrEqual(link.x);
+			}
+			expect(link.x + link.width).toBeLessThanOrEqual(box.x + box.width);
+			await edit.getByRole('link', { name: '편집', exact: true }).focus();
+			await page.keyboard.press('Enter');
+			await expect(page).toHaveURL(/#edit-categories$/);
+			expect(
+				await page.evaluate(
+					() =>
+						document.body.scrollWidth > document.documentElement.clientWidth,
+				),
+			).toBe(false);
+		});
+	}
+
 	test(`document hierarchy and infobox remain readable at ${width}px`, async ({
 		page,
 	}) => {

@@ -396,7 +396,10 @@
 
 .Whale .content-wrapper .whale-content .whale-content-main .catlinks {
 	clear: both;
-	display: block;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: 0.5rem;
 	width: auto;
 	margin: 0 0 0.9rem;
 	padding: 0.2rem 0.5rem;
@@ -409,8 +412,22 @@
 	box-shadow: none;
 }
 
+/* VisualEditor prepends the edit link; reserve its own centered column. */
+.Whale .content-wrapper .whale-content .whale-content-main .catlinks > .ve-init-mw-desktopArticleTarget-categoryEdit {
+	display: inline-flex;
+	align-items: center;
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	float: none;
+	margin: 0;
+	line-height: inherit;
+	white-space: nowrap;
+}
+
 .Whale .content-wrapper .whale-content .whale-content-main .catlinks > .mw-normal-catlinks,
 .Whale .content-wrapper .whale-content .whale-content-main .catlinks > .mw-hidden-catlinks:not(.mw-hidden-cats-hidden) {
+	grid-column: 1;
+	min-width: 0;
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
