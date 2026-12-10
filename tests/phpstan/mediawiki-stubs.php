@@ -330,20 +330,6 @@ class Description2 {
 class EchoEvent {
 }
 
-class Title {
-	public static function newMainPage(): self {
-		return new self();
-	}
-
-	public static function newFromText( string $text, int $namespace = 0 ): ?self {
-		return new self();
-	}
-
-	public function getLocalURL( array $query = [] ): string {
-		return '';
-	}
-}
-
 class Html {
 	/**
 	 * @param array<string,mixed> $attrs

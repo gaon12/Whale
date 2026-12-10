@@ -701,6 +701,10 @@ Section edit links stay beside the heading when there is enough room. When
 the title and links cannot fit together, the links move below the title.
 Long titles wrap without overlapping or hiding the edit controls.
 
+Missing ordinary pages show Whale's create, search and main-page actions.
+System messages such as `MediaWiki:Sidebar` keep MediaWiki's default message
+content, and special pages keep their core error screens.
+
 While a reader views the current revision, Whale checks for a newer revision
 once a minute. A fixed notice offers **View latest version** when an edit is
 found; the reader chooses when to open it. The check uses the page ID, pauses

@@ -3,6 +3,8 @@
 use MediaWiki\Html\Html;
 use MediaWiki\MediaWikiServices;
 use MediaWiki\Output\OutputPage;
+use MediaWiki\SpecialPage\SpecialPage;
+use MediaWiki\Title\Title;
 
 if (
 	!class_exists( SkinMustache::class ) &&
@@ -494,6 +496,7 @@ class SkinWhale extends SkinMustache {
 			!$title ||
 			$title->exists() ||
 			$title->getNamespace() === NS_SPECIAL ||
+			$title->getNamespace() === NS_MEDIAWIKI ||
 			$request->getVal( 'action', 'view' ) !== 'view' ||
 			$request->getCheck( 'oldid' )
 		) {
