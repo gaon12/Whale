@@ -701,6 +701,10 @@ Section edit links stay beside the heading when there is enough room. When
 the title and links cannot fit together, the links move below the title.
 Long titles wrap without overlapping or hiding the edit controls.
 
+EmbedVideo manages its own thumbnails and image loading. Whale leaves those
+images in their original picture containers, so the thumbnail and consent
+overlay remain aligned while ordinary article images retain lazy loading.
+
 Mobile/tablet section index is controlled by `$wgWhaleEnableMobileFloatingToc` and the `whale-layout-mobile-toc` preference. Swipe left from the right screen edge or press the bottom table-of-contents button to open the panel; selecting a section or pressing the backdrop closes it.
 
 ### 8. Short URL Server Rewrite

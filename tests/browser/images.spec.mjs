@@ -47,6 +47,30 @@ test('explicit eager loading survives repeated content preparation', async ({
 	await expect(page.locator('.whale-lazy-image-shell')).toHaveCount(1);
 });
 
+test('EmbedVideo keeps ownership of initial and dynamically inserted thumbnail pictures', async ({
+	page,
+}) => {
+	await page.setContent(
+		'<main id="mw-content-text"><figure class="embedvideo"><div class="embedvideo-consent"><picture class="embedvideo-thumbnail"><img id="initial" loading="lazy"></picture></div></figure></main>',
+	);
+	await runtime(page);
+	await page.addScriptTag({ path: 'js/lazy-images.js' });
+	await page.evaluate(() => {
+		const picture = document.createElement('picture');
+		picture.className = 'embedvideo-thumbnail';
+		picture.innerHTML = '<img id="dynamic" loading="eager">';
+		document.querySelector('.embedvideo-consent').append(picture);
+		mw.hook('wikipage.content').fire([picture]);
+	});
+	await expect(page.locator('.embedvideo-consent > picture > img')).toHaveCount(
+		2,
+	);
+	await expect(page.locator('.whale-lazy-image-shell')).toHaveCount(0);
+	await expect(page.locator('#initial')).toHaveAttribute('loading', 'lazy');
+	await expect(page.locator('#dynamic')).toHaveAttribute('loading', 'eager');
+	await expect(page.locator('#dynamic')).not.toHaveAttribute('decoding');
+});
+
 for (const width of [390, 1440]) {
 	for (const theme of ['light', 'dark', 'auto-dark']) {
 		test(`transparent images release their placeholders at ${width}px in ${theme}`, async ({

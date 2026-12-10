@@ -34,7 +34,8 @@
 	};
 
 	const prepareImage = (image) => {
-		if (image.closest('.whale-lazy-image-shell')) {
+		// EmbedVideo positions its thumbnail picture and manages loading itself.
+		if (image.closest('.whale-lazy-image-shell, .embedvideo')) {
 			return;
 		}
 
