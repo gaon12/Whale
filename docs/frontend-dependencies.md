@@ -81,3 +81,6 @@ API, login, theme settings, and preview hooks keep their existing contracts.
 
 Core references: [page initialization](https://github.com/wikimedia/mediawiki/blob/REL1_47/resources/src/mediawiki.page.ready/ready.js)
 and [module dependencies](https://github.com/wikimedia/mediawiki/blob/REL1_47/resources/Resources.php).
+
+For deprecated module dependencies, non-Git extension installations, and
+Cloudflare beacon errors, see [MediaWiki 1.47 script warnings](mediawiki-147-troubleshooting.md).
