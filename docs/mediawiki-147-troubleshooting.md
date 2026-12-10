@@ -19,13 +19,12 @@ cd /var/www/html/w
 php maintenance/run.php eval <<'PHP'
 $rl = MediaWiki\MediaWikiServices::getInstance()->getResourceLoader();
 $context = new MediaWiki\ResourceLoader\Context($rl, new MediaWiki\Request\FauxRequest(['skin' => 'whale', 'lang' => 'ko']));
-foreach ($rl->getModuleNames() as $name) {
-    if (in_array('web2017-polyfills', $rl->getModule($name)->getDependencies($context), true)) {
-        echo $name, PHP_EOL;
-    }
-}
+foreach ($rl->getModuleNames() as $name) if (in_array('web2017-polyfills', $rl->getModule($name)->getDependencies($context), true)) echo $name, PHP_EOL;
 PHP
 ```
+
+The eval console executes each physical input line separately. Keep the
+`foreach` statement on one line; a multi-line block fails with `Unclosed '{'`.
 
 This lists registered dependencies, including modules that the current page
 does not load. Direct JavaScript calls to `mw.loader.using()` or
