@@ -21,6 +21,7 @@
 			"@test:avatar",
 			"@test:navbar",
 			"@test:renderers",
+			"@test:external-links",
 			"@test:theme-contrast"
 		],
 		"test:folding": [
@@ -49,6 +50,9 @@
 		],
 		"test:renderers": [
 			"php scripts/check-renderer-behavior.php"
+		],
+		"test:external-links": [
+			"php scripts/check-external-link-policy.php"
 		],
 		"test:theme-contrast": [
 			"php scripts/check-theme-contrast.php"

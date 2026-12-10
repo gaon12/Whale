@@ -20,6 +20,7 @@ parameters:
 		- WhaleRenderer.php
 		- WhaleAccountRenderer.php
 		- WhalePersonalTools.php
+		- WhaleExternalLinkPolicy.php
 		- WhaleIcon.php
 		- WhaleShortUrl.php
 	excludePaths:

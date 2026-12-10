@@ -199,6 +199,28 @@ class WhaleHooks {
 		$userGroups = $userGroupManager->getUserGroups( $user );
 		$permissionManager = $service->getPermissionManager();
 
+		$linkPolicy = WhaleExternalLinkPolicy::forUser( $user );
+		foreach ( WhaleExternalLinkPolicy::FLAGS as $flag => $unused ) {
+			$preferences['whale-external-link-' . $flag] = [
+				'type' => 'toggle',
+				'label-message' => 'whale-pref-external-link-' . $flag,
+				'section' => 'whale/link-security',
+				// An explicit HTMLForm default is also the displayed current value.
+				'default' => $linkPolicy[$flag],
+			];
+		}
+		$preferences['whale-external-link-warning']['help-message'] = 'whale-pref-external-link-warning-help';
+		$personalDomains = $service->getUserOptionsLookup()->getOption( $user, 'whale-external-link-trusted-domains', '' );
+		$preferences['whale-external-link-trusted-domains'] = [
+			'type' => 'textarea',
+			'label-message' => 'whale-pref-external-link-trusted-domains',
+			'help-message' => 'whale-pref-external-link-trusted-domains-help',
+			'section' => 'whale/link-security',
+			'default' => is_string( $personalDomains ) ? $personalDomains : '',
+			'rows' => 5,
+			'validation-callback' => [ WhaleExternalLinkPolicy::class, 'validateDomains' ],
+		];
+
 		$preferences['whale-layout-width'] = [
 			'type' => 'select',
 			'label-message' => 'whale-pref-layout-width',

@@ -3,6 +3,10 @@
 	let decodedVisible = false;
 	let trustedOrigins = new Set();
 	let trustedDomains = [];
+	let warnInterwiki = false;
+	let warnWikiDomain = false;
+	let warnSubdomains = true;
+	const wikiHost = new URL(location.href).hostname.replace(/\.$/, '');
 
 	const getModal = () => document.getElementById('whale-external-link-modal');
 	const getUrlBox = () =>
@@ -89,18 +93,29 @@
 			if (url.protocol !== 'http:' && url.protocol !== 'https:') {
 				return false;
 			}
+			const classes = (link.getAttribute('class') || '').split(/\s+/);
+			const relations = (link.getAttribute('rel') || '').split(/\s+/);
+			const interwiki =
+				classes.includes('extiw') ||
+				relations.includes('mw:WikiLink/Interwiki');
+			// Internal article and interface links always keep normal navigation.
+			if (
+				!interwiki &&
+				(relations.includes('mw:WikiLink') ||
+					(url.origin === location.origin && !classes.includes('external')))
+			)
+				return false;
+			if (interwiki && !warnInterwiki) return false;
 
 			const host = url.hostname.replace(/\.$/, '');
+			if (host === wikiHost && !warnWikiDomain) return false;
+			if (host.endsWith(`.${wikiHost}`) && !warnSubdomains) return false;
 			const trustedDomain = trustedDomains.some((domain) =>
 				domain.wildcard
 					? host.endsWith(`.${domain.host}`)
 					: host === domain.host,
 			);
-			return (
-				url.origin !== location.origin &&
-				!trustedOrigins.has(url.origin) &&
-				!trustedDomain
-			);
+			return !trustedOrigins.has(url.origin) && !trustedDomain;
 		} catch {
 			return false;
 		}
@@ -135,6 +150,11 @@
 		if (!modal) {
 			return;
 		}
+		warnInterwiki = modal.getAttribute('data-whale-warn-interwiki') === 'true';
+		warnWikiDomain =
+			modal.getAttribute('data-whale-warn-wiki-domain') === 'true';
+		warnSubdomains =
+			modal.getAttribute('data-whale-warn-subdomains') !== 'false';
 		trustedOrigins = new Set(
 			readList(modal, 'data-whale-trusted-origins').flatMap((origin) => {
 				if (typeof origin !== 'string') return [];

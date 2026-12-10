@@ -102,6 +102,9 @@ class WebRequest {
 }
 
 class User {
+	/** @var array<string,mixed> */
+	public array $testOptions = [];
+
 	public function isAnon(): bool {
 		return false;
 	}
@@ -414,7 +417,7 @@ namespace MediaWiki {
 
 	class UserOptionsLookup {
 		public function getOption( \User $user, string $option, mixed $default = null ): mixed {
-			return $default;
+			return $user->testOptions[$option] ?? $default;
 		}
 	}
 

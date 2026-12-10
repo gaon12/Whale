@@ -7,6 +7,9 @@ const setup = async (
 		width = 1440,
 		domains = ['allowed.test', '*.children.test'],
 		enabled = true,
+		warnInterwiki = false,
+		warnWikiDomain = false,
+		warnSubdomains = true,
 	} = {},
 ) => {
 	await page.setViewportSize({ width, height: 900 });
@@ -19,6 +22,9 @@ const setup = async (
 					enabled: true,
 					'trusted-domains': JSON.stringify(domains),
 					'trusted-origins': JSON.stringify(['https://origin.test:8443']),
+					'warn-interwiki': JSON.stringify(warnInterwiki),
+					'warn-wiki-domain': JSON.stringify(warnWikiDomain),
+					'warn-subdomains': JSON.stringify(warnSubdomains),
 					title: '외부 링크로 이동',
 					description: '주소를 확인한 뒤 계속해 주세요.',
 					'cancel-label': '취소',
@@ -143,4 +149,68 @@ test('disabled warnings keep ordinary external navigation', async ({
 	await setup(page, { enabled: false });
 	await page.locator('#destination').click();
 	await expect(page).toHaveURL('https://external.test/a%20path');
+});
+
+test('internal documents, interwiki and the wiki domain skip warnings by default', async ({
+	page,
+}) => {
+	for (const [href, className, rel] of [
+		['/wiki/Internal', '', 'mw:WikiLink'],
+		['https://other-wiki.test/wiki/Page', 'extiw', 'mw:WikiLink/Interwiki'],
+		['http://wiki.test:8080/external', 'external', 'mw:ExtLink'],
+	]) {
+		await setup(page);
+		await page.locator('#destination').evaluate(
+			(link, attributes) => {
+				[link.href, link.className, link.rel] = attributes;
+			},
+			[href, className, rel],
+		);
+		await page.locator('#destination').click();
+		await expect(page).toHaveURL(new URL(href, 'https://wiki.test').href);
+	}
+});
+
+test('wiki subdomains warn by default and can be allowed in preferences', async ({
+	page,
+}) => {
+	await setup(page);
+	await page.locator('#destination').evaluate((link) => {
+		link.href = 'https://child.wiki.test/page';
+	});
+	await page.locator('#destination').click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await setup(page, { warnSubdomains: false });
+	await page.locator('#destination').evaluate((link) => {
+		link.href = 'https://child.wiki.test/page';
+	});
+	await page.locator('#destination').click();
+	await expect(page).toHaveURL('https://child.wiki.test/page');
+});
+
+test('interwiki and same-domain external warnings are optional, while internal documents stay exempt', async ({
+	page,
+}) => {
+	for (const [href, className, rel] of [
+		['https://other-wiki.test/wiki/Page', 'extiw', 'mw:WikiLink/Interwiki'],
+		['https://wiki.test/external', 'external', 'mw:ExtLink'],
+	]) {
+		await setup(page, { warnInterwiki: true, warnWikiDomain: true });
+		await page.locator('#destination').evaluate(
+			(link, attributes) => {
+				[link.href, link.className, link.rel] = attributes;
+			},
+			[href, className, rel],
+		);
+		await page.locator('#destination').click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(page).toHaveURL('https://wiki.test/wiki/Example');
+	}
+	await setup(page, { warnInterwiki: true, warnWikiDomain: true });
+	await page.locator('#destination').evaluate((link) => {
+		link.href = '/wiki/Internal';
+		link.rel = 'mw:WikiLink';
+	});
+	await page.locator('#destination').click();
+	await expect(page).toHaveURL('https://wiki.test/wiki/Internal');
 });

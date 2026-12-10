@@ -160,7 +160,11 @@ Whale이 제공하는 기능은 다음과 같습니다.
 | 광고 슬롯 | 헤더, 오른쪽, 문서 아래, 하단 광고 위치를 설정할 수 있습니다. |
 | 다국어 메시지 | 한국어, 영어, 일본어, 중국어 간체, 중국어 번체 메시지를 관리합니다. |
 
-외부 링크는 기본적으로 바로 이동합니다. 확인 창이 필요한 사이트는 `LocalSettings.php`에서 `$wgWhaleEnableExternalLinkWarning = true;`로 활성화하고, `$wgWhaleExternalLinkTrustedOrigins = [ 'https://www.example.org' ];`처럼 신뢰하는 origin을 지정하면 해당 사이트는 확인 창 없이 이동합니다.
+External link warnings are enabled by default. Internal documents always
+navigate directly. Interwiki links and external links on the wiki hostname
+skip warnings by default; links to its subdomains show warnings. Readers can
+change these choices and add trusted domains in Preferences → Whale skin →
+Link security settings. See the English configuration examples below.
 
 ### 7. 접기 블록 꾸미기
 
@@ -605,7 +609,35 @@ Advanced site-wide color variables are available through `$wgWhalePrimaryColor`,
 
 Short URLs appear in the footer/tools UI as a copyable modal for the latest revision of the current page. The public `/s/{code}` URL requires a web-server rewrite from `/s/{code}` to `Special:WhaleShortUrl/{code}`. See `docs/rewrite/apache-whale-short-url.htaccess` and `docs/rewrite/nginx-whale-short-url.conf`.
 
-External links navigate directly by default. Sites that need a confirmation dialog can enable `$wgWhaleEnableExternalLinkWarning = true;` in `LocalSettings.php` and set `$wgWhaleExternalLinkTrustedOrigins = [ 'https://www.example.org' ];` to exempt trusted origins from confirmation.
+External link warnings are enabled by default. Readers can turn them off,
+change the interwiki and wiki-domain rules, and add personal trusted domains
+in Preferences → Whale skin → Link security settings. Internal documents
+always navigate directly, regardless of these choices.
+
+| Link type | Default behavior | Configurable per reader |
+| --- | --- | --- |
+| Internal document | Navigate directly | No |
+| Interwiki | Navigate directly | Yes |
+| External link on the current wiki hostname | Navigate directly | Yes |
+| Link to a subdomain of the wiki hostname | Show warning | Yes |
+| Other external HTTP(S) link | Show warning unless trusted | Yes |
+
+Site defaults belong in `LocalSettings.php`:
+
+```php
+$wgWhaleEnableExternalLinkWarning = true;
+$wgWhaleExternalLinkWarnInterwiki = false;
+$wgWhaleExternalLinkWarnWikiDomain = false;
+$wgWhaleExternalLinkWarnSubdomains = true;
+$wgWhaleExternalLinkTrustedDomains = [ 'example.org', '*.partners.example.org' ];
+$wgWhaleExternalLinkTrustedOrigins = [ 'https://origin.example.org:8443' ];
+```
+
+The wiki hostname is the hostname of the page being viewed. The hostname
+rules cover HTTP, HTTPS, and ports. A saved personal toggle overrides its
+site default, while personal trusted domains add to the global trusted list.
+Setting `$wgWhaleEnableExternalLinkWarning = false;` disables the feature
+site-wide, including for readers who have enabled their personal toggle.
 
 Use `$wgWhaleExternalLinkTrustedDomains = [ 'example.org', '*.partners.example.org' ];`
 to trust hostnames across HTTP, HTTPS, and ports. A plain hostname matches
@@ -908,6 +940,12 @@ The beta deploy workflow runs on `main` pushes when the repository variable `WHA
 | `$wgWhaleContributionGraphCacheTTL` | Contribution graph cache TTL | `3600` | `3600` |
 | `$wgWhaleContributionGraphLevels` | Contribution graph color thresholds | `[1, 3, 6, 10]` | `[1, 3, 6, 10]` |
 | `$wgWhaleEnableShortUrls` | Enable footer short URLs and SpecialPage redirect | `true` | `true` |
+| `$wgWhaleEnableExternalLinkWarning` | Enable external link warnings site-wide | `true` | `true` |
+| `$wgWhaleExternalLinkTrustedDomains` | Global trusted hostnames and explicit subdomain patterns | `[ 'example.org', '*.example.net' ]` | `[]` |
+| `$wgWhaleExternalLinkTrustedOrigins` | Additional trusted HTTP(S) origins | `[ 'https://example.org:8443' ]` | `[]` |
+| `$wgWhaleExternalLinkWarnInterwiki` | Default warning choice for interwiki links | `false` | `false` |
+| `$wgWhaleExternalLinkWarnWikiDomain` | Default warning choice for external links on the wiki hostname | `false` | `false` |
+| `$wgWhaleExternalLinkWarnSubdomains` | Default warning choice for wiki subdomains | `true` | `true` |
 | `$wgWhaleShortUrlPathPrefix` | Short URL path prefix | `'/s'` | `'/s'` |
 | `$wgWhaleShortUrlRedirectStatus` | Short URL redirect status | `302` | `302` |
 | `$wgWhaleEnableHeadingAnchors` | Enable heading copy-link buttons | `true` | `true` |

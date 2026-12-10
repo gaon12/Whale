@@ -579,7 +579,7 @@ class SkinWhale extends SkinMustache {
 	}
 
 	public function isWhaleExternalLinkWarningEnabled(): bool {
-		return ( $GLOBALS['wgWhaleEnableExternalLinkWarning'] ?? false ) === true;
+		return WhaleExternalLinkPolicy::forUser( $this->getUser() )['warning'] === true;
 	}
 
 	private function isWhaleFeatureEnabled( string $configKey, string $optionKey ): bool {
