@@ -969,4 +969,5 @@ set `WHALE_MEDIAWIKI_FIXTURE` to a fresh directory and pass the core version.
 The fixture contains a disposable `FixtureAdmin` account and must not be
 pointed at an existing wiki. Development warnings are enabled so deprecated
 core API calls fail the rendering regression checks.
-The fixture uses the legacy parser to cover custom folding syntax as well.
+The fixture keeps the default Parsoid parser and tests folding through both
+parser APIs, including HTML-to-wikitext conversion.

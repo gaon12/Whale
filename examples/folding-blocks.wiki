@@ -1,0 +1,18 @@
+{{{#!folding Outer block
+Outer body with [[Help:Contents|a link]].
+
+{{{#!folding Inner block
+Inner body with a note.<ref>Folding reference content.</ref>
+}}}
+
+Outer ending.
+}}}
+
+<nowiki>
+{{{#!folding Literal example
+This stays literal.
+}}}
+</nowiki>
+
+== Notes ==
+<references />

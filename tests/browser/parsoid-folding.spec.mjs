@@ -15,6 +15,38 @@ test.describe('Parsoid folding', () => {
 		return response.text();
 	};
 
+	test('the default parser renders independent nested controls and working notes', async ({
+		page,
+	}) => {
+		const errors = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+		await page.goto(`${base}/index.php?title=Folding_fixture&useskin=whale`);
+		const outer = page.locator('.whale-folding').first();
+		const inner = outer.locator('.whale-folding');
+		const outerBody = outer.locator(':scope > .whale-folding-body');
+		const innerBody = inner.locator(':scope > .whale-folding-body');
+		await expect(outerBody).toBeHidden();
+		await outer.locator(':scope > .whale-folding-toggle').click();
+		await expect(outerBody).toBeVisible();
+		await expect(innerBody).toBeHidden();
+		await inner.locator(':scope > .whale-folding-toggle').click();
+		await expect(innerBody).toBeVisible();
+		await expect(innerBody).toContainText('Inner body with a note.');
+		await expect(innerBody.locator('sup.reference a')).toHaveCount(1);
+		const target = await innerBody
+			.locator('sup.reference a')
+			.getAttribute('href');
+		await expect(page.locator(target)).toContainText(
+			'Folding reference content.',
+		);
+		await outer.locator(':scope > .whale-folding-toggle').click();
+		await expect(outerBody).toBeHidden();
+		await expect(page.locator('body')).toContainText(
+			'{{{#!folding Literal example',
+		);
+		expect(errors).toEqual([]);
+	});
+
 	test('nested folding preserves tables, templates, links, notes and exact source', async ({
 		page,
 		request,

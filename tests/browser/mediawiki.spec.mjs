@@ -361,26 +361,29 @@ test.describe('MediaWiki integration', () => {
 		});
 	}
 
-	test('normal API parsing invokes folding hooks while preserving literal examples', async ({
-		request,
-	}) => {
-		const response = await request.post(`${base}/api.php`, {
-			form: {
-				action: 'parse',
-				format: 'json',
-				prop: 'text',
-				contentmodel: 'wikitext',
-				text: '{{{#!folding Fold\nBody\n}}}\n<nowiki>{{{#!folding Literal}}}</nowiki>',
-			},
+	for (const parser of ['legacy', 'parsoid']) {
+		test(`${parser} API parsing renders folding while preserving literal examples`, async ({
+			request,
+		}) => {
+			const response = await request.post(`${base}/api.php`, {
+				form: {
+					action: 'parse',
+					format: 'json',
+					prop: 'text',
+					contentmodel: 'wikitext',
+					parser,
+					text: '{{{#!folding Fold\nBody\n}}}\n<nowiki>{{{#!folding Literal}}}</nowiki>',
+				},
+			});
+			expect(response.ok()).toBe(true);
+			const data = await response.json();
+			const html = data.parse?.text?.['*'];
+			expect(html).toContain('whale-folding');
+			expect(html).toContain('#!folding Literal');
+			expect(html).not.toContain(' hidden');
+			expect(html).not.toContain('<button');
 		});
-		expect(response.ok()).toBe(true);
-		const data = await response.json();
-		const html = data.parse?.text?.['*'];
-		expect(html).toContain('whale-folding');
-		expect(html).toContain('#!folding Literal');
-		expect(html).not.toContain(' hidden');
-		expect(html).not.toContain('<button');
-	});
+	}
 
 	for (const remember of [false, true]) {
 		test(`the native login modal authenticates with remember-me ${remember ? 'checked' : 'unchecked'}`, async ({
