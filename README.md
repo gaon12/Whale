@@ -94,11 +94,16 @@ wfLoadExtension( 'TextExtracts' );
 Check `Special:Version` to confirm that TextExtracts is loaded. Without it, Whale
 does not generate a description meta tag. If ArticleMetaDescription or Description2
 is installed, that extension supplies the description instead. See
-[Page descriptions](docs/page-description.md) for details, including empty leads
-caused by the default `div` exclusion. See [Search and answer visibility](docs/search-visibility.md)
-for sharing metadata, safe image URLs, and the MediaWiki canonical-link setting.
-See [Performance settings](docs/performance.md) for the optional Gaon Wiki logo,
-site settings profile, and static-file caching example.
+[Page descriptions](docs/page-description.md) for automatic filtering of Parsoid
+lead containers and custom template exclusions. See
+[Search and answer visibility](docs/search-visibility.md) for sharing metadata,
+safe image URLs, and automatic canonical links.
+
+Loading and selecting Whale enables the defaults without an extra settings file.
+The skin uses the wiki's configured name, public URL, and logo. System fonts and
+stable recent-feed space are enabled by default. See
+[Performance defaults](docs/performance.md) for details, removal of the old include,
+and optional web server cache rules.
 
 로그인 메뉴의 프로필 아이콘은 DiceBear PHP 라이브러리로 서버에서 SVG를 생성합니다. 브라우저 JavaScript나 DiceBear HTTP API를 호출하지 않습니다. 기본 스타일은 `identicon`이며, `LocalSettings.php`에서 스타일과 옵션을 바꿀 수 있습니다. 스타일 이름은 `pixel-art-neutral`처럼 kebab-case로 쓰거나 DiceBear 문서의 `pixelArtNeutral`처럼 camelCase로 쓸 수 있습니다.
 
@@ -447,7 +452,7 @@ beta 배포 workflow는 저장소 변수 `WHALE_ENABLE_DEPLOY`가 `true`일 때 
 | `$wgWhaleMainColor` | 사이트 전체 주 색상 | `'#7568E8'` | `'#7568E8'` |
 | `$wgWhaleSecondColor` | 사이트 전체 보조 색상 | `'#5F57CF'` | `null` |
 | `$wgWhaleOgLogo` | OpenGraph에 사용할 로고 이미지 | `'https://example.org/logo.png'` | `$wgLogo` |
-| `$wgXAccount` | Twitter/X 카드에 넣을 계정 | `'gaonwiki'` | 설정 안 함 |
+| `$wgXAccount` | Twitter/X 카드에 넣을 계정 | `'examplewiki'` | 설정 안 함 |
 | `$wgWhaleNaverVerification` | 네이버 사이트 인증 코드 | `'abcdef...'` | 설정 안 함 |
 | `$wgWhaleAvatarStyle` | 로그인 메뉴 DiceBear 프로필 아이콘 스타일 | `'bottts'` | `'identicon'` |
 | `$wgWhaleAvatarOptions` | DiceBear PHP 라이브러리에 전달할 프로필 아이콘 옵션 | `[ 'borderRadius' => 12 ]` | `[]` |
@@ -570,11 +575,16 @@ wfLoadExtension( 'TextExtracts' );
 Check `Special:Version` to confirm that TextExtracts is loaded. Without it, Whale
 does not generate a description meta tag. If ArticleMetaDescription or Description2
 is installed, that extension supplies the description instead. See
-[Page descriptions](docs/page-description.md) for details, including empty leads
-caused by the default `div` exclusion. See [Search and answer visibility](docs/search-visibility.md)
-for sharing metadata, safe image URLs, and the MediaWiki canonical-link setting.
-See [Performance settings](docs/performance.md) for the optional Gaon Wiki logo,
-site settings profile, and static-file caching example.
+[Page descriptions](docs/page-description.md) for automatic filtering of Parsoid
+lead containers and custom template exclusions. See
+[Search and answer visibility](docs/search-visibility.md) for sharing metadata,
+safe image URLs, and automatic canonical links.
+
+Loading and selecting Whale enables the defaults without an extra settings file.
+The skin uses the wiki's configured name, public URL, and logo. System fonts and
+stable recent-feed space are enabled by default. See
+[Performance defaults](docs/performance.md) for details, removal of the old include,
+and optional web server cache rules.
 
 The login menu profile icon is generated on the server with the DiceBear PHP library. It does not use browser-side JavaScript and does not call the DiceBear HTTP API. The default style is `identicon`, and administrators can customize the style and options from `LocalSettings.php`. Style names may use kebab-case such as `pixel-art-neutral` or DiceBear-style camelCase such as `pixelArtNeutral`.
 
@@ -1023,7 +1033,7 @@ The beta deploy workflow runs on `main` pushes when the repository variable `WHA
 | `$wgWhaleMainColor` | Site-wide primary color | `'#7568E8'` | `'#7568E8'` |
 | `$wgWhaleSecondColor` | Site-wide secondary color | `'#5F57CF'` | `null` |
 | `$wgWhaleOgLogo` | OpenGraph image logo | `'https://example.org/logo.png'` | `$wgLogo` |
-| `$wgXAccount` | Twitter/X card account | `'gaonwiki'` | unset |
+| `$wgXAccount` | Twitter/X card account | `'examplewiki'` | unset |
 | `$wgWhaleNaverVerification` | Naver site verification token | `'abcdef...'` | unset |
 | `$wgWhaleAvatarStyle` | DiceBear profile icon style for the login menu | `'bottts'` | `'identicon'` |
 | `$wgWhaleAvatarOptions` | Profile icon options passed to the DiceBear PHP library | `[ 'borderRadius' => 12 ]` | `[]` |

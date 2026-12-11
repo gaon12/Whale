@@ -8,7 +8,15 @@ require_once __DIR__ . '/../WhalePageDescription.php';
 use MediaWiki\Registration\ExtensionRegistry;
 
 $wgExtensionFunctions = [];
-$wgWhaleConfigureTextExtracts = true;
+$manifest = json_decode( file_get_contents( __DIR__ . '/../skin.json' ), true, 512, JSON_THROW_ON_ERROR );
+$wgWhaleConfigureTextExtracts = $manifest['config']['WhaleConfigureTextExtracts'];
+if ( $wgWhaleConfigureTextExtracts !== true ||
+	$manifest['config']['WhaleEnableCanonicalLink'] !== true ||
+	$manifest['config']['WhaleUseWebFonts'] !== false ||
+	$manifest['config']['WhaleLiveRecentFixedHeight'] !== true
+) {
+	throw new RuntimeException( 'Skin defaults must enable the improvements without another settings include.' );
+}
 $defaults = [ 'table', 'div', 'figure', 'script', 'style', 'sup.reference', '.noexcerpt', '.toc' ];
 $wgExtractsRemoveClasses = array_merge( $defaults, [ '.site-custom', '.toc' ] );
 WhaleCompatibility::onRegistration();
@@ -40,4 +48,17 @@ $once = $wgExtractsRemoveClasses;
 $configure();
 if ( $once !== $wgExtractsRemoveClasses ) {
 	throw new RuntimeException( 'Automatic setup must be idempotent.' );
+}
+
+// Existing installations may still include this path during a rolling update.
+$wgCanonicalServer = 'https://unrelated.example';
+$wgWhaleNavBarLogoImage = '/site-logo.svg';
+$wgShowExceptionDetails = true;
+$beforeInclude = [ $wgCanonicalServer, $wgWhaleNavBarLogoImage, $wgShowExceptionDetails,
+	$wgExtractsRemoveClasses, $wgExtensionFunctions ];
+require __DIR__ . '/../docs/examples/gaonwiki-performance.php';
+if ( $beforeInclude !== [ $wgCanonicalServer, $wgWhaleNavBarLogoImage, $wgShowExceptionDetails,
+	$wgExtractsRemoveClasses, $wgExtensionFunctions ]
+) {
+	throw new RuntimeException( 'The deprecated include must not change site settings or add callbacks.' );
 }
