@@ -300,7 +300,8 @@ class SkinWhale extends SkinMustache {
 			$modules[] = 'skins.whale.references';
 			$modules[] = 'skins.whale.codeCopy';
 		}
-		if ( $action === 'view' && $title && $title->getNamespace() !== NS_SPECIAL ) {
+		$isArticleView = WhaleHooks::isArticleView( $title, $this->getRequest() );
+		if ( $isArticleView ) {
 			$modules[] = 'skins.whale.articlejs';
 		}
 		if ( $this->getWhaleAdClient() !== '' ) {
@@ -322,7 +323,7 @@ class SkinWhale extends SkinMustache {
 			$modules[] = 'skins.whale.loginjs';
 		}
 
-		if ( $this->isWhaleFeatureEnabled( 'WhaleEnableHeadingAnchors', 'whale-heading-anchors' ) ) {
+		if ( $isArticleView && $this->isWhaleFeatureEnabled( 'WhaleEnableHeadingAnchors', 'whale-heading-anchors' ) ) {
 			$modules[] = 'skins.whale.headingAnchors';
 		}
 

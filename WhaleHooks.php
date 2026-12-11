@@ -145,39 +145,15 @@ class WhaleHooks {
 		}
 	}
 
-	private static function shouldRenderSectionNavigation( object $out ): bool {
-		$getTitle = [ $out, 'getTitle' ];
-		if ( !is_callable( $getTitle ) ) {
-			return false;
-		}
+	private static function shouldRenderSectionNavigation( OutputPage $out ): bool {
+		return self::isArticleView( $out->getTitle(), $out->getRequest() );
+	}
 
-		$title = $getTitle();
-		if ( !is_object( $title ) ) {
-			return false;
-		}
-
-		$getNamespace = [ $title, 'getNamespace' ];
-		if ( !is_callable( $getNamespace ) || $getNamespace() === NS_SPECIAL ) {
-			return false;
-		}
-
-		$getRequest = [ $out, 'getRequest' ];
-		if ( !is_callable( $getRequest ) ) {
-			return true;
-		}
-
-		$request = $getRequest();
-		if ( !is_object( $request ) ) {
-			return true;
-		}
-
-		$getVal = [ $request, 'getVal' ];
-		if ( !is_callable( $getVal ) ) {
-			return true;
-		}
-
-		$action = $getVal( 'action', 'view' );
-		return $action === 'view';
+	/** Keep article controls out of diffs, editors, history, and special pages. */
+	public static function isArticleView( ?MediaWiki\Title\Title $title, WebRequest $request ): bool {
+		return $title !== null && $title->getNamespace() !== NS_SPECIAL &&
+			$request->getVal( 'action', 'view' ) === 'view' &&
+			!$request->getCheck( 'diff' ) && !$request->getCheck( 'veaction' );
 	}
 
 	/**

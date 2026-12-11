@@ -62,18 +62,23 @@ foreach ( [ null, '', '20261210090000', '20240101000000' ] as $timestamp ) {
 }
 $moduleSkin = new class extends SkinWhale {
 	public string $testAction = 'view';
+	public bool $testDiff = false;
 
 	public function getTitle(): ?MediaWiki\Title\Title {
 		return new MediaWiki\Title\Title();
 	}
 
 	public function getRequest(): WebRequest {
-		return new class( $this->testAction ) extends WebRequest {
-			public function __construct( private string $action ) {
+		return new class( $this->testAction, $this->testDiff ) extends WebRequest {
+			public function __construct( private string $action, private bool $diff ) {
 			}
 
 			public function getVal( string $name, ?string $default = null ): ?string {
 				return $name === 'action' ? $this->action : $default;
+			}
+
+			public function getCheck( string $name ): bool {
+				return $name === 'diff' && $this->diff;
 			}
 		};
 	}
@@ -96,6 +101,14 @@ foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
 		throw new RuntimeException( "Page history does not need $module." );
 	}
 }
+$moduleSkin->testAction = 'view';
+$moduleSkin->testDiff = true;
+foreach ( [ 'skins.whale.articlejs', 'skins.whale.headingAnchors' ] as $module ) {
+	if ( in_array( $module, $moduleSkin->getWhaleClientModules(), true ) ) {
+		throw new RuntimeException( "Diff views must not load $module." );
+	}
+}
+$moduleSkin->testDiff = false;
 $renderer = new WhaleRenderer( $skin );
 $GLOBALS['wgWhaleEnableExternalLinkWarning'] = true;
 $GLOBALS['wgWhaleExternalLinkTrustedDomains'] = [ 'allowed.test', '*.children.test', false ];

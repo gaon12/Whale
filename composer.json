@@ -16,6 +16,7 @@
 			"@test:tables",
 			"@test:short-url",
 			"@test:sections",
+			"@test:article-output",
 			"@test:mainpage",
 			"@test:compatibility",
 			"@test:avatar",
@@ -35,6 +36,9 @@
 		],
 		"test:sections": [
 			"php scripts/check-section-decoration.php"
+		],
+		"test:article-output": [
+			"php scripts/check-article-output.php"
 		],
 		"test:mainpage": [
 			"php scripts/check-mainpage.php"

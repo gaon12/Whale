@@ -131,6 +131,14 @@ class User {
 }
 
 class OutputPage {
+	public function getTitle(): ?MediaWiki\Title\Title {
+		return null;
+	}
+
+	public function getRequest(): WebRequest {
+		return new WebRequest();
+	}
+
 	public function getMetadata(): MediaWiki\Parser\ParserOutput {
 		return new MediaWiki\Parser\ParserOutput();
 	}
