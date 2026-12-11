@@ -25,6 +25,7 @@ $out = new class extends MediaWiki\Output\OutputPage {
 	public array $params = [];
 	public bool $exists = true;
 	public int $namespace = 0;
+	public ?int $status = null;
 	public IContextSource $context;
 	public WebRequest $request;
 
@@ -59,6 +60,10 @@ $out = new class extends MediaWiki\Output\OutputPage {
 
 	public function getContext(): IContextSource {
 		return $this->context;
+	}
+
+	public function getStatusCode(): ?int {
+		return $this->status;
 	}
 
 	public function addMeta( string $name, string $value ): void {
@@ -132,6 +137,7 @@ foreach ( [
 	[ str_repeat( '한글🙂', 30 ), mb_substr( str_repeat( '한글🙂', 30 ), 0, 60, 'UTF-8' ) ],
 	[ 'Quotes " & <text>', 'Quotes " & <text>' ],
 ] as [ $extract, $expected ] ) {
+	$out = clone $out;
 	$out->meta = [];
 	ApiMain::$testData = [ 'query' => [ 'pages' => [ 42 => [ 'extract' => $extract ] ] ] ];
 	WhalePageDescription::addToOutput( $out );
@@ -145,13 +151,20 @@ foreach ( [ null, [], [ 'query' => [ 'pages' => null ] ],
 	[ 'query' => [ 'pages' => [ [ 'missing' => true, 'extract' => 'Do not use this text.' ] ] ] ],
 	[ 'query' => [ 'pages' => [ [ 'invalid' => true, 'extract' => 'Do not use this text.' ] ] ] ],
 ] as $data ) {
+	$out = clone $out;
 	$out->meta = [];
 	ApiMain::$testData = $data;
 	WhalePageDescription::addToOutput( $out );
 	if ( $out->meta !== [] ) {
 		throw new RuntimeException( 'Missing, empty, or malformed extracts must not produce a description.' );
 	}
+	$calls = ApiMain::$testCalls;
+	WhalePageDescription::addToOutput( $out );
+	if ( ApiMain::$testCalls !== $calls ) {
+		throw new RuntimeException( 'An empty extract must not be queried twice for the same output.' );
+	}
 }
+$out = clone $out;
 ApiMain::$testFailure = true;
 WhalePageDescription::addToOutput( $out );
 if ( $out->meta !== [] ) {
@@ -159,6 +172,7 @@ if ( $out->meta !== [] ) {
 }
 ApiMain::$testFailure = false;
 foreach ( [ new TypeError( 'Unicode normalization failed.' ), new RuntimeException( 'Extension failed.' ) ] as $error ) {
+	$out = clone $out;
 	ApiMain::$testException = $error;
 	$warnings = count( MediaWiki\Logger\TestLogger::$warnings );
 	WhalePageDescription::addToOutput( $out );
@@ -167,14 +181,27 @@ foreach ( [ new TypeError( 'Unicode normalization failed.' ), new RuntimeExcepti
 	) {
 		throw new RuntimeException( 'Dependency errors must be logged and omitted without breaking page rendering.' );
 	}
+	$calls = ApiMain::$testCalls;
+	WhalePageDescription::addToOutput( $out );
+	if ( ApiMain::$testCalls !== $calls || count( MediaWiki\Logger\TestLogger::$warnings ) !== $warnings + 1 ) {
+		throw new RuntimeException( 'Rendering the same output again must not repeat a failed query or its warning.' );
+	}
 }
 ApiMain::$testException = null;
+$out = clone $out;
 ApiMain::$testConstructorFailure = true;
 WhalePageDescription::addToOutput( $out );
 if ( $out->meta !== [] ) {
 	throw new RuntimeException( 'API initialization failures must not break page rendering.' );
 }
 ApiMain::$testConstructorFailure = false;
+$released = clone $out;
+WhalePageDescription::addToOutput( $released );
+$reference = WeakReference::create( $released );
+unset( $released );
+if ( $reference->get() !== null ) {
+	throw new RuntimeException( 'The attempt guard must not retain output objects after a request finishes.' );
+}
 // Exercise the request boundary itself so accepting numeric values cannot hide a regression.
 foreach ( [ 60, true ] as $value ) {
 	$invalidRequest = new MediaWiki\Request\DerivativeRequest( new WebRequest(), [ 'value' => $value ] );
@@ -188,6 +215,7 @@ foreach ( [ 60, true ] as $value ) {
 foreach ( [ [ 'diff' => '0' ], [ 'action' => 'edit' ], [ 'action' => 'submit' ],
 	[ 'action' => 'history' ], [ 'veaction' => 'edit' ], [ 'oldid' => '42' ],
 ] as $params ) {
+	$out = clone $out;
 	$out->request = new class( $params ) extends WebRequest {
 		public function __construct( private array $params ) {
 		}
@@ -208,6 +236,7 @@ foreach ( [ [ 'diff' => '0' ], [ 'action' => 'edit' ], [ 'action' => 'submit' ],
 }
 $out->request = new WebRequest();
 $calls = ApiMain::$testCalls;
+$out = clone $out;
 $out->exists = false;
 WhalePageDescription::addToOutput( $out );
 $out->exists = true;
@@ -215,4 +244,13 @@ $out->namespace = NS_SPECIAL;
 WhalePageDescription::addToOutput( $out );
 if ( ApiMain::$testCalls !== $calls ) {
 	throw new RuntimeException( 'Missing and special pages must not query extracts.' );
+}
+$out->namespace = 0;
+foreach ( [ 403, 404, 500 ] as $status ) {
+	$out = clone $out;
+	$out->status = $status;
+	WhalePageDescription::addToOutput( $out );
+}
+if ( ApiMain::$testCalls !== $calls ) {
+	throw new RuntimeException( 'Error responses must not query article extracts, including during error rendering.' );
 }

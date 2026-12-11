@@ -75,11 +75,19 @@ An existing description tag, including a differently cased name, is preserved.
 These checks run before the extract query. Repeated initialization therefore
 does not add another tag or run another query after a description is present.
 
+An output object attempts extraction at most once, even when the result is empty
+or a dependency fails. A weak-key map tracks attempts without retaining output
+objects after their request ends. It stores no extract text and shares no content
+between readers or output objects. HTTP error responses skip extraction, which
+also avoids optional API work while rendering an error page.
+
 Run PHP code style checks, then `composer test:page-description` and
 `composer analyse`. Focused tests cover query parameters, request context,
 Unicode length, empty and failed queries, skipped views, and each supported SEO
 extension combination, existing descriptions, and repeated initialization.
 The request double enforces string normalization, and dependency failures include
 `TypeError`, API usage errors, and initialization failures.
+They also cover repeated empty or failed queries, error responses, and release
+of output objects used by the attempt guard.
 The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.

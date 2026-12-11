@@ -10,6 +10,8 @@ use MediaWiki\Request\DerivativeRequest;
 /** Connect TextExtracts lead summaries to the page description. */
 class WhalePageDescription {
 	private const MAX_LENGTH = 60;
+	/** @var WeakMap<OutputPage, true>|null */
+	private static ?WeakMap $attempts = null;
 
 	public static function addToOutput( OutputPage $out ): void {
 		$registry = ExtensionRegistry::getInstance();
@@ -32,9 +34,17 @@ class WhalePageDescription {
 		$title = $out->getTitle();
 		$request = $out->getRequest();
 		// TextExtracts returns the current page, not an old revision or preview.
-		if ( !WhaleHooks::isArticleView( $title, $request ) || !$title?->exists() || $request->getCheck( 'oldid' ) ) {
+		if ( !WhaleHooks::isArticleView( $title, $request ) || !$title?->exists() ||
+			$request->getCheck( 'oldid' ) || ( $out->getStatusCode() ?? 200 ) >= 400
+		) {
 			return;
 		}
+		// Empty extracts and failures must not trigger another query for the same output.
+		$attempts = self::$attempts ??= new WeakMap();
+		if ( isset( $attempts[$out] ) ) {
+			return;
+		}
+		$attempts[$out] = true;
 
 		try {
 			$context = new DerivativeContext( $out->getContext() );
