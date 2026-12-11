@@ -701,6 +701,8 @@ for cache limits, parser formats, and focused checks.
 
 With TextExtracts enabled, the page description uses up to 60 characters of its
 plain-text lead summary. See [Page descriptions](docs/page-description.md).
+See [Search and answer visibility](docs/search-visibility.md) for snippet boundaries,
+SEO extension ownership, and deployment checks for SEO, GEO, and AEO.
 
 ```html
 <div class="whale-folding">

@@ -1,12 +1,12 @@
 <header>
-	<div class="whale-nav-wrapper whale-navbar-fixed">
+	<div class="whale-nav-wrapper whale-navbar-fixed" data-nosnippet>
 		{{>Nav}}
 	</div>
 </header>
 <section>
 	<div class="content-wrapper{{^has-whale-sidebar}} whale-content-wrapper-no-sidebar{{/has-whale-sidebar}}">
 		{{#has-whale-site-notice}}
-			<div class="whale-notice whale-site-notice-bar" role="status">
+			<div class="whale-notice whale-site-notice-bar" role="status" data-nosnippet>
 				<button type="button" class="whale-notice-close" data-whale-dismiss="notice" aria-label="{{whale-close-label}}"><span aria-hidden="true">&times;</span></button>
 				{{{ html-whale-site-notice }}}
 			</div>
@@ -53,7 +53,7 @@
 				{{{ html-whale-belowarticle-ad }}}
 			</div>
 			{{#has-whale-mobile-live-recent}}
-				<div class="mobile-live-recent-wrapper">
+				<div class="mobile-live-recent-wrapper" data-nosnippet>
 					{{>LiveRecentMobile}}
 				</div>
 			{{/has-whale-mobile-live-recent}}
@@ -70,7 +70,7 @@
 		</div>
 		{{#has-whale-sidebar}}
 			<aside class="whale-sidebar-column">
-				<div class="whale-sidebar">
+				<div class="whale-sidebar" data-nosnippet>
 					<div class="live-recent-wrapper">
 						{{>LiveRecent}}
 					</div>
@@ -80,7 +80,7 @@
 		{{/has-whale-sidebar}}
 	</div>
 </section>
-<div id="whale-bottombtn">
+<div id="whale-bottombtn" data-nosnippet>
 	<div class="whale-dropdown whale-bottom-tools">
 		<button type="button" class="scroll-button whale-tools-toggle" data-whale-toggle="dropdown" aria-label="{{whale-tools-label}}" title="{{whale-tools-label}}" aria-haspopup="true" aria-expanded="false">{{{ html-whale-tools-icon }}}<span class="whale-bottom-tools-toggle-label">{{whale-tools-label}}</span></button>
 		<div class="whale-dropdown-menu whale-bottom-tools-menu" role="menu">
