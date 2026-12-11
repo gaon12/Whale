@@ -54,7 +54,12 @@ require matching number and date parsing, custom sort values, multiple sort
 columns, row and column spans, and extension integrations. Removing jQuery
 from the complete site requires a separate MediaWiki and extension migration.
 
-## Section heading edit links
+## Section heading dividers and edit links
+
+Article headings from `h1` through `h6` have a thin bottom divider and space
+above it. This also applies to older markup without a `.mw-heading` wrapper
+and to headings with section folding controls. The divider uses the theme's
+heading border color in light and dark mode.
 
 MediaWiki places section edit links beside the heading inside `.mw-heading`.
 Whale uses this wrapper as a single row and lets the title shrink and wrap
@@ -63,6 +68,10 @@ or divider. Edit and source-edit links keep their existing URLs and remain
 keyboard accessible, including when section folding is disabled.
 Run `npm run test:browser -- tests/browser/section-edit-links.spec.mjs` to
 check short and long headings from 320px to 1440px.
+Run `npm run test:browser -- tests/browser/heading-dividers.spec.mjs` to
+check all six heading levels with and without wrappers and folding controls
+in light and dark mode at desktop and mobile widths. Each heading row must
+have exactly one divider, spanning the row's full width.
 
 ## Validation
 
