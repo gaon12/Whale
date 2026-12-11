@@ -12,7 +12,7 @@ for (const dark of [false, true]) {
 			'html-whale-site-notice':
 				'<p>Read the <a class="external" href="https://example.org/notice">notice</a>.</p>',
 			'html-body-content':
-				'<div id="mw-content-text"><p>Read <a href="/wiki/Help">Help</a> or an <a class="external" href="https://example.org/source">external source</a>.</p><ul><li>Visit <a href="/wiki/More">More</a>.</li></ul></div>',
+				'<div id="mw-content-text"><p>Read <a href="/wiki/Help">Help</a> or an <a class="external" href="https://example.org/source">external source</a>. <span class="plainlinks"><a class="external" href="https://example.org/plain">Plain external</a></span></p><ul><li>Visit <a href="/wiki/More">More</a> or <a class="new" href="/wiki/Missing">Missing</a>.</li></ul></div>',
 		});
 		await page.setContent(
 			`<body class="Whale${dark ? ' whale-dark' : ''}">${markup}</body>`,
@@ -35,13 +35,33 @@ for (const dark of [false, true]) {
 			).toBeNull();
 		}
 		for (const link of await page
-			.locator('#whale-article p a, #whale-article li a')
-			.all()) {
-			await expect(link).toHaveCSS('text-decoration-line', 'underline');
-		}
-		for (const link of await page
 			.locator('#whale-article a, .whale-site-notice-bar a')
 			.all()) {
+			for (const state of ['normal', 'hover', 'focus']) {
+				await page.mouse.move(0, 0);
+				if (state === 'hover') await link.hover();
+				if (state === 'focus') {
+					await page.keyboard.press('Tab');
+					await link.focus();
+				}
+				await expect(link).toHaveCSS('text-decoration-line', 'none');
+				if (
+					await link.evaluate((node) => node.classList.contains('external'))
+				) {
+					await expect
+						.poll(() =>
+							link.evaluate((node) => {
+								const rgb = getComputedStyle(node)
+									.color.match(/[\d.]+/g)
+									.slice(0, 3)
+									.map(Number);
+								return rgb[1] > rgb[0] && rgb[1] > rgb[2];
+							}),
+						)
+						.toBe(true);
+				}
+			}
+			await expect(link).toHaveCSS('outline-style', 'solid');
 			const ratio = await link.evaluate((node) => {
 				const luminance = (color) => {
 					const rgb = color

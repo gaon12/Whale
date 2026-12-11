@@ -18,7 +18,7 @@ a.external:hover,
 a.external:focus,
 .plainlinks a.external:hover,
 .plainlinks a.external:focus {
-	text-decoration: underline;
+	text-decoration: none;
 }
 
 a:hover,
@@ -53,20 +53,9 @@ a.external:focus {
 .Whale .whale-site-notice-bar a.external:focus {
 	color: var(--whale-external-link-hover-color, #084f20) !important;
 }
-.Whale #whale-article .plainlinks a.external {
-	color: var(--whale-link-color, #1769aa) !important;
-}
-.Whale #whale-article .plainlinks a.external:hover,
-.Whale #whale-article .plainlinks a.external:focus {
-	color: var(--whale-link-hover-color, #125486) !important;
-}
-
-/* Inline links need a cue that does not depend on color alone. */
-.Whale #whale-article :is(p, li, dd) a:not(.whale-btn) {
-	text-decoration: underline;
-	text-underline-offset: 0.15em;
-}
-.Whale #whale-article :is(.toc, .navbox) a {
+/* Keep document links free of underlines in every interaction state. */
+.Whale #whale-article a,
+.Whale .whale-site-notice-bar a {
 	text-decoration: none;
 }
 

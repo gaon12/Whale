@@ -662,7 +662,7 @@ assertIncludes(
 assertIncludes(
 	styles,
 	'.Whale .content-wrapper .whale-content .whale-content-main p a:hover',
-	'Content link hover underline',
+	'Content link hover styling',
 );
 assertIncludes(wikiStyles, 'a,\na:visited', 'Visited document link color');
 assertIncludes(

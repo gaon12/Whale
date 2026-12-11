@@ -27,17 +27,20 @@ Do not add duplicate canonicals or invented FAQ, author, review, or rating data.
 ## Article landmarks and links
 
 The page has one native `main` landmark containing its title and article. Site
-notices, sidebar feeds, and the site footer remain outside it. Inline links in
-paragraphs, lists, and definitions have underlines, while TOC and navbox links
-keep their navigation style. External links in the article and site notice use
-the skin's light and dark colors. These scoped rules override a common site-level
+notices, sidebar feeds, and the site footer remain outside it. Article and notice
+links have no underlines, including hover and focus states. Keyboard focus keeps
+a visible outline. Internal links keep their normal colors, including red links
+for missing pages. External links in the article and site notice use green
+colors for light and dark mode, including links inside `plainlinks` containers.
+These scoped rules override a common site-level
 `.external` color marked `!important`, which otherwise can make links unreadable.
-The `plainlinks` class keeps the ordinary link color.
+The `plainlinks` class still hides the external-link icon.
 
 Run format and lint checks, `npm test`, and the `accessibility.spec.mjs` browser
 tests after changing these rules. Tests simulate a later low-contrast site rule,
-check light and dark contrast, verify inline underlines, and check the landmark
-boundary. They do not replace a full accessibility review.
+check light and dark contrast, link colors, and the absence of underlines in
+normal, hover, and focus states. They also check the landmark boundary. They do
+not replace a full accessibility review.
 
 ## Sharing metadata
 
