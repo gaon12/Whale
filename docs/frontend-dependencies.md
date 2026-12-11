@@ -54,6 +54,20 @@ require matching number and date parsing, custom sort values, multiple sort
 columns, row and column spans, and extension integrations. Removing jQuery
 from the complete site requires a separate MediaWiki and extension migration.
 
+## Mobile search focus
+
+The navbar search input uses `1rem` (16px at Whale's root size) below 1024px,
+including the search row shown before JavaScript loads. This avoids the small
+input text that can trigger focus zoom in iOS Safari. The desktop input keeps its
+compact size. User pinch zoom remains available; the viewport meta tag does not
+disable zoom or set a restrictive maximum scale.
+
+Run `npm run test:browser -- tests/browser/mobile-nav.spec.mjs` to check focus,
+computed input size, and page and form boundaries before and after typing.
+These checks cover narrow anonymous and signed-in layouts. Chromium emulation
+does not reproduce the iPhone keyboard or prove behavior on every Safari version;
+check a physical device after deployment.
+
 ## Section heading dividers and edit links
 
 Article headings from `h1` through `h6` have a thin bottom divider and space

@@ -77,7 +77,7 @@ const fixture = async (page, width, registered = false, enhanced = true) => {
 	}
 };
 
-for (const width of [320, 390, 768, 1023]) {
+for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 	for (const registered of [false, true]) {
 		test(`mobile navigation stays in one row at ${width}px for ${registered ? 'registered' : 'anonymous'} readers`, async ({
 			page,
@@ -103,9 +103,33 @@ for (const width of [320, 390, 768, 1023]) {
 				page.getByRole('button', { name: '탐색 메뉴' }),
 			).toBeFocused();
 			await expect(page.locator('.whale-navbar-menu')).toBeHidden();
+			const scaleBefore = await page.evaluate(
+				() => window.visualViewport.scale,
+			);
 			await page.locator('.whale-mobile-search-toggle').click();
 			await expect(page.locator('#searchInput')).toBeFocused();
 			await page.locator('#searchInput').fill('메카시티:ZERO');
+			const searchMetrics = await page.evaluate(() => ({
+				fontSize: Number.parseFloat(
+					getComputedStyle(document.getElementById('searchInput')).fontSize,
+				),
+				scale: window.visualViewport.scale,
+				viewportWidth: document.documentElement.clientWidth,
+				pageWidth: Math.max(
+					document.body.scrollWidth,
+					document.documentElement.scrollWidth,
+				),
+				formRight: document.getElementById('searchform').getBoundingClientRect()
+					.right,
+			}));
+			expect(searchMetrics.fontSize).toBeGreaterThanOrEqual(16);
+			expect(searchMetrics.scale).toBe(scaleBefore);
+			expect(searchMetrics.pageWidth).toBeLessThanOrEqual(
+				searchMetrics.viewportWidth,
+			);
+			expect(searchMetrics.formRight).toBeLessThanOrEqual(
+				searchMetrics.viewportWidth,
+			);
 			expect((await nav.boundingBox()).height).toBe(height);
 			await page.keyboard.press('Escape');
 			await expect(page.locator('.whale-mobile-search-toggle')).toBeFocused();
@@ -223,5 +247,6 @@ test('search and navigation remain available before JavaScript initializes', asy
 }) => {
 	await fixture(page, 390, false, false);
 	await expect(page.locator('#searchInput')).toBeVisible();
+	await expect(page.locator('#searchInput')).toHaveCSS('font-size', '16px');
 	await expect(page.locator('.whale-navbar-menu')).toBeVisible();
 });
