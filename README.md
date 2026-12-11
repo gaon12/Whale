@@ -607,7 +607,7 @@ Advanced site-wide color variables are available through `$wgWhalePrimaryColor`,
 | Blurred categories | Removes `#blur` from `[[Category:Name#blur]]` labels and blurs the category. |
 | Dark mode | Follows the system setting or a user-selected mode. |
 | Bottom tools menu | Opens helper actions such as theme toggle and short URL from the floating tools button. |
-| User contribution graph | Shows a GitHub-style contribution grid on root user pages such as `User:Example`. |
+| User contribution graph | Shows a GitHub-style contribution grid on root user pages such as `User:Example`. Its title uses plain text markup so it stays out of article sections and the table of contents. |
 | Short URLs | Adds a footer/tools modal that creates and copies `/s/{base62}` URLs from the page's latest revision id. |
 | Missing-page help | Shows a Whale 404 card with create, search, and main-page actions for nonexistent normal pages. |
 | Ad slots | Supports header, right, below-article, and bottom slots. |
