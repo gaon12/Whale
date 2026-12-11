@@ -38,6 +38,34 @@ also exclude div containers, so some page layouts have an empty lead summary.
 Adjust the extension configuration for the wiki rather than adding skin-specific
 filtering rules. See the [TextExtracts documentation](https://www.mediawiki.org/wiki/Extension:TextExtracts).
 
+For a wiki whose lead text lives inside `div` containers, this is a starting
+configuration for TextExtracts REL1_47. It keeps the default exclusions except
+the broad `div` rule and adds specific template and table-of-contents classes:
+
+```php
+wfLoadExtension( 'TextExtracts' );
+$wgExtractsRemoveClasses = [
+    'table', 'figure', 'script', 'input', 'style', 'ul.gallery',
+    'mw\\:editsection', 'editsection', 'meta', 'sup.reference', 'ol.references',
+    '.error', '.nomobile', '.noprint', '.noexcerpt', '.sortkey',
+    '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist',
+];
+```
+
+This replaces the extension setting; compare it with the defaults of the release
+you install. Keep unrelated navigation and notices inside `noexcerpt` containers.
+Check several pages before deploying: removing the generic `div` rule can expose
+text from custom templates unless their classes are excluded. Keep a short,
+visible introductory paragraph before the first heading on the main page.
+`exintro` stops at that heading, so later paragraphs do not supply the lead.
+
+Check the public API with `action=query`, `prop=extracts`, the page `titles`,
+`exintro=1`, `explaintext=1`, and `exchars=60`. An empty `extract` explains an
+absent description even when the extension is enabled. After changing exclusions,
+purge the affected page and verify the API result and final HTML; check the
+installed extension's cache behavior if the old result remains. Do not use the
+whole page's stripped HTML as a fallback, because that can include CSS or menus.
+
 Whale omits its description when TextExtracts is disabled or has no extract.
 It also skips missing and special pages, diffs, editor views, and old revision
 requests, because the query returns the current page. If ArticleMetaDescription,
