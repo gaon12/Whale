@@ -24,6 +24,10 @@ class WhaleCompatibility {
 	}
 
 	public static function onRegistration(): void {
+		global $wgExtensionFunctions;
+		// Run after extension defaults and local startup callbacks are available.
+		$wgExtensionFunctions = is_array( $wgExtensionFunctions ) ? $wgExtensionFunctions : [];
+		$wgExtensionFunctions[] = [ WhalePageDescription::class, 'configureTextExtracts' ];
 		$aliases = [
 			'MediaWiki\Html\Html' => 'Html',
 			'MediaWiki\Output\OutputPage' => 'OutputPage',

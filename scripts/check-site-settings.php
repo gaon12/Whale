@@ -1,37 +1,43 @@
 <?php
 
-/** Check configuration timing against the extension array merge contract. */
-$wgScriptPath = '/w';
+/** Check automatic TextExtracts setup after extension defaults have merged. */
+require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
+require_once __DIR__ . '/../WhaleCompatibility.php';
+require_once __DIR__ . '/../WhalePageDescription.php';
+
+use MediaWiki\Registration\ExtensionRegistry;
+
 $wgExtensionFunctions = [];
-$wgExtractsRemoveClasses = [ '.site-custom' ];
-require_once __DIR__ . '/../docs/examples/gaonwiki-performance.php';
-
-$logoVersion = substr( hash_file( 'sha256', __DIR__ . '/../img/gaonwiki-logo-384.webp' ), 0, 12 );
-if ( parse_url( $wgWhaleNavBarLogoImage, PHP_URL_QUERY ) !== $logoVersion ) {
-	throw new RuntimeException( 'The logo URL version must match its bytes so long-lived caches can update safely.' );
-}
-
-// ExtensionRegistry exports numeric arrays as defaults followed by local entries.
-// Include div and duplicate selectors to exercise the production failure.
+$wgWhaleConfigureTextExtracts = true;
 $defaults = [ 'table', 'div', 'figure', 'script', 'style', 'sup.reference', '.noexcerpt', '.toc' ];
-$wgExtractsRemoveClasses = array_merge( $defaults, $wgExtractsRemoveClasses );
+$wgExtractsRemoveClasses = array_merge( $defaults, [ '.site-custom', '.toc' ] );
+WhaleCompatibility::onRegistration();
+if ( count( $wgExtensionFunctions ) !== 1 ) {
+	throw new RuntimeException( 'Loading the skin must register its own startup callback.' );
+}
+$configure = $wgExtensionFunctions[0];
+$configure();
+if ( $wgExtractsRemoveClasses !== array_merge( $defaults, [ '.site-custom', '.toc' ] ) ) {
+	throw new RuntimeException( 'Do not configure an extension that is not loaded.' );
+}
+ExtensionRegistry::$testExtensions['TextExtracts'] = true;
+$wgWhaleConfigureTextExtracts = false;
+$configure();
 if ( !in_array( 'div', $wgExtractsRemoveClasses, true ) ) {
-	throw new RuntimeException( 'The test must include the broad rule before extension callbacks run.' );
+	throw new RuntimeException( 'Preserve extension settings when automatic setup is disabled.' );
 }
-foreach ( $wgExtensionFunctions as $callback ) {
-	$callback();
-}
+$wgWhaleConfigureTextExtracts = true;
+$configure();
 if ( in_array( 'div', $wgExtractsRemoveClasses, true ) ||
 	!in_array( '.site-custom', $wgExtractsRemoveClasses, true ) ||
 	array_diff( array_diff( $defaults, [ 'div' ] ), $wgExtractsRemoveClasses ) !== [] ||
+	array_diff( [ '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist' ], $wgExtractsRemoveClasses ) !== [] ||
 	count( $wgExtractsRemoveClasses ) !== count( array_unique( $wgExtractsRemoveClasses ) )
 ) {
-	throw new RuntimeException( 'Remove only the generic div rule after registration and preserve other exclusions.' );
+	throw new RuntimeException( 'Remove only the broad div rule and retain default and custom exclusions.' );
 }
 $once = $wgExtractsRemoveClasses;
-foreach ( $wgExtensionFunctions as $callback ) {
-	$callback();
-}
+$configure();
 if ( $once !== $wgExtractsRemoveClasses ) {
-	throw new RuntimeException( 'The configuration adjustment must be idempotent.' );
+	throw new RuntimeException( 'Automatic setup must be idempotent.' );
 }

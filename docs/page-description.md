@@ -34,31 +34,21 @@ TextExtracts removes tables, styles, scripts, and reference markers through its
 `ExtractsRemoveClasses` setting. Custom infoboxes or notes may require additional
 selectors or the `noexcerpt` class. Citation removal and lead extraction depend
 on the page HTML; they are not guaranteed for every template. Its default rules
-also exclude div containers, so some page layouts have an empty lead summary.
-Adjust the extension configuration for the wiki rather than adding skin-specific
-filtering rules. See the [TextExtracts documentation](https://www.mediawiki.org/wiki/Extension:TextExtracts).
+also exclude div containers, which can remove Parsoid lead text completely.
+Whale automatically removes only that broad `div` rule and adds `.toc`,
+`.mw-editsection`, `.infobox`, `.navbox`, `.metadata`, and `.reflist` exclusions.
+Other default and custom selectors are preserved. No site profile or extra
+callback in `LocalSettings.php` is needed.
 
-For a wiki whose lead text lives inside `div` containers, this is a starting
-configuration for TextExtracts REL1_47. It keeps the default and local exclusions
-except the broad `div` rule, and adds specific template and TOC classes:
-
-```php
-wfLoadExtension( 'TextExtracts' );
-$wgExtensionFunctions[] = static function (): void {
-    global $wgExtractsRemoveClasses;
-    $wgExtractsRemoveClasses = array_values( array_unique( array_merge(
-        array_diff( $wgExtractsRemoveClasses ?? [], [ 'div' ] ),
-        [ '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist' ]
-    ) ) );
-};
-```
-
-MediaWiki merges extension arrays with their defaults after `LocalSettings.php`.
-Assigning a list without `div` directly can therefore leave the default `div`
-entry active. The callback runs after extension registration, removes that entry,
-and keeps the other exclusions without duplicates. It runs once per request,
-before any extract query. Keep unrelated navigation and notices inside
-`noexcerpt` containers.
+The skin registers a startup callback after MediaWiki has merged extension
+defaults. It runs once per request before extraction. This updates the extension
+configuration for all extract consumers, including its public API, so they share
+the same filtering and cache. To keep full control of that setting, optionally set
+`$wgWhaleConfigureTextExtracts = false`. This does not disable descriptions.
+TextExtracts is still an optional extension and must be installed and enabled
+separately; Whale does not enable extensions or fetch them automatically.
+See the [TextExtracts documentation](https://www.mediawiki.org/wiki/Extension:TextExtracts).
+Keep unrelated navigation and notices inside `noexcerpt` containers.
 Check several pages before deploying: removing the generic `div` rule can expose
 text from custom templates unless their classes are excluded. Keep a short,
 visible introductory paragraph before the first heading on the main page.
@@ -101,5 +91,5 @@ The request double enforces string normalization, and dependency failures includ
 They also cover repeated empty or failed queries, non-article output, and release
 of output objects used by the attempt guard.
 Run `composer test:site-settings` for registration-order and custom-selector
-checks on the optional site profile. The metadata tests check the bridge; TextExtracts owns
+checks on automatic extension setup. The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.

@@ -13,6 +13,22 @@ class WhalePageDescription {
 	/** @var WeakMap<OutputPage, true>|null */
 	private static ?WeakMap $attempts = null;
 
+	public static function configureTextExtracts(): void {
+		global $wgExtractsRemoveClasses, $wgWhaleConfigureTextExtracts;
+		if ( $wgWhaleConfigureTextExtracts === false ||
+			!ExtensionRegistry::getInstance()->isLoaded( 'TextExtracts' )
+		) {
+			return;
+		}
+		// Parsoid wraps lead content in div elements. Exclude specific UI instead.
+		$selectors = is_array( $wgExtractsRemoveClasses )
+			? array_filter( $wgExtractsRemoveClasses, 'is_string' ) : [];
+		$wgExtractsRemoveClasses = array_values( array_unique( array_merge(
+			array_diff( $selectors, [ 'div' ] ),
+			[ '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist' ]
+		) ) );
+	}
+
 	public static function addToOutput( OutputPage $out ): void {
 		$registry = ExtensionRegistry::getInstance();
 		// Either extension owns its description. Do not emit a second one.
