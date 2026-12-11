@@ -10,6 +10,41 @@ spl_autoload_register( static function ( string $name ) use ( $manifest ): void 
 } );
 
 $skin = ( new ReflectionClass( SkinWhale::class ) )->newInstanceWithoutConstructor();
+$logoSkin = new class extends SkinWhale {
+	public array $logoSettings = [];
+
+	public function getConfig(): Config {
+		return new class( $this->logoSettings ) extends Config {
+			public function __construct( private array $settings ) {
+			}
+
+			public function get( string $name ): mixed {
+				return $this->settings[$name] ?? null;
+			}
+		};
+	}
+};
+$logoMethod = new ReflectionMethod( WhaleRenderer::class, 'getNavBarLogoUrl' );
+$logoRenderer = new WhaleRenderer( $logoSkin );
+$wgResourceBasePath = '/wiki';
+$wgWhaleNavBarLogoImage = null;
+foreach ( [
+	[ [ 'Logos' => [ 'wordmark' => [ 'src' => '/brand.svg' ], 'svg' => '/square.svg' ] ], '/brand.svg' ],
+	[ [ 'Logos' => [ 'svg' => '//cdn.example/logo.svg', '1x' => '/small.png' ] ], '//cdn.example/logo.svg' ],
+	[ [ 'Logos' => [ '1x' => '/small.png' ], 'Logo' => '/large.png' ], '/small.png' ],
+	[ [ 'Logo' => 'https://other.example/logo.png' ], 'https://other.example/logo.png' ],
+	[ [ 'Logos' => [ 'wordmark' => false, 'svg' => [], '1x' => '' ] ], '/wiki/skins/Whale/img/logo.png' ],
+] as [ $settings, $expected ] ) {
+	$logoSkin->logoSettings = $settings;
+	if ( $logoMethod->invoke( $logoRenderer ) !== $expected ) {
+		throw new RuntimeException( 'Use the configured site logo without a site-specific skin profile.' );
+	}
+}
+$wgWhaleNavBarLogoImage = '/custom-logo.svg';
+if ( $logoMethod->invoke( $logoRenderer ) !== '/custom-logo.svg' ) {
+	throw new RuntimeException( 'Keep an explicit navbar logo override.' );
+}
+unset( $wgWhaleNavBarLogoImage );
 $feedSkin = new class extends SkinWhale {
 	public User $reader;
 

@@ -659,6 +659,17 @@ class WhaleRenderer {
 		if ( is_string( $wgWhaleNavBarLogoImage ?? null ) && trim( $wgWhaleNavBarLogoImage ) !== '' ) {
 			return $wgWhaleNavBarLogoImage;
 		}
+		$config = $this->skin->getConfig();
+		$logos = $config->get( 'Logos' );
+		$logos = is_array( $logos ) ? $logos : [];
+		$wordmark = $logos['wordmark'] ?? null;
+		$wordmark = is_array( $wordmark ) ? ( $wordmark['src'] ?? null ) : null;
+		// Prefer the site's wordmark or vector before the legacy raster logo.
+		foreach ( [ $wordmark, $logos['svg'] ?? null, $logos['1x'] ?? null, $config->get( 'Logo' ) ] as $logo ) {
+			if ( is_string( $logo ) && trim( $logo ) !== '' ) {
+				return $logo;
+			}
+		}
 
 		$resourceBasePath = is_string( $wgResourceBasePath ?? null )
 			? rtrim( $wgResourceBasePath, '/' )
