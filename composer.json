@@ -48,7 +48,8 @@
 			"php scripts/check-page-description.php both"
 		],
 		"test:mainpage": [
-			"php scripts/check-mainpage.php"
+			"php scripts/check-mainpage.php",
+			"php scripts/check-mainpage.php --parsoid"
 		],
 		"test:compatibility": [
 			"php scripts/check-compatibility.php"

@@ -3,7 +3,7 @@
 //phpcs:ignore
 class WhaleHooks {
 	// Bump this version when article decoration changes its output.
-	private const ARTICLE_DECORATION_VERSION = 1;
+	private const ARTICLE_DECORATION_VERSION = 2;
 	private const ARTICLE_DECORATION_TTL = 3600;
 	private const ARTICLE_DECORATION_MAX_BYTES = 524288;
 	private const SCROLL_BUTTONS_VERTICAL = 'vertical';

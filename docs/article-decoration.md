@@ -35,6 +35,14 @@ the surrounding `#` collapse markers edits only text nodes. It preserves inline
 links, formatting, fallback IDs, section IDs, and Parsoid metadata. Copy labels
 exclude section controls, numbering, and edit links.
 
+Main-page portal detection also looks inside Parsoid's direct lead section
+(`section[data-mw-section-id="0"]`). It keeps that wrapper, fallback IDs, and
+page metadata. Recognized portal panels lose their old inline white backgrounds
+and fixed text colors, so the same theme variables work in light, explicit dark,
+and automatic dark mode. The recognized grid drops its old inline flex settings
+so the skin's one-column and two-column breakpoints apply consistently.
+Other authored layouts and warning colors are preserved.
+
 ## Checks
 
 Run PHP code style checks first, then `composer test:article-output`,

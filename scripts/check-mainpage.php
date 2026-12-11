@@ -4,7 +4,8 @@
 require_once __DIR__ . '/../WhaleMainPage.php';
 require_once __DIR__ . '/../WhaleArticleDecorator.php';
 
-$fixture = file_get_contents( __DIR__ . '/../tests/fixtures/mainpage-legacy.html' );
+$parser = in_array( '--parsoid', $argv, true ) ? 'parsoid' : 'legacy';
+$fixture = file_get_contents( __DIR__ . "/../tests/fixtures/mainpage-$parser.html" );
 if ( $fixture === false ) {
 	throw new RuntimeException( 'Missing legacy main-page fixture.' );
 }
@@ -33,27 +34,33 @@ if ( substr_count( $html, 'class="whale-home-section"' ) !== 4 || substr_count( 
 	throw new RuntimeException( 'All portal sections and links must survive migration.' );
 }
 $document = new DOMDocument();
-$document->loadHTML( '<?xml encoding="UTF-8">' . $html );
+$document->loadHTML( '<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING );
 $xpath = new DOMXPath( $document );
 $columns = $xpath->query( '//*[contains(concat(" ", normalize-space(@class), " "), " whale-home-column ")]' );
 if ( $columns === false || $columns->length !== 2 ) {
 	throw new RuntimeException( 'Migrating the homepage must retain both authored columns.' );
 }
 foreach ( $columns as $index => $column ) {
-	$ids = $xpath->query( './/span[@id]', $column );
+	$ids = $xpath->query( './/h2/@id | .//h2/span[@class="mw-headline"]/@id', $column );
 	$expectedIds = $index === 0 ? [ '공지사항', '주요_분류' ] : [ '소개', '시작하기' ];
-	if ( !$column instanceof DOMElement || $column->getAttribute( 'style' ) !== 'flex:1' || $ids === false ) {
+	$columnStyle = $parser === 'parsoid' ? 'flex: 1 1 320px; min-width: 0;' : 'flex:1';
+	if ( !$column instanceof DOMElement || $column->getAttribute( 'style' ) !== $columnStyle || $ids === false ) {
 		throw new RuntimeException( 'Authored column layout styles must survive decoration.' );
 	}
 	$actualIds = [];
 	foreach ( $ids as $label ) {
-		if ( $label instanceof DOMElement ) {
-			$actualIds[] = $label->getAttribute( 'id' );
-		}
+		$actualIds[] = $label->nodeValue;
 	}
 	if ( $actualIds !== $expectedIds ) {
 		throw new RuntimeException( 'Sections must stay in their original left or right column.' );
 	}
+}
+if ( $parser === 'parsoid' && (
+	$document->getElementById( 'main-lead' )?->getAttribute( 'data-mw-section-id' ) !== '0' ||
+	$document->getElementById( 'notice-fallback' )?->getAttribute( 'typeof' ) !== 'mw:FallbackId' ||
+	$document->getElementById( 'main-notoc' )?->getAttribute( 'property' ) !== 'mw:PageProp/notoc'
+) ) {
+	throw new RuntimeException( 'Parsoid sections, fallback IDs, and page metadata must survive portal migration.' );
 }
 $again = WhaleArticleDecorator::decorateArticleHtml( $html, 'all', 'default', true, true, $welcome );
 if ( $html !== $again ) {

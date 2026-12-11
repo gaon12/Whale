@@ -31,7 +31,14 @@ class WhaleMainPage {
 
 	/** Match the documented portal structure, never its authored color values. */
 	private static function migrateLegacyLayout( DOMElement $parser ): bool {
-		$blocks = array_values( array_filter( self::children( $parser ), static fn ( DOMElement $node ): bool => $node->tagName === 'div' ) );
+		$layout = $parser;
+		foreach ( self::children( $parser ) as $child ) {
+			if ( $child->tagName === 'section' && $child->getAttribute( 'data-mw-section-id' ) === '0' ) {
+				$layout = $child;
+				break;
+			}
+		}
+		$blocks = array_values( array_filter( self::children( $layout ), static fn ( DOMElement $node ): bool => $node->tagName === 'div' ) );
 		if ( count( $blocks ) !== 2 ) {
 			return false;
 		}
@@ -63,7 +70,7 @@ class WhaleMainPage {
 		self::mark( $introChildren[0], 'whale-home-intro-copy' );
 		self::mark( $spans[0], 'whale-home-title' );
 		self::mark( $spans[1], 'whale-home-description' );
-		self::mark( $grid, 'whale-home-sections', false );
+		self::mark( $grid, 'whale-home-sections' );
 		foreach ( $columns as $column ) {
 			self::mark( $column, 'whale-home-column', false );
 		}
@@ -90,9 +97,9 @@ class WhaleMainPage {
 				}
 			}
 		}
-		foreach ( self::children( $parser ) as $child ) {
+		foreach ( self::children( $layout ) as $child ) {
 			if ( $child->tagName === 'p' && trim( $child->textContent ) === '' ) {
-				$parser->removeChild( $child );
+				$layout->removeChild( $child );
 			}
 		}
 		return true;
