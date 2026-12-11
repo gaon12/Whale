@@ -8,6 +8,7 @@
 
 if ( !function_exists( 'wfMessage' ) ) {
 	function wfMessage( string $key ): object {
+		$GLOBALS['whaleTestMessageCalls'][$key] = ( $GLOBALS['whaleTestMessageCalls'][$key] ?? 0 ) + 1;
 		return new class( $key ) {
 			public function __construct( private string $key ) {
 			}
@@ -165,4 +166,57 @@ $panels = '<div style="background: #abcdef;">Arbitrary authored panel</div>';
 $themed = WhaleArticleDecorator::decorateArticleHtml( $panels, 'off', 'default', false, true );
 if ( str_contains( $themed, 'whale-home' ) || !str_contains( $themed, '#abcdef' ) ) {
 	throw new RuntimeException( 'Unrecognized main-page layouts must retain their authored presentation.' );
+}
+
+foreach ( [ 'legacy', 'parsoid' ] as $parser ) {
+	$source = file_get_contents( __DIR__ . "/../tests/fixtures/headings-$parser.html" );
+	$GLOBALS['whaleTestMessageCalls'] = [];
+	$result = WhaleArticleDecorator::decorateArticleHtml( $source, 'all', 'default' );
+	foreach ( [ 'whale-section-expand', 'whale-section-collapse', 'whale-heading-link-copy' ] as $key ) {
+		if ( ( $GLOBALS['whaleTestMessageCalls'][$key] ?? 0 ) !== 1 ) {
+			throw new RuntimeException( "Each $parser decoration must resolve $key only once." );
+		}
+	}
+	$dom = new DOMDocument();
+	$previous = libxml_use_internal_errors( true );
+	$dom->loadHTML( '<?xml encoding="utf-8" ?>' . $result );
+	libxml_clear_errors();
+	libxml_use_internal_errors( $previous );
+	$xpath = new DOMXPath( $dom );
+	$parentAnchor = $xpath->query( '//button[@data-heading="Parent"]' );
+	if ( $parentAnchor->length !== 1 ||
+		$xpath->query( '//button[@data-heading="Child title"]' )->length !== 1 ||
+		$xpath->query( '//*[@id="parent"]//a/b[text()="Parent"]' )->length !== 1 ||
+		$xpath->query( '//*[contains(@class,"mw-editsection")]/a' )->length < 1 ||
+		$xpath->query( '//span[@class="whale-heading-number" and text()="1.1. "]' )->length !== 1
+	) {
+		throw new RuntimeException( "The $parser output must preserve heading markup, edit links, clean labels, and numbering." );
+	}
+	$body = $dom->getElementById( 'whale-section-body-1' );
+	if ( !$body->hasAttribute( 'hidden' ) ||
+		!str_contains( $body->textContent, 'Child text' ) || str_contains( $body->textContent, 'Next text' )
+	) {
+		throw new RuntimeException( "The $parser parent body must contain only its own section and child sections." );
+	}
+	if ( $parser === 'parsoid' && (
+		$dom->getElementById( 'Parent_fallback' )?->getAttribute( 'typeof' ) !== 'mw:FallbackId' ||
+		$xpath->query( '//section[@data-mw-section-id]' )->length !== 4 ||
+		$xpath->query( '//*[@typeof="mw:Transclusion" and @data-mw]' )->length !== 1
+	) ) {
+		throw new RuntimeException( 'Parsoid section IDs, fallback IDs, and template metadata must survive decoration.' );
+	}
+}
+
+// A no-op must keep source bytes, including entity spelling and quote style.
+$plain = "<!-- lead --><p title='quote'>&#x41; &amp; 한글</p>tail";
+if ( WhaleArticleDecorator::decorateArticleHtml( $plain, 'all', 'default' ) !== $plain ) {
+	throw new RuntimeException( 'Plain articles must skip DOM parsing even with section folding enabled.' );
+}
+$classes = new ReflectionMethod( WhaleArticleDecorator::class, 'hasClass' );
+$element = ( new DOMDocument() )->createElement( 'div' );
+$element->setAttribute( 'class', "prefix\ttarget\nother\rfinal\fend" );
+if ( !$classes->invoke( null, $element, 'target' ) || !$classes->invoke( null, $element, 'end' ) ||
+	$classes->invoke( null, $element, 'tar' )
+) {
+	throw new RuntimeException( 'Class checks must support HTML whitespace and match complete tokens.' );
 }

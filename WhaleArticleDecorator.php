@@ -145,7 +145,6 @@ class WhaleArticleDecorator {
 			$html === '' ||
 			(
 				!$themeMainPage &&
-				$sectionMode === self::SECTION_COLLAPSE_OFF &&
 				strpos( $html, 'whale-folding' ) === false &&
 				stripos( $html, '<table' ) === false &&
 				!preg_match( '/<h[1-6]\b/i', $html )
@@ -155,6 +154,7 @@ class WhaleArticleDecorator {
 		}
 
 		return self::withHtmlFragment( $html, function ( DOMDocument $dom, DOMElement $root ) use (
+			$html,
 			$sectionMode,
 			$foldingMode,
 			$headingAnchorsEnabled,
@@ -164,16 +164,21 @@ class WhaleArticleDecorator {
 			if ( $themeMainPage ) {
 				WhaleMainPage::decorate( $root, $mainPageWelcome );
 			}
+			$headings = self::getDecoratableHeadings( $root );
 			if ( $sectionMode !== self::SECTION_COLLAPSE_OFF ) {
-				self::decorateSectionHeadings( $dom, $root, $sectionMode );
+				self::decorateSectionHeadings( $dom, $headings, $sectionMode );
 			}
 
-			self::decorateHeadingNumbers( $dom, $root );
+			self::decorateHeadingNumbers( $dom, $headings );
 			if ( $headingAnchorsEnabled ) {
-				self::decorateHeadingAnchors( $dom, $root );
+				self::decorateHeadingAnchors( $dom, $headings );
 			}
-			self::decorateFoldingBlocks( $dom, $root, $foldingMode );
-			self::decorateEmptyTableCells( $root );
+			if ( str_contains( $html, 'whale-folding' ) ) {
+				self::decorateFoldingBlocks( $dom, $root, $foldingMode );
+			}
+			if ( stripos( $html, '<table' ) !== false ) {
+				self::decorateEmptyTableCells( $root );
+			}
 		} );
 	}
 
@@ -191,8 +196,13 @@ class WhaleArticleDecorator {
 		}
 	}
 
-	private static function decorateHeadingAnchors( DOMDocument $dom, DOMElement $root ): void {
-		foreach ( self::getDecoratableHeadings( $root ) as $heading ) {
+	/**
+	 * @param DOMDocument $dom
+	 * @param DOMElement[] $headings
+	 */
+	private static function decorateHeadingAnchors( DOMDocument $dom, array $headings ): void {
+		$copyLabel = null;
+		foreach ( $headings as $heading ) {
 			$id = $heading->getAttribute( 'id' );
 			$label = self::getHeadingLabelNode( $heading );
 			if ( $id === '' ) {
@@ -206,15 +216,19 @@ class WhaleArticleDecorator {
 			$button = $dom->createElement( 'button', '#' );
 			$button->setAttribute( 'type', 'button' );
 			$button->setAttribute( 'class', 'whale-heading-anchor' );
-			$button->setAttribute( 'aria-label', wfMessage( 'whale-heading-link-copy' )->text() );
-			$button->setAttribute( 'title', wfMessage( 'whale-heading-link-copy' )->text() );
+			$copyLabel ??= wfMessage( 'whale-heading-link-copy' )->text();
+			$button->setAttribute( 'aria-label', $copyLabel );
+			$button->setAttribute( 'title', $copyLabel );
 			$button->setAttribute( 'data-heading', self::getHeadingText( $label ) );
 			$heading->appendChild( $button );
 		}
 	}
 
-	private static function decorateHeadingNumbers( DOMDocument $dom, DOMElement $root ): void {
-		$headings = self::getDecoratableHeadings( $root );
+	/**
+	 * @param DOMDocument $dom
+	 * @param DOMElement[] $headings
+	 */
+	private static function decorateHeadingNumbers( DOMDocument $dom, array $headings ): void {
 		if ( count( $headings ) === 0 ) {
 			return;
 		}
@@ -252,33 +266,33 @@ class WhaleArticleDecorator {
 		return $number . '.';
 	}
 
+	/**
+	 * @param DOMDocument $dom
+	 * @param DOMElement[] $headings
+	 */
 	private static function decorateSectionHeadings(
 		DOMDocument $dom,
-		DOMElement $root,
+		array $headings,
 		string $sectionMode
 	): void {
-		$headings = self::getDecoratableHeadings( $root );
-
+		$expandLabel = null;
+		$collapseLabel = null;
 		$counter = 0;
 		foreach ( $headings as $heading ) {
-			if ( self::isNavigationHeading( $heading ) ) {
-				continue;
-			}
-
 			$level = self::getHeadingLevel( $heading );
 			if ( $level === null ) {
 				continue;
 			}
 
 			$label = self::getHeadingLabelNode( $heading );
-			$title = trim( $label->textContent );
-			$isMarkedCollapsed = preg_match( '/^#\s*(.*?)\s*#$/u', $title, $matches ) === 1;
+			$title = self::getHeadingText( $label );
+			$isMarkedCollapsed = preg_match( '/^#\s*(.*?)\s*#$/u', $title ) === 1;
 			if ( !$isMarkedCollapsed && $sectionMode !== self::SECTION_COLLAPSE_ALL ) {
 				continue;
 			}
 
 			if ( $isMarkedCollapsed ) {
-				self::replaceNodeText( $label, trim( $matches[1] ) );
+				self::removeHeadingMarkers( $label );
 			}
 
 			$counter++;
@@ -292,13 +306,15 @@ class WhaleArticleDecorator {
 				self::addClass( $container, 'is-collapsed' );
 			}
 
+			$expandLabel ??= wfMessage( 'whale-section-expand' )->text();
+			$collapseLabel ??= wfMessage( 'whale-section-collapse' )->text();
 			$button = self::createToggleButton(
 				$dom,
 				'whale-section-toggle',
 				$bodyId,
 				!$collapsed,
-				wfMessage( 'whale-section-expand' )->text(),
-				wfMessage( 'whale-section-collapse' )->text()
+				$expandLabel,
+				$collapseLabel
 			);
 			$heading->insertBefore( $button, $heading->firstChild );
 
@@ -313,6 +329,9 @@ class WhaleArticleDecorator {
 	): void {
 		$xpath = new DOMXPath( $dom );
 		$counter = 0;
+		$toggleLabel = null;
+		$expandLabel = null;
+		$collapseLabel = null;
 		$foldingsResult = $xpath->query( './/*[contains(concat(" ", normalize-space(@class), " "), " whale-folding ")]', $root );
 		if ( $foldingsResult === false ) {
 			return;
@@ -329,7 +348,8 @@ class WhaleArticleDecorator {
 				continue;
 			}
 			if ( !$toggle ) {
-				$toggle = $dom->createElement( 'button', wfMessage( 'whale-folding-toggle-label' )->text() );
+				$toggleLabel ??= wfMessage( 'whale-folding-toggle-label' )->text();
+				$toggle = $dom->createElement( 'button', $toggleLabel );
 				$toggle->setAttribute( 'class', 'whale-folding-toggle' );
 				$body->parentNode?->insertBefore( $toggle, $body );
 			}
@@ -359,8 +379,10 @@ class WhaleArticleDecorator {
 			$toggle->setAttribute( 'type', 'button' );
 			$body->parentNode?->insertBefore( $toggle, $body );
 			$toggle->setAttribute( 'aria-controls', $bodyId );
-			$toggle->setAttribute( 'data-expand-label', wfMessage( 'whale-folding-expand' )->text() );
-			$toggle->setAttribute( 'data-collapse-label', wfMessage( 'whale-folding-collapse' )->text() );
+			$expandLabel ??= wfMessage( 'whale-folding-expand' )->text();
+			$collapseLabel ??= wfMessage( 'whale-folding-collapse' )->text();
+			$toggle->setAttribute( 'data-expand-label', $expandLabel );
+			$toggle->setAttribute( 'data-collapse-label', $collapseLabel );
 
 			if ( $foldingMode === self::FOLDING_MODE_OPEN || $foldingMode === self::FOLDING_MODE_OFF ) {
 				self::removeClass( $folding, 'is-collapsed' );
@@ -458,7 +480,7 @@ class WhaleArticleDecorator {
 
 		$node = $heading->parentNode;
 		while ( $node instanceof DOMElement ) {
-			foreach ( [ 'toc', 'navbox', 'metadata', 'mw-editsection' ] as $class ) {
+			foreach ( [ 'toc', 'navbox', 'metadata', 'mw-editsection', 'whale-home' ] as $class ) {
 				if ( self::hasClass( $node, $class ) ) {
 					return true;
 				}
@@ -486,16 +508,8 @@ class WhaleArticleDecorator {
 		}
 
 		foreach ( $headingsResult as $heading ) {
-			$isPortalHeading = false;
-			for ( $parent = $heading->parentNode; $parent instanceof DOMElement; $parent = $parent->parentNode ) {
-				if ( self::hasClass( $parent, 'whale-home' ) ) {
-					$isPortalHeading = true;
-					break;
-				}
-			}
 			if (
 				$heading instanceof DOMElement &&
-				!$isPortalHeading &&
 				!self::isNavigationHeading( $heading ) &&
 				self::getHeadingLevel( $heading ) !== null
 			) {
@@ -537,22 +551,44 @@ class WhaleArticleDecorator {
 	}
 
 	private static function getHeadingText( DOMElement $heading ): string {
-		$clone = $heading->cloneNode( true );
-		if ( !$clone instanceof DOMElement ) {
-			return trim( $heading->textContent );
-		}
+		$text = implode( '', array_map( static fn ( DOMText $node ): string => $node->data, self::getHeadingTextNodes( $heading ) ) );
+		return trim( preg_replace( '/\s+/', ' ', $text ) ?? $text );
+	}
 
-		foreach ( [ 'whale-heading-anchor', 'whale-heading-number', 'mw-editsection' ] as $class ) {
-			while ( true ) {
-				$node = self::firstElementByClass( $clone, $class );
-				if ( !$node || !$node->parentNode ) {
-					break;
+	/** @return DOMText[] Text nodes without edit links or Whale controls. */
+	private static function getHeadingTextNodes( DOMElement $heading ): array {
+		$nodes = [];
+		foreach ( $heading->childNodes as $child ) {
+			if ( $child instanceof DOMText ) {
+				$nodes[] = $child;
+			} elseif ( $child instanceof DOMElement ) {
+				foreach ( [ 'whale-heading-anchor', 'whale-heading-number', 'whale-section-toggle', 'mw-editsection' ] as $class ) {
+					if ( self::hasClass( $child, $class ) ) {
+						continue 2;
+					}
 				}
-				$node->parentNode->removeChild( $node );
+				array_push( $nodes, ...self::getHeadingTextNodes( $child ) );
 			}
 		}
+		return $nodes;
+	}
 
-		return trim( preg_replace( '/\s+/', ' ', $clone->textContent ) ?? $clone->textContent );
+	/** Remove only marker text, preserving links, formatting, and Parsoid IDs. */
+	private static function removeHeadingMarkers( DOMElement $heading ): void {
+		$nodes = self::getHeadingTextNodes( $heading );
+		$text = implode( '', array_map( static fn ( DOMText $node ): string => $node->data, $nodes ) );
+		preg_match( '/^\s*#\s*/u', $text, $prefix );
+		preg_match( '/\s*#\s*$/u', $text, $suffix );
+		$start = strlen( $prefix[0] ?? '' );
+		$end = strlen( $text ) - strlen( $suffix[0] ?? '' );
+		$offset = 0;
+		foreach ( $nodes as $node ) {
+			$length = strlen( $node->data );
+			$from = max( 0, $start - $offset );
+			$to = min( $length, $end - $offset );
+			$node->data = substr( $node->data, $from, max( 0, $to - $from ) );
+			$offset += $length;
+		}
 	}
 
 	private static function isHeadingBoundary( DOMElement $element, int $currentLevel ): bool {
@@ -614,12 +650,13 @@ class WhaleArticleDecorator {
 
 		$callback( $dom, $root );
 
-		$result = '';
-		foreach ( $root->childNodes as $child ) {
-			$result .= $dom->saveHTML( $child );
+		// Serialize the fragment once, then remove its temporary div wrapper.
+		$result = $dom->saveHTML( $root );
+		if ( $result === false ) {
+			return $html;
 		}
-
-		return $result;
+		$start = strpos( $result, '>' );
+		return $start === false ? $html : substr( $result, $start + 1, -strlen( '</div>' ) );
 	}
 
 	private static function replaceNodeText( DOMElement $node, string $text ): void {
@@ -635,10 +672,8 @@ class WhaleArticleDecorator {
 	}
 
 	private static function hasClass( DOMElement $element, string $class ): bool {
-		return preg_match(
-			'/(^|\s)' . preg_quote( $class, '/' ) . '(\s|$)/',
-			$element->getAttribute( 'class' )
-		) === 1;
+		$classes = str_replace( [ "\t", "\n", "\r", "\f" ], ' ', $element->getAttribute( 'class' ) );
+		return str_contains( ' ' . $classes . ' ', ' ' . $class . ' ' );
 	}
 
 	private static function addClass( DOMElement $element, string $class ): void {
