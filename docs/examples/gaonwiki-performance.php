@@ -8,13 +8,14 @@ $wgCanonicalServer = 'https://www.gaonwiki.com';
 $wgEnableCanonicalServerLink = true;
 
 // Enable TextExtracts separately with wfLoadExtension( 'TextExtracts' ).
-// Keep useful lead text in div containers and exclude specific interface boxes.
-$wgExtractsRemoveClasses = [
-	'table', 'figure', 'script', 'input', 'style', 'ul.gallery',
-	'mw\\:editsection', 'editsection', 'meta', 'sup.reference', 'ol.references',
-	'.error', '.nomobile', '.noprint', '.noexcerpt', '.sortkey',
-	'.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist',
-];
+// Extension registration merges arrays with defaults. Remove div after that merge.
+$wgExtensionFunctions[] = static function (): void {
+	global $wgExtractsRemoveClasses;
+	$wgExtractsRemoveClasses = array_values( array_unique( array_merge(
+		array_diff( $wgExtractsRemoveClasses ?? [], [ 'div' ] ),
+		[ '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist' ]
+	) ) );
+};
 
 // Keep detailed exceptions in server logs instead of the public error page.
 $wgShowExceptionDetails = false;

@@ -19,6 +19,7 @@
 			"@test:article-output",
 			"@test:page-description",
 			"@test:social-metadata",
+			"@test:site-settings",
 			"@test:mainpage",
 			"@test:compatibility",
 			"@test:avatar",
@@ -50,6 +51,9 @@
 		],
 		"test:social-metadata": [
 			"php scripts/check-social-metadata.php"
+		],
+		"test:site-settings": [
+			"php scripts/check-site-settings.php"
 		],
 		"test:mainpage": [
 			"php scripts/check-mainpage.php",

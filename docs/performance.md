@@ -35,6 +35,9 @@ configuration. Pushing the skin alone cannot select a replacement for a
 site-configured logo or change those settings. After including the profile,
 check the logo URL, the final canonical and description tags, and the TextExtracts
 API result. Purge affected pages if extraction still uses old content.
+The TextExtracts adjustment runs after extension registration because MediaWiki
+would otherwise merge the default `div` exclusion back into the configured list.
+Other default and site-specific exclusions are retained.
 See [Page descriptions](page-description.md) for custom template exclusions and
 the need for visible lead text before the first heading. Keep complete errors
 available in protected server logs.

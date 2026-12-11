@@ -39,21 +39,26 @@ Adjust the extension configuration for the wiki rather than adding skin-specific
 filtering rules. See the [TextExtracts documentation](https://www.mediawiki.org/wiki/Extension:TextExtracts).
 
 For a wiki whose lead text lives inside `div` containers, this is a starting
-configuration for TextExtracts REL1_47. It keeps the default exclusions except
-the broad `div` rule and adds specific template and table-of-contents classes:
+configuration for TextExtracts REL1_47. It keeps the default and local exclusions
+except the broad `div` rule, and adds specific template and TOC classes:
 
 ```php
 wfLoadExtension( 'TextExtracts' );
-$wgExtractsRemoveClasses = [
-    'table', 'figure', 'script', 'input', 'style', 'ul.gallery',
-    'mw\\:editsection', 'editsection', 'meta', 'sup.reference', 'ol.references',
-    '.error', '.nomobile', '.noprint', '.noexcerpt', '.sortkey',
-    '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist',
-];
+$wgExtensionFunctions[] = static function (): void {
+    global $wgExtractsRemoveClasses;
+    $wgExtractsRemoveClasses = array_values( array_unique( array_merge(
+        array_diff( $wgExtractsRemoveClasses ?? [], [ 'div' ] ),
+        [ '.toc', '.mw-editsection', '.infobox', '.navbox', '.metadata', '.reflist' ]
+    ) ) );
+};
 ```
 
-This replaces the extension setting; compare it with the defaults of the release
-you install. Keep unrelated navigation and notices inside `noexcerpt` containers.
+MediaWiki merges extension arrays with their defaults after `LocalSettings.php`.
+Assigning a list without `div` directly can therefore leave the default `div`
+entry active. The callback runs after extension registration, removes that entry,
+and keeps the other exclusions without duplicates. It runs once per request,
+before any extract query. Keep unrelated navigation and notices inside
+`noexcerpt` containers.
 Check several pages before deploying: removing the generic `div` rule can expose
 text from custom templates unless their classes are excluded. Keep a short,
 visible introductory paragraph before the first heading on the main page.
@@ -95,5 +100,6 @@ The request double enforces string normalization, and dependency failures includ
 `TypeError`, API usage errors, and initialization failures.
 They also cover repeated empty or failed queries, non-article output, and release
 of output objects used by the attempt guard.
-The metadata tests check the bridge; TextExtracts owns
+Run `composer test:site-settings` for registration-order and custom-selector
+checks on the optional site profile. The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.
