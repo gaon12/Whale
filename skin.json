@@ -55,6 +55,7 @@
 	},
 	"config": {
 		"WhaleUseWebFonts": false,
+		"WhaleEnableCanonicalLink": true,
 		"WhaleEnableLiveRC": true,
 		"WhaleEnableSectionCollapse": true,
 		"WhaleEnableFoldingBlocks": true,

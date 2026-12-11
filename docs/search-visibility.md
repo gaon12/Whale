@@ -24,6 +24,11 @@ structured data through an SEO extension using real page facts. Whale leaves
 descriptions to WikiSEO, ArticleMetaDescription, or Description2 when registered.
 Do not add duplicate canonicals or invented FAQ, author, review, or rating data.
 
+On current article views, Whale fills a missing canonical URL using the title's
+canonical URL from MediaWiki. No host name or site-specific include is needed.
+Core canonical generation, an existing link, and WikiSEO keep priority. Set
+`$wgWhaleEnableCanonicalLink = false` only to opt out of this skin fallback.
+
 ## Article landmarks and links
 
 The page has one native `main` landmark containing its title and article. Site
@@ -82,24 +87,12 @@ skipped views, Unicode text, configured URLs, malformed images, and credentials.
 
 ## Site configuration
 
-On the reviewed main-page response, TextExtracts was enabled but returned an
-empty lead. The final head had Open Graph title, URL, and image tags, but no
-description or canonical link. These observations describe the reviewed response,
-not every page or crawler. Follow [Page descriptions](page-description.md) to
-adjust exclusions for a lead inside `div` elements.
-
-Enable MediaWiki's own canonical link in `LocalSettings.php` if no extension
-already provides one:
-
-```php
-$wgCanonicalServer = 'https://www.gaonwiki.com';
-$wgEnableCanonicalServerLink = true;
-```
-
-Use your public wiki origin. MediaWiki handles its page URLs, actions, and
-language variants. `og:url` helps sharing previews but does not replace
-`<link rel="canonical">`. Inspect the final head to confirm there is exactly one
-canonical link on a normal article. See the [core setting](https://www.mediawiki.org/wiki/Manual:$wgEnableCanonicalServerLink).
+Whale uses MediaWiki's configured public URL for its canonical fallback. No
+site-specific domain or extra settings file is needed. `og:url` helps sharing
+previews but does not replace `<link rel="canonical">`. Inspect the final head
+to confirm there is exactly one canonical link on a normal article. Sites that
+already enable the [core canonical setting](https://www.mediawiki.org/wiki/Manual:$wgEnableCanonicalServerLink)
+keep core handling of page URLs, actions, and language variants.
 
 Keep the existing `noindex`, `nosnippet`, and preview limits when they express the
 site's policy. Do not add a broad `index,follow` tag or force larger image previews

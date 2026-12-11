@@ -26,6 +26,12 @@ class WhaleSocialMetadata {
 		$siteName = is_string( $siteName ) ? $siteName : '';
 		$canonical = $out->getCanonicalUrl();
 		$url = self::absoluteHttpUrl( is_string( $canonical ) ? $canonical : $title->getCanonicalURL() );
+		if ( $canonical === false && $url !== null &&
+			$config->get( 'WhaleEnableCanonicalLink' ) !== false &&
+			!$config->get( 'EnableCanonicalServerLink' ) && !self::hasCanonicalLink( $out )
+		) {
+			$out->setCanonicalUrl( $url );
+		}
 		$image = self::imageUrl( $config );
 		$values = [
 			'og:type' => 'website',
@@ -52,6 +58,20 @@ class WhaleSocialMetadata {
 			// MediaWiki escapes content and writes property= for Open Graph names.
 			$out->addMeta( $name, $value );
 		}
+	}
+
+	private static function hasCanonicalLink( OutputPage $out ): bool {
+		foreach ( $out->getLinkTags() as $link ) {
+			if ( isset( $link['rel'] ) && preg_match( '/\bcanonical\b/i', $link['rel'] ) ) {
+				return true;
+			}
+		}
+		foreach ( $out->getHeadItemsArray() as $html ) {
+			if ( preg_match( '/<link\b[^>]*\brel\s*=\s*["\'][^"\']*\bcanonical\b/i', $html ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static function imageUrl( Config $config ): ?string {

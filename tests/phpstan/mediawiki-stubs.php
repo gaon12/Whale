@@ -160,6 +160,19 @@ class OutputPage {
 		return false;
 	}
 
+	public function setCanonicalUrl( string $url ): void {
+	}
+
+	/** @return list<array<string,string>> */
+	public function getLinkTags(): array {
+		return [];
+	}
+
+	/** @return array<string,string> */
+	public function getHeadItemsArray(): array {
+		return [];
+	}
+
 	public function isArticle(): bool {
 		return false;
 	}

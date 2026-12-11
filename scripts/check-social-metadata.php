@@ -26,6 +26,7 @@ $config = new class extends Config {
 $out = new class extends OutputPage {
 	public array $meta = [];
 	public array $head = [];
+	public array $links = [];
 	public WebRequest $request;
 	public bool $exists = true;
 	public bool $mainPage = false;
@@ -84,6 +85,18 @@ $out = new class extends OutputPage {
 		return $this->canonical;
 	}
 
+	public function setCanonicalUrl( string $url ): void {
+		$this->canonical = $url;
+	}
+
+	public function getLinkTags(): array {
+		return $this->links;
+	}
+
+	public function getHeadItemsArray(): array {
+		return array_filter( $this->head, 'is_string' );
+	}
+
 	public function isArticle(): bool {
 		return $this->article;
 	}
@@ -106,6 +119,24 @@ $expected = [
 if ( array_column( $out->meta, 1, 0 ) !== $expected ) {
 	throw new RuntimeException( 'Use existing plain text and configured canonical URLs; let MediaWiki escape the values.' );
 }
+if ( $out->canonical !== 'https://wiki.example/wiki/Article' ) {
+	throw new RuntimeException( 'An ordinary article must get a canonical URL without extra site configuration.' );
+}
+foreach ( [ 'link', 'head', 'core', 'disabled' ] as $provider ) {
+	$other = clone $out;
+	$other->canonical = false;
+	$other->meta = [];
+	$other->links = $provider === 'link' ? [ [ 'rel' => 'CANONICAL', 'href' => 'https://other.example/page' ] ] : [];
+	$other->head = $provider === 'head' ? [ 'seo-canonical' => '<link rel="canonical" href="https://other.example/page">' ] : [];
+	$config->values['EnableCanonicalServerLink'] = $provider === 'core';
+	$config->values['WhaleEnableCanonicalLink'] = $provider !== 'disabled';
+	WhaleSocialMetadata::addToOutput( $other, $config );
+	if ( $other->canonical !== false ) {
+		throw new RuntimeException( 'Core, existing canonical links, and a skin opt-out must be respected.' );
+	}
+}
+$config->values['EnableCanonicalServerLink'] = false;
+$config->values['WhaleEnableCanonicalLink'] = true;
 WhaleSocialMetadata::addToOutput( $out, $config );
 if ( count( $out->meta ) !== count( $expected ) ) {
 	throw new RuntimeException( 'Repeated calls must not duplicate tags.' );
