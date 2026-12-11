@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const blockedScript = async (page, { source, src } = {}) => {
@@ -143,4 +144,103 @@ test('a startup that finishes during a recovery fetch keeps ownership', async ({
 			),
 		)
 		.toBe(true);
+});
+
+test('untrusted origins, other paths, and non-script requests are never replayed', async ({
+	page,
+}) => {
+	await page.clock.install();
+	const requests = [];
+	await page.route('**/*', async (route) => {
+		requests.push(route.request().url());
+		await route.fulfill({
+			contentType: 'text/html',
+			body: '<main>Article</main>',
+		});
+	});
+	await page.goto('http://whale.test/');
+	for (const src of [
+		'https://untrusted.example/load.php?modules=startup&only=scripts',
+		'http://whale.test/other/load.php?modules=startup&only=scripts',
+		'http://whale.test/load.php?modules=startup&only=styles',
+		'http://whale.test/load.php?only=scripts',
+		'data:text/javascript,window.untrustedRecovery=true;//load.php?modules=startup&only=scripts',
+	]) {
+		await blockedScript(page, { src });
+	}
+	await page.addScriptTag({ path: 'js/recovery.js' });
+	await page.clock.runFor(7000);
+	expect(requests).toEqual(['http://whale.test/']);
+	expect(await page.evaluate(() => window.untrustedRecovery)).toBeUndefined();
+	await expect(page.locator('html')).not.toHaveAttribute(
+		'data-whale-resource-loader-recovery',
+	);
+});
+
+test('ResourceLoader redirects fail without fetching or evaluating their destination', async ({
+	page,
+}) => {
+	await page.clock.install();
+	let redirectedRequests = 0;
+	await page.route('http://whale.test/**', async (route) => {
+		if (route.request().url().includes('/load.php?')) {
+			await route.fulfill({
+				status: 302,
+				headers: { location: 'https://untrusted.example/payload.js' },
+			});
+		} else {
+			await route.fulfill({ body: '<main>Article</main>' });
+		}
+	});
+	await page.route('https://untrusted.example/**', async (route) => {
+		redirectedRequests++;
+		await route.fulfill({ body: 'window.untrustedRecovery = true;' });
+	});
+	await page.goto('http://whale.test/');
+	await blockedScript(page, {
+		src: 'http://whale.test/load.php?modules=startup&only=scripts',
+	});
+	await page.addScriptTag({ path: 'js/recovery.js' });
+	await page.clock.runFor(3500);
+	await expect(page.locator('html')).toHaveAttribute(
+		'data-whale-resource-loader-recovery',
+		'failed',
+	);
+	expect(redirectedRequests).toBe(0);
+	expect(await page.evaluate(() => window.untrustedRecovery)).toBeUndefined();
+});
+
+test('a configured CDN endpoint can recover startup', async ({ page }) => {
+	await page.clock.install();
+	await page.route('http://whale.test/**', async (route) => {
+		await route.fulfill({ body: '<main>Article</main>' });
+	});
+	await page.route(
+		'https://cdn.example/assets/loader.php?**',
+		async (route) => {
+			await route.fulfill({
+				headers: { 'access-control-allow-origin': 'http://whale.test' },
+				contentType: 'text/javascript',
+				body: 'window.mw = { loader: { using: async () => {} } };',
+			});
+		},
+	);
+	await page.goto('http://whale.test/');
+	await blockedScript(page, {
+		src: 'https://cdn.example/assets/loader.php?modules=startup&only=scripts',
+	});
+	await page.evaluate(
+		(source) => {
+			const script = document.createElement('script');
+			script.dataset.whaleLoadScript = 'https://cdn.example/assets/loader.php';
+			script.textContent = source;
+			document.head.append(script);
+		},
+		await readFile('js/recovery.js', 'utf8'),
+	);
+	await page.clock.runFor(3500);
+	await expect(page.locator('html')).toHaveAttribute(
+		'data-whale-resource-loader-recovery',
+		'complete',
+	);
 });

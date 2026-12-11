@@ -1,14 +1,47 @@
 (() => {
 	const RECOVERY_CHECKS = [3000, 6500];
 	const recoveryState = document.documentElement.dataset;
+	const recoveryScript = document.currentScript;
 	const requiredModules = (
-		document.currentScript?.dataset.whaleModules || 'skins.whale.layoutjs'
+		recoveryScript?.dataset.whaleModules || 'skins.whale.layoutjs'
 	)
 		.split(',')
 		.filter(Boolean);
 	recoveryState.whaleResourceLoaderRecoveryScript = 'loaded';
 	// A loading or partially initialized runtime still owns its module registry.
 	const hasRuntime = () => Boolean(window.mw || window.mediaWiki);
+	const getLoadEndpoint = () => {
+		try {
+			const endpoint = new URL(
+				recoveryScript?.dataset.whaleLoadScript || '/load.php',
+				location.href,
+			);
+			return ['http:', 'https:'].includes(endpoint.protocol) &&
+				!endpoint.username &&
+				!endpoint.password
+				? endpoint
+				: null;
+		} catch {
+			return null;
+		}
+	};
+	const loadEndpoint = getLoadEndpoint();
+	const isLoadScriptUrl = (src) => {
+		try {
+			const url = new URL(src, location.href);
+			return (
+				loadEndpoint &&
+				url.origin === loadEndpoint.origin &&
+				url.pathname === loadEndpoint.pathname &&
+				!url.username &&
+				!url.password &&
+				url.searchParams.get('only') === 'scripts' &&
+				Boolean(url.searchParams.get('modules'))
+			);
+		} catch {
+			return false;
+		}
+	};
 
 	const isResourceLoaderScript = (script) => {
 		if (script.dataset.whaleRecovery === 'true') {
@@ -23,9 +56,7 @@
 		}
 
 		if (script.src) {
-			return (
-				/\/load\.php\?/.test(script.src) && /[?&]only=scripts/.test(script.src)
-			);
+			return isLoadScriptUrl(script.src);
 		}
 
 		const source = script.text || script.textContent || '';
@@ -43,14 +74,15 @@
 
 	const readScript = async (script) => {
 		const source = script.src
-			? await fetch(script.src, { credentials: 'same-origin' }).then(
-					(response) => {
-						if (!response.ok) {
-							throw new Error('ResourceLoader recovery request failed.');
-						}
-						return response.text();
-					},
-				)
+			? await fetch(script.src, {
+					credentials: 'same-origin',
+					redirect: 'error',
+				}).then((response) => {
+					if (!response.ok) {
+						throw new Error('ResourceLoader recovery request failed.');
+					}
+					return response.text();
+				})
 			: script.text || script.textContent || '';
 		return source;
 	};

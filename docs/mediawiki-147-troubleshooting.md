@@ -60,7 +60,25 @@ php -r '$m = json_decode(file_get_contents("extensions/VisualEditor/extension.js
 
 Upstream background: [T443153](https://phabricator.wikimedia.org/T443153).
 
-## Cloudflare beacon blocked by the browser
+## Cloudflare script issues
+
+### ResourceLoader recovery
+
+Whale's Rocket Loader fallback only fetches blocked scripts from the configured
+`$wgLoadScript` origin and path. It requires the `only=scripts` and `modules`
+parameters. A URL on another host, or another path named `load.php`, does not
+qualify. The fallback rejects redirects instead of evaluating a redirected
+response as script. Use the final ResourceLoader endpoint in `$wgLoadScript` if
+the deployment normally redirects that URL. An explicitly configured CDN endpoint
+is supported and still needs appropriate CORS and CSP settings.
+
+The fallback preserves an existing runtime and callback queue. These checks
+limit its script replay behavior; they do not replace the browser's CSP or
+MediaWiki's HTML sanitization. Run `npm run test:browser --
+tests/browser/recovery.spec.mjs` to check recovery, startup races, untrusted
+endpoints, and redirect rejection.
+
+### Analytics requests
 
 `net::ERR_BLOCKED_BY_CLIENT` for `static.cloudflareinsights.com/beacon.min.js`
 can come from an ad or tracking blocker. Cloudflare can inject this analytics

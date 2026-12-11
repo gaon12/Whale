@@ -812,14 +812,16 @@ JS
 	 * @param array<int,string> $requiredModules
 	 */
 	private function renderRocketLoaderRecoveryScript( array $requiredModules ): string {
-		global $wgScriptPath;
+		global $wgScriptPath, $wgLoadScript;
 
 		$scriptPath = is_string( $wgScriptPath ?? null ) ? rtrim( $wgScriptPath, '/' ) : '';
 		return Html::element( 'script', [
 			'data-cfasync' => 'false',
 			'data-whale-recovery' => 'true',
 			'data-whale-modules' => implode( ',', $requiredModules ),
-			'src' => $scriptPath . '/skins/Whale/js/recovery.js?v=resource-loader-await-modules',
+			'data-whale-load-script' => is_string( $wgLoadScript ?? null ) && $wgLoadScript !== ''
+				? $wgLoadScript : $scriptPath . '/load.php',
+			'src' => $scriptPath . '/skins/Whale/js/recovery.js?v=resource-loader-endpoint-check',
 		], '' );
 	}
 
