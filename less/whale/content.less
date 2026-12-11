@@ -596,6 +596,53 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 	background: transparent;
 }
 
+.Whale .whale-contrib-grid button.whale-contrib-day {
+	appearance: none;
+	padding: 0;
+	border: 0;
+	cursor: pointer;
+}
+
+.Whale .whale-contrib-grid button.whale-contrib-day:hover,
+.Whale .whale-contrib-grid button.whale-contrib-day:focus-visible {
+	outline: 2px solid var(--whale-text-color);
+	outline-offset: -2px;
+}
+
+/* Keep the tooltip outside the scrolling grid so it is never clipped. */
+.whale-contrib-tooltip {
+	position: fixed;
+	z-index: 1040;
+	max-width: ~"calc(100vw - 16px)";
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.35rem;
+	background: #24292f;
+	color: #fff;
+	font-size: 0.8rem;
+	font-weight: 600;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+	pointer-events: none;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.whale-contrib-tooltip::after {
+	content: "";
+	position: absolute;
+	left: var(--whale-contrib-tooltip-arrow, 50%);
+	top: 100%;
+	transform: translateX(-50%);
+	border: 6px solid transparent;
+	border-top-color: #24292f;
+}
+
+.whale-contrib-tooltip[data-side="below"]::after {
+	top: auto;
+	bottom: 100%;
+	border-top-color: transparent;
+	border-bottom-color: #24292f;
+}
+
 .Whale .content-wrapper .whale-content .whale-content-main .whale-contrib-level-1 {
 	background: #9be9a8;
 }

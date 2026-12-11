@@ -165,7 +165,11 @@
 			"dependencies": ["mediawiki.cookie", "skins.whale.common"]
 		},
 		"skins.whale.articlejs": {
-			"scripts": ["js/share-button.js", "js/revision-notice.js"],
+			"scripts": [
+				"js/share-button.js",
+				"js/revision-notice.js",
+				"js/contribution-graph.js"
+			],
 			"messages": [
 				"whale-share-copied",
 				"whale-revision-notice-message",

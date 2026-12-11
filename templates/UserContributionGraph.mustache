@@ -5,7 +5,7 @@
 		<div id="whale-contrib-graph-title" class="whale-contrib-graph-title">{{title}}</div>
 		<p>{{summary}}</p>
 	</div>
-	<div class="whale-contrib-grid" role="img" aria-label="{{summary}}">
+	<div class="whale-contrib-grid" role="group" aria-label="{{summary}}">
 		{{#weeks}}
 			<div class="whale-contrib-week">
 				{{#days}}
@@ -13,7 +13,7 @@
 						<span class="whale-contrib-day whale-contrib-empty" aria-hidden="true"></span>
 					{{/is-empty}}
 					{{^is-empty}}
-						<span class="whale-contrib-day {{level}}" title="{{label}}" aria-label="{{label}}"></span>
+						<button type="button" class="whale-contrib-day {{level}}" title="{{label}}" aria-label="{{label}}"></button>
 					{{/is-empty}}
 				{{/days}}
 			</div>
