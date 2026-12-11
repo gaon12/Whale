@@ -1,10 +1,5 @@
 <?php
 
-namespace MediaWiki\Config {
-	class Config extends \Config {
-	}
-}
-
 namespace Wikimedia\Parsoid\DOM {
 	class Node {
 		public ?Node $parentNode = null;

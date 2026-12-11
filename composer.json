@@ -18,6 +18,7 @@
 			"@test:sections",
 			"@test:article-output",
 			"@test:page-description",
+			"@test:social-metadata",
 			"@test:mainpage",
 			"@test:compatibility",
 			"@test:avatar",
@@ -46,6 +47,9 @@
 			"php scripts/check-page-description.php article",
 			"php scripts/check-page-description.php description2",
 			"php scripts/check-page-description.php both"
+		],
+		"test:social-metadata": [
+			"php scripts/check-social-metadata.php"
 		],
 		"test:mainpage": [
 			"php scripts/check-mainpage.php",

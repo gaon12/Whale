@@ -103,8 +103,7 @@ class SkinWhale extends SkinMustache {
 	 * @param OutputPage $out OutputPage
 	 */
 	public function initPage( OutputPage $out ): void {
-		// @codingStandardsIgnoreLine
-		global $wgSitename, $wgXAccount, $wgLanguageCode, $wgWhaleNaverVerification, $wgLogo, $wgWhaleEnableLiveRC;
+		global $wgWhaleNaverVerification;
 
 		$user = $this->getUser();
 		$services = MediaWikiServices::getInstance();
@@ -125,36 +124,10 @@ class SkinWhale extends SkinMustache {
 		$secondContrastColor = $this->getContrastColor( $secondColor );
 		$darkMainContrastColor = $this->getContrastColor( $darkMainColor );
 		$darkSecondContrastColor = $this->getContrastColor( $darkSecondColor );
-		$ogLogo = $GLOBALS['wgWhaleOgLogo'] ?? $wgLogo;
-		if ( !is_string( $ogLogo ) || !preg_match( '/^((?:(?:http(?:s)?)?:)?\/\/(?:.{4,}))$/i', $ogLogo ) ) {
-			$server = $GLOBALS['wgServer'] ?? '';
-			$logoPath = $GLOBALS['wgLogo'] ?? '';
-			$ogLogo = ( is_string( $server ) ? $server : '' ) . ( is_string( $logoPath ) ? $logoPath : '' );
-		}
-
-		$skin = $this->getSkin();
-
 		parent::initPage( $out );
 
 		WhalePageDescription::addToOutput( $out );
-		$title = $skin->getTitle();
-		$out->addMeta(
-			'keywords',
-			( is_string( $wgSitename ) ? $wgSitename : '' ) . ',' .
-				( $title ? $title->getPrefixedText() : '' )
-		);
-
-		/*
-		 * OpenGraph logo image ($wgWhaleOgLogo, falling back to $wgLogo).
-		 * Skip when an OpenGraph extension already emits og:image so the
-		 * page does not carry duplicate tags.
-		 */
-		$hasOpenGraphExtension = class_exists( 'OpenGraphMeta' ) ||
-			class_exists( 'MediaWiki\\Extension\\OpenGraphMeta\\Hooks' ) ||
-			class_exists( 'MediaWiki\\Extension\\WikiSEO\\WikiSEO' );
-		if ( $ogLogo !== '' && !$hasOpenGraphExtension ) {
-			$out->addMeta( 'og:image', $ogLogo );
-		}
+		WhaleSocialMetadata::addToOutput( $out, $this->getConfig() );
 
 		/* Naver webmaster verification */
 		if ( is_string( $wgWhaleNaverVerification ) && $wgWhaleNaverVerification !== '' ) {
@@ -173,13 +146,6 @@ class SkinWhale extends SkinMustache {
 		$addHeadItem = [ $out, 'addHeadItem' ];
 		if ( is_callable( $addHeadItem ) ) {
 			$addHeadItem( 'whale-local-storage-fallback', $this->renderLocalStorageFallbackScript() );
-		}
-
-		/* Twitter card */
-		$out->addMeta( 'twitter:card', 'summary' );
-		if ( is_string( $wgXAccount ) && $wgXAccount !== '' ) {
-			$out->addMeta( 'twitter:site', "@$wgXAccount" );
-			$out->addMeta( 'twitter:creator', "@$wgXAccount" );
 		}
 
 		// @codingStandardsIgnoreStart

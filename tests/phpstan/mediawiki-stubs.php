@@ -51,7 +51,7 @@ class Message {
 	}
 }
 
-class Config {
+class Config implements \MediaWiki\Config\Config {
 	public function get( string $name ): mixed {
 		return null;
 	}
@@ -154,6 +154,18 @@ class OutputPage {
 	/** @return list<array{string,string}> */
 	public function getMetaTags(): array {
 		return [];
+	}
+
+	public function getCanonicalUrl(): string|false {
+		return false;
+	}
+
+	public function getStatusCode(): ?int {
+		return null;
+	}
+
+	public function hasHeadItem( string $name ): bool {
+		return false;
 	}
 
 	/**
@@ -363,6 +375,12 @@ class Linker {
 	}
 }
 
+}
+
+namespace MediaWiki\Config {
+	interface Config {
+		public function get( string $name ): mixed;
+	}
 }
 
 namespace MediaWiki {
@@ -636,6 +654,10 @@ namespace MediaWiki\Title {
 		}
 
 		public function getFullURL(): string {
+			return '';
+		}
+
+		public function getCanonicalURL(): string {
 			return '';
 		}
 

@@ -11,6 +11,7 @@ parameters:
 		- WhaleAvatar.php
 		- WhaleArticleDecorator.php
 		- WhalePageDescription.php
+		- WhaleSocialMetadata.php
 		- WhaleMainPage.php
 		- WhaleCompatibility.php
 		- WhaleFoldingParser.php

@@ -24,6 +24,71 @@ structured data through an SEO extension using real page facts. Whale leaves
 descriptions to WikiSEO, ArticleMetaDescription, or Description2 when registered.
 Do not add duplicate canonicals or invented FAQ, author, review, or rating data.
 
+## Sharing metadata
+
+`WhaleSocialMetadata` fills missing Open Graph title, type, site name, URL, image,
+and description tags on existing current article views. It reuses the description
+already on `OutputPage` for `og:description` and `twitter:description`. It does not
+make another extract query, parse HTML, or read the article body. If no description
+exists, it leaves both summaries absent. The default type is `website`; an SEO
+extension can supply a more specific type using real page facts.
+
+Existing meta tags are preserved without regard to name casing. OpenGraphMeta's
+`meta:property:*` head items are also preserved. WikiSEO owns all sharing metadata
+when registered, including tags emitted later in rendering. Other extensions
+should use `addMeta()` or the `meta:property:*` / `meta:name:*` head item keys to
+allow duplicate detection. Check the final head when installing a new provider.
+
+The fallback image uses `WhaleOgLogo`, then `Logo`. Root-relative images resolve
+against the configured `CanonicalServer` origin, falling back to `Server` when
+that setting is absent. Protocol-relative images use the configured scheme.
+Only absolute HTTP and HTTPS URLs without credentials, raw spaces, control
+characters, quotes, angle brackets, or backslashes are emitted. The incoming Host
+header is not used to build images. MediaWiki escapes each meta value when writing
+HTML. This validation does not download images or replace access controls.
+
+Whale adds `twitter:card=summary` and valid configured `XAccount` handles only
+when absent. It skips diffs, editors, history, old revisions, special and missing
+pages, and error responses. It does not set robots directives or add JSON-LD.
+The old site-name/title `keywords` tag was removed: Google does not use that meta
+tag for indexing or ranking. See [Google's supported tags](https://developers.google.com/search/docs/crawling-indexing/special-tags)
+and the [Open Graph protocol](https://ogp.me/). Sharing previews are useful, but
+these tags do not guarantee better search rankings or AI citations.
+
+Run PHP code style checks, `composer test:social-metadata`,
+`composer test:page-description`, `composer test:renderers`, and `composer analyse`
+after changing this bridge. Tests cover existing providers, repeated calls,
+skipped views, Unicode text, configured URLs, malformed images, and credentials.
+
+## Site configuration
+
+On the reviewed main-page response, TextExtracts was enabled but returned an
+empty lead. The final head had Open Graph title, URL, and image tags, but no
+description or canonical link. These observations describe the reviewed response,
+not every page or crawler. Follow [Page descriptions](page-description.md) to
+adjust exclusions for a lead inside `div` elements.
+
+Enable MediaWiki's own canonical link in `LocalSettings.php` if no extension
+already provides one:
+
+```php
+$wgCanonicalServer = 'https://www.gaonwiki.com';
+$wgEnableCanonicalServerLink = true;
+```
+
+Use your public wiki origin. MediaWiki handles its page URLs, actions, and
+language variants. `og:url` helps sharing previews but does not replace
+`<link rel="canonical">`. Inspect the final head to confirm there is exactly one
+canonical link on a normal article. See the [core setting](https://www.mediawiki.org/wiki/Manual:$wgEnableCanonicalServerLink).
+
+Keep the existing `noindex`, `nosnippet`, and preview limits when they express the
+site's policy. Do not add a broad `index,follow` tag or force larger image previews
+from the skin. Audit `robots.txt`, sitemap URLs, HTTP status codes, and crawler
+access in production. OpenAI separates OAI-SearchBot for search from GPTBot for
+model training; choose these policies explicitly in server configuration. See
+[OpenAI's crawler documentation](https://developers.openai.com/api/docs/bots).
+There is no special GEO or AEO meta tag required by these sources.
+
 Site checks still need the deployed wiki: inspect the final head for canonical,
 robots, description, and any structured data; check public page status codes,
 robots.txt, sitemap coverage, and Search Console indexing; measure server cache
