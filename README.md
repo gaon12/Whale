@@ -673,6 +673,9 @@ Whale reuses decorated article HTML through the main object cache and skips
 decoration on diff and editor screens. See [Article HTML decoration](docs/article-decoration.md)
 for cache limits, parser formats, and focused checks.
 
+With TextExtracts enabled, the page description uses up to 60 characters of its
+plain-text lead summary. See [Page descriptions](docs/page-description.md).
+
 ```html
 <div class="whale-folding">
 	<div class="whale-folding-header">

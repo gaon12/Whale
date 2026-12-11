@@ -131,6 +131,10 @@ class User {
 }
 
 class OutputPage {
+	public function getContext(): MediaWiki\Context\IContextSource {
+		return new MediaWiki\Context\RequestContext();
+	}
+
 	public function getTitle(): ?MediaWiki\Title\Title {
 		return null;
 	}
@@ -327,12 +331,6 @@ class MWDebug {
 	public static function getHTMLDebugLog(): string {
 		return '';
 	}
-}
-
-class ArticleMetaDescription {
-}
-
-class Description2 {
 }
 
 class EchoEvent {
@@ -717,6 +715,94 @@ namespace MediaWiki\Revision {
 
 		public function getId(): int {
 			return 0;
+		}
+	}
+}
+
+namespace MediaWiki\Context {
+	interface IContextSource {
+	}
+
+	class RequestContext implements IContextSource {
+	}
+
+	class DerivativeContext implements IContextSource {
+		private \WebRequest $request;
+
+		public function __construct( private IContextSource $context ) {
+		}
+
+		public function getContext(): IContextSource {
+			return $this->context;
+		}
+
+		public function setRequest( \WebRequest $request ): void {
+			$this->request = $request;
+		}
+
+		public function getRequest(): \WebRequest {
+			return $this->request;
+		}
+	}
+}
+
+namespace MediaWiki\Request {
+	class DerivativeRequest extends \WebRequest {
+		/** @param array<string,scalar> $testData */
+		public function __construct( public \WebRequest $base, public array $testData ) {
+		}
+	}
+}
+
+namespace MediaWiki\Registration {
+	class ExtensionRegistry {
+		/** @var array<string,bool> */
+		public static array $testExtensions = [];
+
+		public static function getInstance(): self {
+			return new self();
+		}
+
+		public function isLoaded( string $extension ): bool {
+			return self::$testExtensions[$extension] ?? false;
+		}
+	}
+}
+
+namespace MediaWiki\Api {
+	class ApiUsageException extends \Exception {
+	}
+
+	class ApiMain {
+		public static int $testCalls = 0;
+		public static mixed $testData = [];
+		public static bool $testFailure = false;
+		public static ?\MediaWiki\Context\DerivativeContext $testContext = null;
+
+		public function __construct( \MediaWiki\Context\DerivativeContext $context ) {
+			self::$testContext = $context;
+		}
+
+		public function execute(): void {
+			self::$testCalls++;
+			if ( self::$testFailure ) {
+				throw new ApiUsageException( 'Extract unavailable' );
+			}
+		}
+
+		public function getResult(): ApiResult {
+			return new ApiResult();
+		}
+	}
+
+	class ApiResult {
+		/** @param string[] $path */
+		public function getResultData( array $path ): mixed {
+			$data = ApiMain::$testData;
+			foreach ( $path as $key ) {
+				$data = is_array( $data ) ? ( $data[$key] ?? null ) : null;
+			}
+			return $data;
 		}
 	}
 }

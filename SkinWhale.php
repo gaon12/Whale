@@ -136,18 +136,7 @@ class SkinWhale extends SkinMustache {
 
 		parent::initPage( $out );
 
-		if (
-			!class_exists( ArticleMetaDescription::class ) ||
-			!class_exists( Description2::class )
-		) {
-			// The validator complains if there's more than one description,
-			// so output this here only if none of the aforementioned SEO
-			// extensions aren't installed
-			$out->addMeta( 'description', strip_tags(
-				preg_replace( '/<table[^>]*>([\s\S]*?)<\/table[^>]*>/', '', $out->mBodytext ) ?? '',
-				'<br>'
-			) );
-		}
+		WhalePageDescription::addToOutput( $out );
 		$title = $skin->getTitle();
 		$out->addMeta(
 			'keywords',

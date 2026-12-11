@@ -275,6 +275,7 @@
 		"WhaleNavbarParser": "WhaleNavbarParser.php",
 		"WhaleContributionGraph": "WhaleContributionGraph.php",
 		"WhaleArticleDecorator": "WhaleArticleDecorator.php",
+		"WhalePageDescription": "WhalePageDescription.php",
 		"WhaleMainPage": "WhaleMainPage.php",
 		"WhaleCompatibility": "WhaleCompatibility.php",
 		"WhaleFoldingParser": "WhaleFoldingParser.php",

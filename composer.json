@@ -17,6 +17,7 @@
 			"@test:short-url",
 			"@test:sections",
 			"@test:article-output",
+			"@test:page-description",
 			"@test:mainpage",
 			"@test:compatibility",
 			"@test:avatar",
@@ -39,6 +40,12 @@
 		],
 		"test:article-output": [
 			"php scripts/check-article-output.php"
+		],
+		"test:page-description": [
+			"php scripts/check-page-description.php",
+			"php scripts/check-page-description.php article",
+			"php scripts/check-page-description.php description2",
+			"php scripts/check-page-description.php both"
 		],
 		"test:mainpage": [
 			"php scripts/check-mainpage.php"

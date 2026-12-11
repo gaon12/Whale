@@ -1,0 +1,160 @@
+<?php
+
+/** Check the TextExtracts metadata bridge without starting MediaWiki. */
+require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
+require_once __DIR__ . '/../WhaleHooks.php';
+require_once __DIR__ . '/../WhalePageDescription.php';
+
+use MediaWiki\Api\ApiMain;
+use MediaWiki\Context\IContextSource;
+use MediaWiki\Context\RequestContext;
+use MediaWiki\Registration\ExtensionRegistry;
+
+$provider = $argv[1] ?? 'none';
+$providerClass = new class {
+};
+if ( $provider === 'article' || $provider === 'both' ) {
+	class_alias( $providerClass::class, 'ArticleMetaDescription' );
+}
+if ( $provider === 'description2' || $provider === 'both' ) {
+	class_alias( $providerClass::class, 'Description2' );
+}
+
+$out = new class extends MediaWiki\Output\OutputPage {
+	public array $meta = [];
+	public array $params = [];
+	public bool $exists = true;
+	public int $namespace = 0;
+	public IContextSource $context;
+	public WebRequest $request;
+
+	public function __construct() {
+		$this->context = new RequestContext();
+		$this->request = new WebRequest();
+		$this->mBodytext = '<style>CSS must never be used as a fallback.</style>';
+	}
+
+	public function getTitle(): ?MediaWiki\Title\Title {
+		return new class( $this->exists, $this->namespace ) extends MediaWiki\Title\Title {
+			public function __construct( private bool $present, private int $namespace ) {
+			}
+
+			public function exists(): bool {
+				return $this->present;
+			}
+
+			public function getNamespace(): int {
+				return $this->namespace;
+			}
+
+			public function getPrefixedText(): string {
+				return '도움말:Example';
+			}
+		};
+	}
+
+	public function getRequest(): WebRequest {
+		return $this->request;
+	}
+
+	public function getContext(): IContextSource {
+		return $this->context;
+	}
+
+	public function addMeta( string $name, string $value ): void {
+		$this->meta[$name][] = $value;
+	}
+};
+
+WhalePageDescription::addToOutput( $out );
+if ( $out->meta !== [] || ApiMain::$testCalls !== 0 ) {
+	throw new RuntimeException( 'A disabled TextExtracts extension must not query or emit a raw HTML fallback.' );
+}
+ExtensionRegistry::$testExtensions['TextExtracts'] = true;
+ApiMain::$testData = [ 'query' => [ 'pages' => [ 42 => [ 'extract' => [ '*' => 'A clean lead summary.' ] ] ] ] ];
+WhalePageDescription::addToOutput( $out );
+if ( $provider !== 'none' ) {
+	if ( $out->meta !== [] || ApiMain::$testCalls !== 0 ) {
+		throw new RuntimeException( 'Either SEO extension must suppress Whale descriptions and extract queries.' );
+	}
+	exit( 0 );
+}
+if ( $out->meta !== [ 'description' => [ 'A clean lead summary.' ] ] ) {
+	throw new RuntimeException( 'The internal API text must become exactly one description.' );
+}
+$context = ApiMain::$testContext;
+if ( $context?->getContext() !== $out->context || $context->getRequest()->base !== $out->request ||
+	$context->getRequest()->testData !== [
+		'action' => 'query',
+		'prop' => 'extracts',
+		'titles' => '도움말:Example',
+		'exintro' => true,
+		'explaintext' => true,
+		'exchars' => 60,
+		'exsectionformat' => 'plain',
+	]
+) {
+	throw new RuntimeException( 'The query must preserve the reader context and request a plain-text 60-character lead.' );
+}
+
+foreach ( [
+	[ '짧은 본문입니다.', '짧은 본문입니다.' ],
+	[ '  첫째' . "\n\t\u{00A0}" . '둘째  ', '첫째 둘째' ],
+	[ str_repeat( '한글🙂', 30 ), mb_substr( str_repeat( '한글🙂', 30 ), 0, 60, 'UTF-8' ) ],
+	[ 'Quotes " & <text>', 'Quotes " & <text>' ],
+] as [ $extract, $expected ] ) {
+	$out->meta = [];
+	ApiMain::$testData = [ 'query' => [ 'pages' => [ 42 => [ 'extract' => $extract ] ] ] ];
+	WhalePageDescription::addToOutput( $out );
+	if ( $out->meta !== [ 'description' => [ $expected ] ] ) {
+		throw new RuntimeException( 'Extract text must normalize spaces and preserve Unicode within 60 characters.' );
+	}
+}
+foreach ( [ null, [], [ 'query' => [ 'pages' => null ] ],
+	[ 'query' => [ 'pages' => [ 'invalid', [ 'missing' => true ], [ 'extract' => '' ] ] ] ],
+	[ 'query' => [ 'pages' => [ [ 'extract' => [ '*' => [] ] ] ] ] ],
+] as $data ) {
+	$out->meta = [];
+	ApiMain::$testData = $data;
+	WhalePageDescription::addToOutput( $out );
+	if ( $out->meta !== [] ) {
+		throw new RuntimeException( 'Missing, empty, or malformed extracts must not produce a description.' );
+	}
+}
+ApiMain::$testFailure = true;
+WhalePageDescription::addToOutput( $out );
+if ( $out->meta !== [] ) {
+	throw new RuntimeException( 'API errors must leave the description absent without failing the page.' );
+}
+ApiMain::$testFailure = false;
+foreach ( [ [ 'diff' => '0' ], [ 'action' => 'edit' ], [ 'action' => 'submit' ],
+	[ 'action' => 'history' ], [ 'veaction' => 'edit' ], [ 'oldid' => '42' ],
+] as $params ) {
+	$out->request = new class( $params ) extends WebRequest {
+		public function __construct( private array $params ) {
+		}
+
+		public function getVal( string $name, ?string $default = null ): ?string {
+			return $this->params[$name] ?? $default;
+		}
+
+		public function getCheck( string $name ): bool {
+			return array_key_exists( $name, $this->params );
+		}
+	};
+	$calls = ApiMain::$testCalls;
+	WhalePageDescription::addToOutput( $out );
+	if ( ApiMain::$testCalls !== $calls ) {
+		throw new RuntimeException( 'Diffs, editors, history, and old revisions must not query current-page extracts.' );
+	}
+}
+$out->request = new WebRequest();
+$calls = ApiMain::$testCalls;
+$out->exists = false;
+WhalePageDescription::addToOutput( $out );
+$out->exists = true;
+$out->namespace = NS_SPECIAL;
+WhalePageDescription::addToOutput( $out );
+if ( ApiMain::$testCalls !== $calls ) {
+	throw new RuntimeException( 'Missing and special pages must not query extracts.' );
+}

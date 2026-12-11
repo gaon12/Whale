@@ -1,0 +1,70 @@
+<?php
+
+use MediaWiki\Api\ApiMain;
+use MediaWiki\Api\ApiUsageException;
+use MediaWiki\Context\DerivativeContext;
+use MediaWiki\Output\OutputPage;
+use MediaWiki\Registration\ExtensionRegistry;
+use MediaWiki\Request\DerivativeRequest;
+
+/** Connect TextExtracts lead summaries to the page description. */
+class WhalePageDescription {
+	private const MAX_LENGTH = 60;
+
+	public static function addToOutput( OutputPage $out ): void {
+		// Either extension owns its description. Do not emit a second one.
+		if ( class_exists( 'ArticleMetaDescription' ) || class_exists( 'Description2' ) ||
+			!ExtensionRegistry::getInstance()->isLoaded( 'TextExtracts' )
+		) {
+			return;
+		}
+		$title = $out->getTitle();
+		$request = $out->getRequest();
+		// TextExtracts returns the current page, not an old revision or preview.
+		if ( !WhaleHooks::isArticleView( $title, $request ) || !$title?->exists() || $request->getCheck( 'oldid' ) ) {
+			return;
+		}
+
+		$context = new DerivativeContext( $out->getContext() );
+		$context->setRequest( new DerivativeRequest( $request, [
+			'action' => 'query',
+			'prop' => 'extracts',
+			'titles' => $title->getPrefixedText(),
+			'exintro' => true,
+			'explaintext' => true,
+			'exchars' => self::MAX_LENGTH,
+			'exsectionformat' => 'plain',
+		] ) );
+		// Use the extension's query and cache without an HTTP request.
+		$api = new ApiMain( $context );
+		try {
+			$api->execute();
+		} catch ( ApiUsageException ) {
+			// Missing or unreadable extracts must not prevent page rendering.
+			return;
+		}
+		$pages = $api->getResult()->getResultData( [ 'query', 'pages' ] );
+		if ( !is_array( $pages ) ) {
+			return;
+		}
+		foreach ( $pages as $page ) {
+			if ( !is_array( $page ) ) {
+				continue;
+			}
+			$extract = $page['extract'] ?? null;
+			// Internal API results may wrap text in the XML content field.
+			if ( is_array( $extract ) ) {
+				$extract = $extract['*'] ?? null;
+			}
+			if ( !is_string( $extract ) ) {
+				continue;
+			}
+			$text = trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $extract ) ?? '' );
+			$description = rtrim( mb_substr( $text, 0, self::MAX_LENGTH, 'UTF-8' ) );
+			if ( $description !== '' ) {
+				$out->addMeta( 'description', $description );
+			}
+			return;
+		}
+	}
+}

@@ -10,6 +10,7 @@ parameters:
 		- Whale.php
 		- WhaleAvatar.php
 		- WhaleArticleDecorator.php
+		- WhalePageDescription.php
 		- WhaleMainPage.php
 		- WhaleCompatibility.php
 		- WhaleFoldingParser.php
