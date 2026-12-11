@@ -45,3 +45,31 @@ Run `composer test:sections`, `composer test:folding`, `composer test:tables`, a
 parser formats, markup preservation, message lookup counts, and the no-op path.
 The `article-decoration.spec.mjs` browser tests render actual PHP output from both
 fixtures and exercise parent and child folding independently.
+
+## Reusing decorated HTML
+
+The [`OutputPageBeforeHTML` result](https://www.mediawiki.org/wiki/Manual:Hooks/OutputPageBeforeHTML)
+is outside MediaWiki's parser cache. A parser
+cache hit alone does not avoid skin decoration. Whale therefore stores decorated
+fragments in MediaWiki's main WAN object cache for one hour. A cache hit returns
+the saved HTML without building or serializing a DOM. Both parser formats use
+this path; no parser setting is required.
+
+The wiki-local cache key contains a decoration version, a SHA-256 hash of the
+complete input HTML, and a hash of the effective section and folding modes,
+heading anchor setting, main-page flag and welcome text, interface language, and
+resolved control labels. Changed parser output, reader options, site welcome
+text, and message overrides select a new entry. The same resolved labels are
+passed to the decorator, so the key always describes the displayed controls.
+The shared parser output stays readable and does not receive reader preferences.
+
+Plain fragments bypass the cache. Input or output larger than 512 KiB is not
+stored, to stay below common backend item limits. Large articles still use the
+optimized DOM path. Without a persistent main cache, repeated requests still
+need DOM work. The cache does not remove work on misses or promise a production
+CPU reduction without measurement.
+
+Bump `ARTICLE_DECORATION_VERSION` in `WhaleHooks.php` whenever decoration behavior
+changes. No parser purge is needed for this version change. Tests in
+`composer test:article-output` check cache hits, content and option changes,
+translated labels, main-page variants, and size limits with an in-memory cache.

@@ -364,6 +364,7 @@ class Linker {
 
 namespace MediaWiki {
 	class MediaWikiServices {
+		public static ?WANObjectCache $testCache = null;
 		public static function getInstance(): self {
 			return new self();
 		}
@@ -389,7 +390,7 @@ namespace MediaWiki {
 		}
 
 		public function getMainWANObjectCache(): WANObjectCache {
-			return new WANObjectCache();
+			return self::$testCache ?? new WANObjectCache();
 		}
 
 		public function getWikiPageFactory(): WikiPageFactory {
@@ -501,17 +502,18 @@ namespace MediaWiki {
 	}
 
 	class WANObjectCache {
+		public const TTL_UNCACHEABLE = -1;
 		public function makeKey( mixed ...$parts ): string {
 			return implode( ':', array_map( 'strval', $parts ) );
 		}
 
 		/**
 		 * @template T
-		 * @param callable():T $callback
+		 * @param callable(mixed,int):T $callback
 		 * @return T
 		 */
 		public function getWithSetCallback( string $key, int $ttl, callable $callback ): mixed {
-			return $callback();
+			return $callback( false, $ttl );
 		}
 	}
 

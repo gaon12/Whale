@@ -669,6 +669,10 @@ Folding blocks render as a title header, a separate toggle bar, and a body area.
 
 Shared parser caches store readable, expanded folding content. Whale alone adds the toggle and collapsed state when displaying it; other skins can still read the body. Examples inside `<nowiki>`, `<pre>`, `<source>`, `<syntaxhighlight>`, `<math>`, and HTML comments remain literal.
 
+Whale reuses decorated article HTML through the main object cache and skips
+decoration on diff and editor screens. See [Article HTML decoration](docs/article-decoration.md)
+for cache limits, parser formats, and focused checks.
+
 ```html
 <div class="whale-folding">
 	<div class="whale-folding-header">

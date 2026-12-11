@@ -2,6 +2,10 @@
 
 //phpcs:ignore
 class WhaleHooks {
+	// Bump this version when article decoration changes its output.
+	private const ARTICLE_DECORATION_VERSION = 1;
+	private const ARTICLE_DECORATION_TTL = 3600;
+	private const ARTICLE_DECORATION_MAX_BYTES = 524288;
 	private const SCROLL_BUTTONS_VERTICAL = 'vertical';
 	private const SCROLL_BUTTONS_HORIZONTAL = 'horizontal';
 	private const FONT_SCALE_SMALL = 'small';
@@ -544,7 +548,13 @@ class WhaleHooks {
 			return true;
 		}
 
-		$userOptionsLookup = MediaWiki\MediaWikiServices::getInstance()->getUserOptionsLookup();
+		$isMainPage = $skin->getTitle()?->isMainPage() ?? false;
+		if ( !WhaleArticleDecorator::needsDecoration( $text, $isMainPage ) ) {
+			return true;
+		}
+
+		$services = MediaWiki\MediaWikiServices::getInstance();
+		$userOptionsLookup = $services->getUserOptionsLookup();
 		$user = $skin->getUser();
 		$sectionMode = ( $wgWhaleEnableSectionCollapse ?? true ) === false
 			? WhaleArticleDecorator::SECTION_COLLAPSE_OFF
@@ -555,17 +565,60 @@ class WhaleHooks {
 		$headingAnchorsEnabled = ( $wgWhaleEnableHeadingAnchors ?? true ) !== false &&
 			$userOptionsLookup->getOption( $user, 'whale-heading-anchors' ) !== false;
 
-		$isMainPage = $skin->getTitle()?->isMainPage() ?? false;
 		$siteName = $skin->getConfig()->get( 'Sitename' );
 		$welcome = $isMainPage && is_string( $siteName )
 			? $skin->msg( 'whale-mainpage-welcome', $siteName )->text() : '';
-		$text = WhaleArticleDecorator::decorateArticleHtml(
+		$sectionMode = WhaleArticleDecorator::normalizeSectionMode( $sectionMode );
+		$foldingMode = is_string( $foldingMode ) ? $foldingMode : WhaleArticleDecorator::FOLDING_MODE_DEFAULT;
+		$messages = [];
+		$keys = [];
+		if ( preg_match( '/<h[1-6]\b/i', $text ) ) {
+			if ( $sectionMode !== WhaleArticleDecorator::SECTION_COLLAPSE_OFF ) {
+				$keys = [ 'whale-section-expand', 'whale-section-collapse' ];
+			}
+			if ( $headingAnchorsEnabled ) {
+				$keys[] = 'whale-heading-link-copy';
+			}
+		}
+		if ( str_contains( $text, 'whale-folding' ) ) {
+			array_push( $keys, 'whale-folding-toggle-label', 'whale-folding-expand', 'whale-folding-collapse' );
+		}
+		foreach ( $keys as $key ) {
+			$messages[$key] = $skin->msg( $key )->text();
+		}
+		$decorate = static fn (): string => WhaleArticleDecorator::decorateArticleHtml(
 			$text,
-			WhaleArticleDecorator::normalizeSectionMode( $sectionMode ),
-			is_string( $foldingMode ) ? $foldingMode : WhaleArticleDecorator::FOLDING_MODE_DEFAULT,
+			$sectionMode,
+			$foldingMode,
 			$headingAnchorsEnabled,
 			$isMainPage,
-			$welcome
+			$welcome,
+			$messages
+		);
+		if ( strlen( $text ) > self::ARTICLE_DECORATION_MAX_BYTES ) {
+			$text = $decorate();
+			return true;
+		}
+
+		$cache = $services->getMainWANObjectCache();
+		$cacheKey = $cache->makeKey(
+			'whale', 'article-decoration', self::ARTICLE_DECORATION_VERSION,
+			hash( 'sha256', $text ),
+			hash( 'sha256', serialize( [
+				$sectionMode, $foldingMode, $headingAnchorsEnabled, $isMainPage,
+				$welcome, $skin->getLanguage()->getCode(), $messages,
+			] ) )
+		);
+		$text = $cache->getWithSetCallback(
+			$cacheKey,
+			self::ARTICLE_DECORATION_TTL,
+			static function ( mixed $oldValue, int &$ttl ) use ( $decorate, $cache ): string {
+				$html = $decorate();
+				if ( strlen( $html ) > self::ARTICLE_DECORATION_MAX_BYTES ) {
+					$ttl = $cache::TTL_UNCACHEABLE;
+				}
+				return $html;
+			}
 		);
 
 		return true;

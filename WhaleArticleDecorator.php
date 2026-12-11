@@ -133,23 +133,25 @@ class WhaleArticleDecorator {
 		} );
 	}
 
+	/**
+	 * @param string $html
+	 * @param string $sectionMode
+	 * @param string $foldingMode
+	 * @param bool $headingAnchorsEnabled
+	 * @param bool $themeMainPage
+	 * @param string $mainPageWelcome
+	 * @param array<string,string> $messages Resolved labels for cached output.
+	 */
 	public static function decorateArticleHtml(
 		string $html,
 		string $sectionMode,
 		string $foldingMode,
 		bool $headingAnchorsEnabled = true,
 		bool $themeMainPage = false,
-		string $mainPageWelcome = ''
+		string $mainPageWelcome = '',
+		array $messages = []
 	): string {
-		if (
-			$html === '' ||
-			(
-				!$themeMainPage &&
-				strpos( $html, 'whale-folding' ) === false &&
-				stripos( $html, '<table' ) === false &&
-				!preg_match( '/<h[1-6]\b/i', $html )
-			)
-		) {
+		if ( !self::needsDecoration( $html, $themeMainPage ) ) {
 			return $html;
 		}
 
@@ -159,27 +161,35 @@ class WhaleArticleDecorator {
 			$foldingMode,
 			$headingAnchorsEnabled,
 			$themeMainPage,
-			$mainPageWelcome
+			$mainPageWelcome,
+			$messages
 		) {
 			if ( $themeMainPage ) {
 				WhaleMainPage::decorate( $root, $mainPageWelcome );
 			}
 			$headings = self::getDecoratableHeadings( $root );
 			if ( $sectionMode !== self::SECTION_COLLAPSE_OFF ) {
-				self::decorateSectionHeadings( $dom, $headings, $sectionMode );
+				self::decorateSectionHeadings( $dom, $headings, $sectionMode, $messages );
 			}
 
 			self::decorateHeadingNumbers( $dom, $headings );
 			if ( $headingAnchorsEnabled ) {
-				self::decorateHeadingAnchors( $dom, $headings );
+				self::decorateHeadingAnchors( $dom, $headings, $messages );
 			}
 			if ( str_contains( $html, 'whale-folding' ) ) {
-				self::decorateFoldingBlocks( $dom, $root, $foldingMode );
+				self::decorateFoldingBlocks( $dom, $root, $foldingMode, $messages );
 			}
 			if ( stripos( $html, '<table' ) !== false ) {
 				self::decorateEmptyTableCells( $root );
 			}
 		} );
+	}
+
+	/** Check before reading labels or accessing the decoration cache. */
+	public static function needsDecoration( string $html, bool $themeMainPage ): bool {
+		return $html !== '' && ( $themeMainPage ||
+			str_contains( $html, 'whale-folding' ) || stripos( $html, '<table' ) !== false ||
+			preg_match( '/<h[1-6]\b/i', $html ) === 1 );
 	}
 
 	/** Whitespace-only cells are separators, not an extra line of text. */
@@ -199,8 +209,9 @@ class WhaleArticleDecorator {
 	/**
 	 * @param DOMDocument $dom
 	 * @param DOMElement[] $headings
+	 * @param array<string,string> $messages
 	 */
-	private static function decorateHeadingAnchors( DOMDocument $dom, array $headings ): void {
+	private static function decorateHeadingAnchors( DOMDocument $dom, array $headings, array $messages ): void {
 		$copyLabel = null;
 		foreach ( $headings as $heading ) {
 			$id = $heading->getAttribute( 'id' );
@@ -216,7 +227,7 @@ class WhaleArticleDecorator {
 			$button = $dom->createElement( 'button', '#' );
 			$button->setAttribute( 'type', 'button' );
 			$button->setAttribute( 'class', 'whale-heading-anchor' );
-			$copyLabel ??= wfMessage( 'whale-heading-link-copy' )->text();
+			$copyLabel ??= $messages['whale-heading-link-copy'] ?? wfMessage( 'whale-heading-link-copy' )->text();
 			$button->setAttribute( 'aria-label', $copyLabel );
 			$button->setAttribute( 'title', $copyLabel );
 			$button->setAttribute( 'data-heading', self::getHeadingText( $label ) );
@@ -269,11 +280,14 @@ class WhaleArticleDecorator {
 	/**
 	 * @param DOMDocument $dom
 	 * @param DOMElement[] $headings
+	 * @param string $sectionMode
+	 * @param array<string,string> $messages
 	 */
 	private static function decorateSectionHeadings(
 		DOMDocument $dom,
 		array $headings,
-		string $sectionMode
+		string $sectionMode,
+		array $messages
 	): void {
 		$expandLabel = null;
 		$collapseLabel = null;
@@ -306,8 +320,8 @@ class WhaleArticleDecorator {
 				self::addClass( $container, 'is-collapsed' );
 			}
 
-			$expandLabel ??= wfMessage( 'whale-section-expand' )->text();
-			$collapseLabel ??= wfMessage( 'whale-section-collapse' )->text();
+			$expandLabel ??= $messages['whale-section-expand'] ?? wfMessage( 'whale-section-expand' )->text();
+			$collapseLabel ??= $messages['whale-section-collapse'] ?? wfMessage( 'whale-section-collapse' )->text();
 			$button = self::createToggleButton(
 				$dom,
 				'whale-section-toggle',
@@ -322,10 +336,17 @@ class WhaleArticleDecorator {
 		}
 	}
 
+	/**
+	 * @param DOMDocument $dom
+	 * @param DOMElement $root
+	 * @param string $foldingMode
+	 * @param array<string,string> $messages
+	 */
 	private static function decorateFoldingBlocks(
 		DOMDocument $dom,
 		DOMElement $root,
-		string $foldingMode
+		string $foldingMode,
+		array $messages
 	): void {
 		$xpath = new DOMXPath( $dom );
 		$counter = 0;
@@ -348,7 +369,7 @@ class WhaleArticleDecorator {
 				continue;
 			}
 			if ( !$toggle ) {
-				$toggleLabel ??= wfMessage( 'whale-folding-toggle-label' )->text();
+				$toggleLabel ??= $messages['whale-folding-toggle-label'] ?? wfMessage( 'whale-folding-toggle-label' )->text();
 				$toggle = $dom->createElement( 'button', $toggleLabel );
 				$toggle->setAttribute( 'class', 'whale-folding-toggle' );
 				$body->parentNode?->insertBefore( $toggle, $body );
@@ -379,8 +400,8 @@ class WhaleArticleDecorator {
 			$toggle->setAttribute( 'type', 'button' );
 			$body->parentNode?->insertBefore( $toggle, $body );
 			$toggle->setAttribute( 'aria-controls', $bodyId );
-			$expandLabel ??= wfMessage( 'whale-folding-expand' )->text();
-			$collapseLabel ??= wfMessage( 'whale-folding-collapse' )->text();
+			$expandLabel ??= $messages['whale-folding-expand'] ?? wfMessage( 'whale-folding-expand' )->text();
+			$collapseLabel ??= $messages['whale-folding-collapse'] ?? wfMessage( 'whale-folding-collapse' )->text();
 			$toggle->setAttribute( 'data-expand-label', $expandLabel );
 			$toggle->setAttribute( 'data-collapse-label', $collapseLabel );
 
