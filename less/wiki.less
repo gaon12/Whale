@@ -42,6 +42,34 @@ a.external:focus {
 	color: var(--whale-external-link-hover-color, #084f20);
 }
 
+/* Site styles may force a low-contrast external color with !important. */
+.Whale #whale-article a.external,
+.Whale .whale-site-notice-bar a.external {
+	color: var(--whale-external-link-color, #0a6f2a) !important;
+}
+.Whale #whale-article a.external:hover,
+.Whale #whale-article a.external:focus,
+.Whale .whale-site-notice-bar a.external:hover,
+.Whale .whale-site-notice-bar a.external:focus {
+	color: var(--whale-external-link-hover-color, #084f20) !important;
+}
+.Whale #whale-article .plainlinks a.external {
+	color: var(--whale-link-color, #1769aa) !important;
+}
+.Whale #whale-article .plainlinks a.external:hover,
+.Whale #whale-article .plainlinks a.external:focus {
+	color: var(--whale-link-hover-color, #125486) !important;
+}
+
+/* Inline links need a cue that does not depend on color alone. */
+.Whale #whale-article :is(p, li, dd) a:not(.whale-btn) {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+.Whale #whale-article :is(.toc, .navbox) a {
+	text-decoration: none;
+}
+
 a.external:before {
 	display: inline-block;
 	width: 1em;

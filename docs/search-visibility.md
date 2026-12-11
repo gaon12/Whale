@@ -24,6 +24,21 @@ structured data through an SEO extension using real page facts. Whale leaves
 descriptions to WikiSEO, ArticleMetaDescription, or Description2 when registered.
 Do not add duplicate canonicals or invented FAQ, author, review, or rating data.
 
+## Article landmarks and links
+
+The page has one native `main` landmark containing its title and article. Site
+notices, sidebar feeds, and the site footer remain outside it. Inline links in
+paragraphs, lists, and definitions have underlines, while TOC and navbox links
+keep their navigation style. External links in the article and site notice use
+the skin's light and dark colors. These scoped rules override a common site-level
+`.external` color marked `!important`, which otherwise can make links unreadable.
+The `plainlinks` class keeps the ordinary link color.
+
+Run format and lint checks, `npm test`, and the `accessibility.spec.mjs` browser
+tests after changing these rules. Tests simulate a later low-contrast site rule,
+check light and dark contrast, verify inline underlines, and check the landmark
+boundary. They do not replace a full accessibility review.
+
 ## Sharing metadata
 
 `WhaleSocialMetadata` fills missing Open Graph title, type, site name, URL, image,

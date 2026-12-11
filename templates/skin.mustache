@@ -12,46 +12,48 @@
 			</div>
 		{{/has-whale-site-notice}}
 		<div class="whale-content{{^has-whale-sidebar}} whale-content-no-sidebar{{/has-whale-sidebar}}">
-			<div class="whale-content-header{{#has-whale-sidebar}} whale-content-header-with-sidebar{{/has-whale-sidebar}}">
-				{{{ html-whale-header-ad }}}
-				<div class="whale-content-heading">
-					<div class="whale-content-title-group">
-						<div class="title"><h1 id="firstHeading" class="firstHeading mw-first-heading">{{{ html-title }}}</h1></div>
-						{{#html-whale-last-modified}}<div class="whale-document-metadata">{{{ html-whale-last-modified }}}</div>{{/html-whale-last-modified}}
-						{{#html-subtitle}}<div class="contentSub" {{{ html-user-language-attributes }}}>{{{ html-subtitle }}}</div>{{/html-subtitle}}
+			<main id="whale-main" aria-labelledby="firstHeading">
+				<div class="whale-content-header{{#has-whale-sidebar}} whale-content-header-with-sidebar{{/has-whale-sidebar}}">
+					{{{ html-whale-header-ad }}}
+					<div class="whale-content-heading">
+						<div class="whale-content-title-group">
+							<div class="title"><h1 id="firstHeading" class="firstHeading mw-first-heading">{{{ html-title }}}</h1></div>
+							{{#html-whale-last-modified}}<div class="whale-document-metadata">{{{ html-whale-last-modified }}}</div>{{/html-whale-last-modified}}
+							{{#html-subtitle}}<div class="contentSub" {{{ html-user-language-attributes }}}>{{{ html-subtitle }}}</div>{{/html-subtitle}}
+						</div>
+						{{>ContentTools}}
 					</div>
-					{{>ContentTools}}
+					{{#has-whale-redirect-notice}}
+						<div class="whale-redirect-notice" role="note" {{{ html-user-language-attributes }}}>{{{ html-whale-redirect-notice }}}</div>
+					{{/has-whale-redirect-notice}}
 				</div>
-				{{#has-whale-redirect-notice}}
-					<div class="whale-redirect-notice" role="note" {{{ html-user-language-attributes }}}>{{{ html-whale-redirect-notice }}}</div>
-				{{/has-whale-redirect-notice}}
-			</div>
-			<div class="whale-content-main" id="content">
-				{{{ html-categories }}}
-				{{#html-user-message}}
-					<div class="usermessage">{{{ html-user-message }}}</div>
-				{{/html-user-message}}
-				{{>UserContributionGraph}}
-				<article class="mw-body-content" id="whale-article">
-					{{#has-whale-not-found}}
-						{{#data-whale-not-found}}
-							<div class="whale-not-found">
-								<div class="whale-not-found-icon">{{{ html-icon }}}</div>
-								<div class="whale-not-found-copy">
-									<p class="whale-not-found-kicker">404</p>
-									<h2>{{title}}</h2>
-									<p>{{description}}</p>
-									<div class="whale-not-found-actions">{{{ html-actions }}}</div>
+				<div class="whale-content-main" id="content">
+					{{{ html-categories }}}
+					{{#html-user-message}}
+						<div class="usermessage">{{{ html-user-message }}}</div>
+					{{/html-user-message}}
+					{{>UserContributionGraph}}
+					<article class="mw-body-content" id="whale-article">
+						{{#has-whale-not-found}}
+							{{#data-whale-not-found}}
+								<div class="whale-not-found">
+									<div class="whale-not-found-icon">{{{ html-icon }}}</div>
+									<div class="whale-not-found-copy">
+										<p class="whale-not-found-kicker">404</p>
+										<h2>{{title}}</h2>
+										<p>{{description}}</p>
+										<div class="whale-not-found-actions">{{{ html-actions }}}</div>
+									</div>
 								</div>
-							</div>
-						{{/data-whale-not-found}}
-					{{/has-whale-not-found}}
-					{{^has-whale-not-found}}
-						{{{ html-body-content }}}
-					{{/has-whale-not-found}}
-				</article>
-				{{{ html-whale-belowarticle-ad }}}
-			</div>
+							{{/data-whale-not-found}}
+						{{/has-whale-not-found}}
+						{{^has-whale-not-found}}
+							{{{ html-body-content }}}
+						{{/has-whale-not-found}}
+					</article>
+					{{{ html-whale-belowarticle-ad }}}
+				</div>
+			</main>
 			{{#has-whale-mobile-live-recent}}
 				<div class="mobile-live-recent-wrapper" data-nosnippet>
 					{{>LiveRecentMobile}}
