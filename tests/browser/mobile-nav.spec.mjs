@@ -1,7 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { renderSkin, skinStyles } from './helpers.mjs';
 
-const fixture = async (page, width, registered = false, enhanced = true) => {
+const fixture = async (
+	page,
+	width,
+	registered = false,
+	enhanced = true,
+	clientJs = enhanced,
+) => {
 	await page.setViewportSize({ width, height: 844 });
 	const markup = await renderSkin({
 		'whale-close-label': '닫기',
@@ -60,7 +66,7 @@ const fixture = async (page, width, registered = false, enhanced = true) => {
 	await page.route('https://whale.test/**', (route) =>
 		route.fulfill({
 			contentType: 'text/html; charset=utf-8',
-			body: `<body class="Whale whale-mobile-user-tools-right">${markup}</body>`,
+			body: `<html class="${clientJs ? 'client-js' : 'client-nojs'}"><body class="Whale whale-mobile-user-tools-right">${markup}</body></html>`,
 		}),
 	);
 	await page.goto('https://whale.test/');
@@ -242,7 +248,7 @@ for (const button of ['#searchGoButton', '#mw-searchButton']) {
 	});
 }
 
-test('search and navigation remain available before JavaScript initializes', async ({
+test('search and navigation remain available without JavaScript', async ({
 	page,
 }) => {
 	await fixture(page, 390, false, false);
@@ -250,3 +256,29 @@ test('search and navigation remain available before JavaScript initializes', asy
 	await expect(page.locator('#searchInput')).toHaveCSS('font-size', '16px');
 	await expect(page.locator('.whale-navbar-menu')).toBeVisible();
 });
+
+for (const width of [320, 390, 768]) {
+	test(`delayed skin scripts do not move the mobile document at ${width}px`, async ({
+		page,
+	}) => {
+		await fixture(page, width, false, false, true);
+		const wrapper = page.locator('.content-wrapper');
+		const before = await wrapper.boundingBox();
+		expect(before.y).toBe(
+			(await page.locator('.whale-nav-wrapper').boundingBox()).height,
+		);
+		await page.evaluate(() => {
+			window.mw = {
+				message: (key) => ({ text: () => key }),
+				cookie: { set: () => {} },
+			};
+		});
+		await page.addScriptTag({ path: 'js/common.js' });
+		await page.addScriptTag({ path: 'js/layout.js' });
+		expect(Math.abs((await wrapper.boundingBox()).y - before.y)).toBeLessThan(
+			1,
+		);
+		await page.locator('.whale-mobile-search-toggle').click();
+		await expect(page.locator('#searchInput')).toBeFocused();
+	});
+}

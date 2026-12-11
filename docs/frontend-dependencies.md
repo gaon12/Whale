@@ -56,6 +56,14 @@ from the complete site requires a separate MediaWiki and extension migration.
 
 ## Mobile search focus
 
+The compact mobile bar uses MediaWiki's early `client-js` class, so its initial
+CSS matches the layout shown after the skin modules finish loading. Its reserved
+top space starts at the one-row navbar height. The resize observer still updates
+that space for real changes. This avoids moving the whole article upward when
+ResourceLoader or an optimizer delays the skin scripts. The `client-nojs` layout
+keeps the visible search form and navigation links for readers without JavaScript.
+The mobile browser tests cover both layouts and delayed initialization.
+
 The navbar search input uses `1rem` (16px at Whale's root size) below 1024px,
 including the search row shown before JavaScript loads. This avoids the small
 input text that can trigger focus zoom in iOS Safari. The desktop input keeps its
