@@ -54,6 +54,33 @@ require matching number and date parsing, custom sort values, multiple sort
 columns, row and column spans, and extension integrations. Removing jQuery
 from the complete site requires a separate MediaWiki and extension migration.
 
+## Font delivery
+
+System fonts are the default. The main style module contains no bundled font
+declarations, so it does not download Pretendard or replace already painted text.
+This removes the web font transfer and its layout shifts on a cold visit.
+
+To keep the previous typography, opt in from `LocalSettings.php`:
+
+```php
+$wgWhaleUseWebFonts = true;
+```
+
+This loads `skins.whale.fonts`, with the existing self-hosted Pretendard subsets.
+The module is added through the supported `Skin::getDefaultModules()` method;
+the skin no longer calls its legacy `setupCss()` helper. Core keeps loading the
+base styles declared in the skin options.
+Only glyph ranges used by the page are downloaded. This choice adds transfer
+and can move text when a fallback font is replaced. Existing font licenses and
+files remain available. Site CSS can override `--whale-font-family` deliberately.
+The password input retains its existing generic font.
+
+Run format and lint checks, `npm test`, PHP style checks,
+`composer test:renderers`, `composer analyse`, and
+`npm run test:browser -- tests/browser/fonts.spec.mjs` after changing font delivery.
+The tests check the loaded style modules, actual font requests, readable default
+text, and the opt-in font files in the browser.
+
 ## Mobile search focus
 
 The compact mobile bar uses MediaWiki's early `client-js` class, so its initial

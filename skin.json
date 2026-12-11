@@ -54,6 +54,7 @@
 		"Whale": ["i18n"]
 	},
 	"config": {
+		"WhaleUseWebFonts": false,
 		"WhaleEnableLiveRC": true,
 		"WhaleEnableSectionCollapse": true,
 		"WhaleEnableFoldingBlocks": true,
@@ -120,9 +121,6 @@
 				"i18n-headings": true
 			},
 			"styles": {
-				"less/fonts.less": {
-					"media": "all"
-				},
 				"less/default.less": {
 					"media": "all"
 				},
@@ -145,6 +143,9 @@
 					"media": "print"
 				}
 			}
+		},
+		"skins.whale.fonts": {
+			"styles": "less/web-fonts.less"
 		},
 		"skins.whale.common": {
 			"scripts": "js/common.js",

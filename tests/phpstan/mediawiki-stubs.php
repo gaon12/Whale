@@ -267,6 +267,11 @@ class Skin {
 }
 
 class SkinMustache extends Skin {
+	/** @return array{styles:array{skin:list<string>},core:list<string>} */
+	public function getDefaultModules(): array {
+		return [ 'styles' => [ 'skin' => [ 'skins.whale.styles' ] ], 'core' => [ 'site', 'mediawiki.page.ready' ] ];
+	}
+
 	public function initPage( MediaWiki\Output\OutputPage $out ): void {
 	}
 

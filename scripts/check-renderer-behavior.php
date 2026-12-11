@@ -10,6 +10,28 @@ spl_autoload_register( static function ( string $name ) use ( $manifest ): void 
 } );
 
 $skin = ( new ReflectionClass( SkinWhale::class ) )->newInstanceWithoutConstructor();
+$fontSkin = new class extends SkinWhale {
+	public bool $useFonts = false;
+
+	public function getConfig(): Config {
+		return new class( $this->useFonts ) extends Config {
+			public function __construct( private bool $enabled ) {
+			}
+
+			public function get( string $name ): mixed {
+				return $name === 'WhaleUseWebFonts' && $this->enabled;
+			}
+		};
+	}
+};
+foreach ( [ false, true ] as $enabled ) {
+	$fontSkin->useFonts = $enabled;
+	$fontModules = $fontSkin->getDefaultModules();
+	$expectedStyles = $enabled ? [ 'skins.whale.styles', 'skins.whale.fonts' ] : [ 'skins.whale.styles' ];
+	if ( $fontModules['styles']['skin'] !== $expectedStyles || $fontModules['core'] !== [ 'site', 'mediawiki.page.ready' ] ) {
+		throw new RuntimeException( 'Load web font styles only when the site enables them.' );
+	}
+}
 $revisionSkin = new class extends SkinWhale {
 	public ?string $timestamp = null;
 

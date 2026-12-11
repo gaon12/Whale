@@ -456,6 +456,7 @@ beta 배포 workflow는 저장소 변수 `WHALE_ENABLE_DEPLOY`가 `true`일 때 
 | `$wgWhaleEnableFloatingToc` | PC 오른쪽 문단 목차 사용 | `true` | `true` |
 | `$wgWhaleEnableMobileFloatingToc` | 모바일/태블릿 스와이프 문단 목차 사용 | `true` | `true` |
 | `$wgWhaleMaxRecent` | 최근 변경 표시 개수 | `10` | `10` |
+| `$wgWhaleUseWebFonts` | Load optional Pretendard instead of system fonts | `true` | `false` |
 | `$wgWhaleNavBarLogoImage` | 상단 내비게이션 로고 이미지 | `'/images/logo.svg'` | `null` |
 | `$wgWhaleLiveRCArticleNamespaces` | 최근 변경 탭의 이름공간 | `[ NS_MAIN, NS_PROJECT ]` | 문서, 프로젝트, 틀, 도움말, 분류 |
 | `$wgWhaleLiveRCTalkNamespaces` | 최근 토론 탭의 이름공간 | `[ NS_TALK, NS_PROJECT_TALK ]` | 토론 이름공간들 |
@@ -1028,6 +1029,7 @@ The beta deploy workflow runs on `main` pushes when the repository variable `WHA
 | `$wgWhaleEnableFloatingToc` | Enable desktop right-side section index | `true` | `true` |
 | `$wgWhaleEnableMobileFloatingToc` | Enable mobile/tablet swipe section index | `true` | `true` |
 | `$wgWhaleMaxRecent` | Number of recent rows | `10` | `10` |
+| `$wgWhaleUseWebFonts` | Load optional Pretendard instead of system fonts | `true` | `false` |
 | `$wgWhaleNavBarLogoImage` | Top navigation logo image | `'/images/logo.svg'` | `null` |
 | `$wgWhaleLiveRCArticleNamespaces` | Namespaces for recent changes | `[ NS_MAIN, NS_PROJECT ]` | Main, project, template, help, category |
 | `$wgWhaleLiveRCTalkNamespaces` | Namespaces for recent discussions | `[ NS_TALK, NS_PROJECT_TALK ]` | Talk namespaces |

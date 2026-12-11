@@ -233,7 +233,6 @@ class SkinWhale extends SkinMustache {
 		}
 
 		// @codingStandardsIgnoreEnd
-		$this->setupCss( $out );
 	}
 
 	/**
@@ -938,11 +937,14 @@ JS
 	}
 
 	/**
-	 * Setup skin CSS.
-	 *
-	 * @param OutputPage $out OutputPage
+	 * Keep optional fonts out of the default style modules.
+	 * @return array<string,mixed>
 	 */
-	public function setupCss( OutputPage $out ): void {
-		$out->addModuleStyles( [ 'skins.whale.styles' ] );
+	public function getDefaultModules(): array {
+		$modules = parent::getDefaultModules();
+		if ( $this->getConfig()->get( 'WhaleUseWebFonts' ) === true ) {
+			$modules['styles']['skin'][] = 'skins.whale.fonts';
+		}
+		return $modules;
 	}
 }
