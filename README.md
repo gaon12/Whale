@@ -97,6 +97,8 @@ is installed, that extension supplies the description instead. See
 [Page descriptions](docs/page-description.md) for details, including empty leads
 caused by the default `div` exclusion. See [Search and answer visibility](docs/search-visibility.md)
 for sharing metadata, safe image URLs, and the MediaWiki canonical-link setting.
+See [Performance settings](docs/performance.md) for the optional Gaon Wiki logo,
+site settings profile, and static-file caching example.
 
 로그인 메뉴의 프로필 아이콘은 DiceBear PHP 라이브러리로 서버에서 SVG를 생성합니다. 브라우저 JavaScript나 DiceBear HTTP API를 호출하지 않습니다. 기본 스타일은 `identicon`이며, `LocalSettings.php`에서 스타일과 옵션을 바꿀 수 있습니다. 스타일 이름은 `pixel-art-neutral`처럼 kebab-case로 쓰거나 DiceBear 문서의 `pixelArtNeutral`처럼 camelCase로 쓸 수 있습니다.
 
@@ -571,6 +573,8 @@ is installed, that extension supplies the description instead. See
 [Page descriptions](docs/page-description.md) for details, including empty leads
 caused by the default `div` exclusion. See [Search and answer visibility](docs/search-visibility.md)
 for sharing metadata, safe image URLs, and the MediaWiki canonical-link setting.
+See [Performance settings](docs/performance.md) for the optional Gaon Wiki logo,
+site settings profile, and static-file caching example.
 
 The login menu profile icon is generated on the server with the DiceBear PHP library. It does not use browser-side JavaScript and does not call the DiceBear HTTP API. The default style is `identicon`, and administrators can customize the style and options from `LocalSettings.php`. Style names may use kebab-case such as `pixel-art-neutral` or DiceBear-style camelCase such as `pixelArtNeutral`.
 
