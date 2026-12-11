@@ -3,7 +3,7 @@
 /** Optional site settings. Include last in Gaon Wiki's LocalSettings.php. */
 $wgWhaleUseWebFonts = false;
 $wgWhaleLiveRecentFixedHeight = true;
-$wgWhaleNavBarLogoImage = $wgScriptPath . '/skins/Whale/img/gaonwiki-logo-384.webp';
+$wgWhaleNavBarLogoImage = $wgScriptPath . '/skins/Whale/img/gaonwiki-logo-384.webp?ce6661a7925b';
 $wgCanonicalServer = 'https://www.gaonwiki.com';
 $wgEnableCanonicalServerLink = true;
 

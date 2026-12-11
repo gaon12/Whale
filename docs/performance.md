@@ -9,7 +9,10 @@ and focused tests.
 
 The existing site logo is 4096 by 2089 pixels and 318,241 bytes. The supplied
 `img/gaonwiki-logo-384.webp` preserves its aspect ratio and transparency at
-384 by 196 pixels and 12,688 bytes. It is intended for the small navbar, not a
+384 by 196 pixels and 12,688 bytes. Its site-profile URL includes a content hash,
+which selects the long cache lifetime and separates it from old CDN responses.
+Update that hash when replacing the image; `composer test:site-settings` checks
+that it matches the actual file. It is intended for the small navbar, not a
 large sharing preview. The original site image remains unchanged. Its source is
 <https://www.gaonwiki.com/w/logo.png>, SHA-256
 `0d5a500e56460f35619abb585927aa276b6a228aa27e9ce37b70a688f8e7cab0`.
