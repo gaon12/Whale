@@ -54,6 +54,22 @@ require matching number and date parsing, custom sort values, multiple sort
 columns, row and column spans, and extension integrations. Removing jQuery
 from the complete site requires a separate MediaWiki and extension migration.
 
+## Recent feed space
+
+`WhaleLiveRecentFixedHeight` now defaults to `true`. The server-rendered list
+reserves room for the configured row count before JavaScript or the API starts.
+The calculation includes the actual two-rem row height and list padding, so
+skeleton rows and a full result fit in the same space. Short and empty results
+keep that space. This prevents the next sidebar panel from moving down after
+each result arrives. An error message can still expand the panel when it needs
+space to explain a failed request.
+
+Readers can turn off the fixed-height preference, and administrators can set
+`$wgWhaleLiveRecentFixedHeight = false` for compact variable-height panels.
+Stored `0` and `1` preference strings are read as booleans.
+Run the PHP style check, `composer test:renderers`, `composer analyse`, format
+and lint checks, `npm test`, and the `live-recent.spec.mjs` browser tests.
+
 ## Font delivery
 
 System fonts are the default. The main style module contains no bundled font

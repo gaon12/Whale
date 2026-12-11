@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { runtime, skinStyles } from './helpers.mjs';
+import { renderSkin, runtime, skinStyles } from './helpers.mjs';
 
 const setup = async (page) => {
 	await page.clock.install();
@@ -143,3 +143,69 @@ test('a truly empty response has a different state from an initial failure', asy
 	);
 	await expect(page.locator('#talk .live-recent-status')).toBeHidden();
 });
+
+for (const count of [0, 1, 10]) {
+	test(`reserved feed space stays stable for ${count} results`, async ({
+		page,
+	}) => {
+		const markup = await renderSkin({
+			'has-whale-sidebar': true,
+			'data-whale-live-recent': {
+				'has-live-recent': true,
+				classes: 'live-recent live-recent-fixed-height',
+				mode: 'desktop',
+				limit: 10,
+				'refresh-ms': 60000,
+				style: '--whale-live-recent-limit: 10;',
+				feeds: [
+					{
+						'panel-id': 'stable-feed',
+						'list-id': 'stable-list',
+						namespaces: '0',
+						heading: 'Recent changes',
+					},
+				],
+			},
+		});
+		await page.setContent(`<body class="Whale">${markup}</body>`);
+		await page.addStyleTag({ content: await skinStyles() });
+		const feed = page.locator('#stable-feed');
+		const before = (await feed.boundingBox()).height;
+		await runtime(page);
+		await page.evaluate(() => {
+			window.whale.getApi = async () => ({
+				get: () =>
+					new Promise((resolve) => {
+						window.finishFeed = resolve;
+					}),
+			});
+		});
+		await page.addScriptTag({ path: 'js/live-recent.js' });
+		await expect(
+			page.locator('#stable-list .live-recent-empty').first(),
+		).toBeVisible();
+		expect(Math.abs((await feed.boundingBox()).height - before)).toBeLessThan(
+			1,
+		);
+		await page.evaluate(
+			(count) =>
+				window.finishFeed({
+					query: {
+						recentchanges: Array.from({ length: count }, (_, i) => ({
+							title: `Article ${i}`,
+							timestamp: new Date().toISOString(),
+							type: 'edit',
+						})),
+					},
+				}),
+			count,
+		);
+		await expect(page.locator('#stable-list')).toHaveAttribute(
+			'aria-busy',
+			'false',
+		);
+		expect(Math.abs((await feed.boundingBox()).height - before)).toBeLessThan(
+			1,
+		);
+	});
+}

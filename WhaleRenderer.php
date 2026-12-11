@@ -319,8 +319,8 @@ class WhaleRenderer {
 
 		$skin = $this->skin;
 		$userOptionsLookup = MediaWikiServices::getInstance()->getUserOptionsLookup();
-		$fixedHeight = ( $wgWhaleLiveRecentFixedHeight ?? false ) === true &&
-			$userOptionsLookup->getOption( $skin->getUser(), 'whale-live-recent-fixed-height' ) !== false;
+		$fixedHeight = ( $wgWhaleLiveRecentFixedHeight ?? true ) === true &&
+			(bool)$userOptionsLookup->getOption( $skin->getUser(), 'whale-live-recent-fixed-height', true );
 		$refreshRaw = $wgWhaleLiveRCRefreshInterval ?? 60;
 		$refreshInterval = max( 10, is_numeric( $refreshRaw ) ? (int)$refreshRaw : 60 );
 		$isMobile = $mode === 'mobile';

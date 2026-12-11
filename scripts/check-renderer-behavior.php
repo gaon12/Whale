@@ -10,6 +10,32 @@ spl_autoload_register( static function ( string $name ) use ( $manifest ): void 
 } );
 
 $skin = ( new ReflectionClass( SkinWhale::class ) )->newInstanceWithoutConstructor();
+$feedSkin = new class extends SkinWhale {
+	public User $reader;
+
+	public function __construct() {
+		$this->reader = new User();
+	}
+
+	public function getUser(): User {
+		return $this->reader;
+	}
+};
+$wgWhaleEnableLiveRC = true;
+$wgWhaleLiveRecentFixedHeight = true;
+$feedRenderer = new WhaleRenderer( $feedSkin );
+foreach ( [ [ true, true ], [ false, false ], [ '0', false ], [ '1', true ] ] as [ $preference, $fixedHeight ] ) {
+	$feedSkin->reader->testOptions['whale-live-recent-fixed-height'] = $preference;
+	$data = $feedRenderer->getLiveRecentData();
+	if ( str_contains( $data['classes'], 'live-recent-fixed-height' ) !== $fixedHeight ) {
+		throw new RuntimeException( 'Reserve recent feed space while respecting an explicit reader opt-out.' );
+	}
+}
+$wgWhaleLiveRecentFixedHeight = false;
+$feedSkin->reader->testOptions['whale-live-recent-fixed-height'] = true;
+if ( str_contains( $feedRenderer->getLiveRecentData()['classes'], 'live-recent-fixed-height' ) ) {
+	throw new RuntimeException( 'The site must be able to keep variable-height recent feeds.' );
+}
 $fontSkin = new class extends SkinWhale {
 	public bool $useFonts = false;
 
