@@ -49,7 +49,9 @@ HTML. This validation does not download images or replace access controls.
 
 Whale adds `twitter:card=summary` and valid configured `XAccount` handles only
 when absent. It skips diffs, editors, history, old revisions, special and missing
-pages, and error responses. It does not set robots directives or add JSON-LD.
+pages, and output not marked as article content, including core error pages.
+The guard uses the supported `OutputPage::isArticle()` API, not an HTTP status
+getter. It does not set robots directives or add JSON-LD.
 The old site-name/title `keywords` tag was removed: Google does not use that meta
 tag for indexing or ranking. See [Google's supported tags](https://developers.google.com/search/docs/crawling-indexing/special-tags)
 and the [Open Graph protocol](https://ogp.me/). Sharing previews are useful, but

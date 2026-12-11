@@ -35,7 +35,7 @@ class WhalePageDescription {
 		$request = $out->getRequest();
 		// TextExtracts returns the current page, not an old revision or preview.
 		if ( !WhaleHooks::isArticleView( $title, $request ) || !$title?->exists() ||
-			$request->getCheck( 'oldid' ) || ( $out->getStatusCode() ?? 200 ) >= 400
+			$request->getCheck( 'oldid' ) || !$out->isArticle()
 		) {
 			return;
 		}

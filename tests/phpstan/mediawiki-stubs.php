@@ -160,8 +160,8 @@ class OutputPage {
 		return false;
 	}
 
-	public function getStatusCode(): ?int {
-		return null;
+	public function isArticle(): bool {
+		return false;
 	}
 
 	public function hasHeadItem( string $name ): bool {

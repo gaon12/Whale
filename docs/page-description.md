@@ -78,8 +78,14 @@ does not add another tag or run another query after a description is present.
 An output object attempts extraction at most once, even when the result is empty
 or a dependency fails. A weak-key map tracks attempts without retaining output
 objects after their request ends. It stores no extract text and shares no content
-between readers or output objects. HTTP error responses skip extraction, which
-also avoids optional API work while rendering an error page.
+between readers or output objects. Output not marked as article content skips
+extraction. MediaWiki clears that flag when preparing its standard error pages,
+so optional API work does not run on those pages.
+
+Use `OutputPage::isArticle()` for this guard. MediaWiki REL1_47 has a
+`setStatusCode()` method but no `getStatusCode()` method. Calling the missing
+getter can fail both the original page and the error handler. The test stub must
+not add that nonexistent getter, so static analysis catches a repeated mistake.
 
 Run PHP code style checks, then `composer test:page-description` and
 `composer analyse`. Focused tests cover query parameters, request context,
@@ -87,7 +93,7 @@ Unicode length, empty and failed queries, skipped views, and each supported SEO
 extension combination, existing descriptions, and repeated initialization.
 The request double enforces string normalization, and dependency failures include
 `TypeError`, API usage errors, and initialization failures.
-They also cover repeated empty or failed queries, error responses, and release
+They also cover repeated empty or failed queries, non-article output, and release
 of output objects used by the attempt guard.
 The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.

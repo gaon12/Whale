@@ -14,7 +14,7 @@ class WhaleSocialMetadata {
 		$title = $out->getTitle();
 		$request = $out->getRequest();
 		if ( !WhaleHooks::isArticleView( $title, $request ) || !$title?->exists() ||
-			$request->getCheck( 'oldid' ) || ( $out->getStatusCode() ?? 200 ) >= 400
+			$request->getCheck( 'oldid' ) || !$out->isArticle()
 		) {
 			return;
 		}

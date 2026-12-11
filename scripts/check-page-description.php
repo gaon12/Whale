@@ -25,7 +25,7 @@ $out = new class extends MediaWiki\Output\OutputPage {
 	public array $params = [];
 	public bool $exists = true;
 	public int $namespace = 0;
-	public ?int $status = null;
+	public bool $article = true;
 	public IContextSource $context;
 	public WebRequest $request;
 
@@ -62,8 +62,8 @@ $out = new class extends MediaWiki\Output\OutputPage {
 		return $this->context;
 	}
 
-	public function getStatusCode(): ?int {
-		return $this->status;
+	public function isArticle(): bool {
+		return $this->article;
 	}
 
 	public function addMeta( string $name, string $value ): void {
@@ -246,11 +246,9 @@ if ( ApiMain::$testCalls !== $calls ) {
 	throw new RuntimeException( 'Missing and special pages must not query extracts.' );
 }
 $out->namespace = 0;
-foreach ( [ 403, 404, 500 ] as $status ) {
-	$out = clone $out;
-	$out->status = $status;
-	WhalePageDescription::addToOutput( $out );
-}
+$out = clone $out;
+$out->article = false;
+WhalePageDescription::addToOutput( $out );
 if ( ApiMain::$testCalls !== $calls ) {
-	throw new RuntimeException( 'Error responses must not query article extracts, including during error rendering.' );
+	throw new RuntimeException( 'Non-article output, including core error pages, must not query article extracts.' );
 }

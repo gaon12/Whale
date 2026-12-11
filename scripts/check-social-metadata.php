@@ -30,7 +30,7 @@ $out = new class extends OutputPage {
 	public bool $exists = true;
 	public bool $mainPage = false;
 	public int $namespace = 0;
-	public ?int $status = null;
+	public bool $article = true;
 	public string|false $canonical = false;
 
 	public function __construct() {
@@ -84,8 +84,8 @@ $out = new class extends OutputPage {
 		return $this->canonical;
 	}
 
-	public function getStatusCode(): ?int {
-		return $this->status;
+	public function isArticle(): bool {
+		return $this->article;
 	}
 };
 $out->meta = [ [ 'Description', 'A lead with "quotes" & <text>.' ] ];
@@ -164,14 +164,12 @@ $out->exists = true;
 $out->namespace = NS_SPECIAL;
 WhaleSocialMetadata::addToOutput( $out, $config );
 $out->namespace = 0;
-foreach ( [ 403, 404, 500 ] as $status ) {
-	$out->status = $status;
-	WhaleSocialMetadata::addToOutput( $out, $config );
-}
+$out->article = false;
+WhaleSocialMetadata::addToOutput( $out, $config );
 if ( $out->meta !== [] ) {
-	throw new RuntimeException( 'Skip missing pages, special pages, and error responses.' );
+	throw new RuntimeException( 'Skip missing pages, special pages, and non-article output such as core error pages.' );
 }
-$out->status = null;
+$out->article = true;
 $out->mainPage = true;
 $out->canonical = 'https://wiki.example/wiki/Canonical';
 WhaleSocialMetadata::addToOutput( $out, $config );
