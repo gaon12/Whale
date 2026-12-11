@@ -151,6 +151,11 @@ class OutputPage {
 	public function addMeta( string $name, string $value ): void {
 	}
 
+	/** @return list<array{string,string}> */
+	public function getMetaTags(): array {
+		return [];
+	}
+
 	/**
 	 * @param string|string[] $modules
 	 */

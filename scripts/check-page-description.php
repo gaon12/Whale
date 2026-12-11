@@ -64,6 +64,16 @@ $out = new class extends MediaWiki\Output\OutputPage {
 	public function addMeta( string $name, string $value ): void {
 		$this->meta[$name][] = $value;
 	}
+
+	public function getMetaTags(): array {
+		$tags = [];
+		foreach ( $this->meta as $name => $values ) {
+			foreach ( $values as $value ) {
+				$tags[] = [ $name, $value ];
+			}
+		}
+		return $tags;
+	}
 };
 
 WhalePageDescription::addToOutput( $out );
@@ -71,6 +81,20 @@ if ( $out->meta !== [] || ApiMain::$testCalls !== 0 ) {
 	throw new RuntimeException( 'A disabled TextExtracts extension must not query or emit a raw HTML fallback.' );
 }
 ExtensionRegistry::$testExtensions['TextExtracts'] = true;
+foreach ( [ 'ArticleMetaDescription', 'Description2', 'WikiSEO' ] as $extension ) {
+	ExtensionRegistry::$testExtensions[$extension] = true;
+	WhalePageDescription::addToOutput( $out );
+	if ( $out->meta !== [] || ApiMain::$testCalls !== 0 ) {
+		throw new RuntimeException( 'Registered SEO providers must own descriptions without an extract query.' );
+	}
+	unset( ExtensionRegistry::$testExtensions[$extension] );
+}
+$out->meta = [ 'Description' => [ 'An existing description.' ] ];
+WhalePageDescription::addToOutput( $out );
+if ( $out->meta !== [ 'Description' => [ 'An existing description.' ] ] || ApiMain::$testCalls !== 0 ) {
+	throw new RuntimeException( 'An existing description must be preserved without another query.' );
+}
+$out->meta = [];
 ApiMain::$testData = [ 'query' => [ 'pages' => [ 42 => [ 'extract' => [ '*' => 'A clean lead summary.' ] ] ] ] ];
 WhalePageDescription::addToOutput( $out );
 if ( $provider !== 'none' ) {
@@ -81,6 +105,11 @@ if ( $provider !== 'none' ) {
 }
 if ( $out->meta !== [ 'description' => [ 'A clean lead summary.' ] ] ) {
 	throw new RuntimeException( 'The internal API text must become exactly one description.' );
+}
+$calls = ApiMain::$testCalls;
+WhalePageDescription::addToOutput( $out );
+if ( ApiMain::$testCalls !== $calls || count( $out->meta['description'] ) !== 1 ) {
+	throw new RuntimeException( 'Repeated initialization must not query or add the same description twice.' );
 }
 $context = ApiMain::$testContext;
 if ( $context?->getContext() !== $out->context || $context->getRequest()->base !== $out->request ||
@@ -113,6 +142,8 @@ foreach ( [
 foreach ( [ null, [], [ 'query' => [ 'pages' => null ] ],
 	[ 'query' => [ 'pages' => [ 'invalid', [ 'missing' => true ], [ 'extract' => '' ] ] ] ],
 	[ 'query' => [ 'pages' => [ [ 'extract' => [ '*' => [] ] ] ] ] ],
+	[ 'query' => [ 'pages' => [ [ 'missing' => true, 'extract' => 'Do not use this text.' ] ] ] ],
+	[ 'query' => [ 'pages' => [ [ 'invalid' => true, 'extract' => 'Do not use this text.' ] ] ] ],
 ] as $data ) {
 	$out->meta = [];
 	ApiMain::$testData = $data;

@@ -12,11 +12,22 @@ class WhalePageDescription {
 	private const MAX_LENGTH = 60;
 
 	public static function addToOutput( OutputPage $out ): void {
+		$registry = ExtensionRegistry::getInstance();
 		// Either extension owns its description. Do not emit a second one.
 		if ( class_exists( 'ArticleMetaDescription' ) || class_exists( 'Description2' ) ||
-			!ExtensionRegistry::getInstance()->isLoaded( 'TextExtracts' )
+			!$registry->isLoaded( 'TextExtracts' )
 		) {
 			return;
+		}
+		foreach ( [ 'ArticleMetaDescription', 'Description2', 'WikiSEO' ] as $extension ) {
+			if ( $registry->isLoaded( $extension ) ) {
+				return;
+			}
+		}
+		foreach ( $out->getMetaTags() as [ $name ] ) {
+			if ( strcasecmp( $name, 'description' ) === 0 ) {
+				return;
+			}
 		}
 		$title = $out->getTitle();
 		$request = $out->getRequest();
@@ -48,7 +59,7 @@ class WhalePageDescription {
 			return;
 		}
 		foreach ( $pages as $page ) {
-			if ( !is_array( $page ) ) {
+			if ( !is_array( $page ) || isset( $page['missing'] ) || isset( $page['invalid'] ) ) {
 				continue;
 			}
 			$extract = $page['extract'] ?? null;

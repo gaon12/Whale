@@ -30,11 +30,16 @@ filtering rules. See the [TextExtracts documentation](https://www.mediawiki.org/
 
 Whale omits its description when TextExtracts is disabled or has no extract.
 It also skips missing and special pages, diffs, editor views, and old revision
-requests, because the query returns the current page. If ArticleMetaDescription
-or Description2 is installed, that extension owns the description instead.
+requests, because the query returns the current page. If ArticleMetaDescription,
+Description2, or WikiSEO is registered, that extension owns the description instead.
+Legacy ArticleMetaDescription and Description2 class checks are also supported.
+An existing description tag, including a differently cased name, is preserved.
+These checks run before the extract query. Repeated initialization therefore
+does not add another tag or run another query after a description is present.
 
 Run PHP code style checks, then `composer test:page-description` and
 `composer analyse`. Focused tests cover query parameters, request context,
 Unicode length, empty and failed queries, skipped views, and each supported SEO
-extension combination. The metadata tests check the bridge; TextExtracts owns
+extension combination, existing descriptions, and repeated initialization.
+The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.
