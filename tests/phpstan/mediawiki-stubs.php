@@ -756,6 +756,15 @@ namespace MediaWiki\Request {
 		/** @param array<string,scalar> $testData */
 		public function __construct( public \WebRequest $base, public array $testData ) {
 		}
+
+		public function getVal( string $name, ?string $default = null ): ?string {
+			$value = $this->testData[$name] ?? $default;
+			// Real WebRequest performs string normalization before its final cast.
+			if ( $value !== null && !is_string( $value ) ) {
+				throw new \TypeError( 'Request Unicode normalization requires a string.' );
+			}
+			return $value;
+		}
 	}
 }
 
@@ -782,14 +791,28 @@ namespace MediaWiki\Api {
 		public static int $testCalls = 0;
 		public static mixed $testData = [];
 		public static bool $testFailure = false;
+		public static ?\Throwable $testException = null;
+		public static bool $testConstructorFailure = false;
 		public static ?\MediaWiki\Context\DerivativeContext $testContext = null;
 
 		public function __construct( \MediaWiki\Context\DerivativeContext $context ) {
 			self::$testContext = $context;
+			if ( self::$testConstructorFailure ) {
+				throw new \RuntimeException( 'API initialization failed.' );
+			}
 		}
 
 		public function execute(): void {
 			self::$testCalls++;
+			$request = self::$testContext?->getRequest();
+			if ( $request instanceof \MediaWiki\Request\DerivativeRequest ) {
+				foreach ( array_keys( $request->testData ) as $name ) {
+					$request->getVal( $name );
+				}
+			}
+			if ( self::$testException !== null ) {
+				throw self::$testException;
+			}
 			if ( self::$testFailure ) {
 				throw new ApiUsageException( 'Extract unavailable' );
 			}
@@ -808,6 +831,24 @@ namespace MediaWiki\Api {
 				$data = is_array( $data ) ? ( $data[$key] ?? null ) : null;
 			}
 			return $data;
+		}
+	}
+}
+
+namespace MediaWiki\Logger {
+	class LoggerFactory {
+		public static function getInstance( string $channel ): TestLogger {
+			return new TestLogger();
+		}
+	}
+
+	class TestLogger {
+		/** @var list<array<string,mixed>> */
+		public static array $warnings = [];
+
+		/** @param array<string,mixed> $context */
+		public function warning( string $message, array $context = [] ): void {
+			self::$warnings[] = $context;
 		}
 	}
 }

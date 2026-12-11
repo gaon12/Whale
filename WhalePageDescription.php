@@ -1,8 +1,8 @@
 <?php
 
 use MediaWiki\Api\ApiMain;
-use MediaWiki\Api\ApiUsageException;
 use MediaWiki\Context\DerivativeContext;
+use MediaWiki\Logger\LoggerFactory;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Request\DerivativeRequest;
@@ -36,25 +36,29 @@ class WhalePageDescription {
 			return;
 		}
 
-		$context = new DerivativeContext( $out->getContext() );
-		$context->setRequest( new DerivativeRequest( $request, [
-			'action' => 'query',
-			'prop' => 'extracts',
-			'titles' => $title->getPrefixedText(),
-			'exintro' => true,
-			'explaintext' => true,
-			'exchars' => self::MAX_LENGTH,
-			'exsectionformat' => 'plain',
-		] ) );
-		// Use the extension's query and cache without an HTTP request.
-		$api = new ApiMain( $context );
 		try {
+			$context = new DerivativeContext( $out->getContext() );
+			// WebRequest normalizes values before casting. Use URL-style strings.
+			$context->setRequest( new DerivativeRequest( $request, [
+				'action' => 'query',
+				'prop' => 'extracts',
+				'titles' => $title->getPrefixedText(),
+				'exintro' => '1',
+				'explaintext' => '1',
+				'exchars' => (string)self::MAX_LENGTH,
+				'exsectionformat' => 'plain',
+			] ) );
+			// Use the extension's query and cache without an HTTP request.
+			$api = new ApiMain( $context );
 			$api->execute();
-		} catch ( ApiUsageException ) {
-			// Missing or unreadable extracts must not prevent page rendering.
+			$pages = $api->getResult()->getResultData( [ 'query', 'pages' ] );
+		} catch ( Throwable $error ) {
+			// Metadata is optional. A dependency error must not break the page.
+			LoggerFactory::getInstance( 'Whale' )->warning(
+				'Could not generate the page description.', [ 'exception' => $error ]
+			);
 			return;
 		}
-		$pages = $api->getResult()->getResultData( [ 'query', 'pages' ] );
 		if ( !is_array( $pages ) ) {
 			return;
 		}

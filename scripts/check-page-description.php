@@ -117,9 +117,9 @@ if ( $context?->getContext() !== $out->context || $context->getRequest()->base !
 		'action' => 'query',
 		'prop' => 'extracts',
 		'titles' => '도움말:Example',
-		'exintro' => true,
-		'explaintext' => true,
-		'exchars' => 60,
+		'exintro' => '1',
+		'explaintext' => '1',
+		'exchars' => '60',
 		'exsectionformat' => 'plain',
 	]
 ) {
@@ -158,6 +158,33 @@ if ( $out->meta !== [] ) {
 	throw new RuntimeException( 'API errors must leave the description absent without failing the page.' );
 }
 ApiMain::$testFailure = false;
+foreach ( [ new TypeError( 'Unicode normalization failed.' ), new RuntimeException( 'Extension failed.' ) ] as $error ) {
+	ApiMain::$testException = $error;
+	$warnings = count( MediaWiki\Logger\TestLogger::$warnings );
+	WhalePageDescription::addToOutput( $out );
+	if ( $out->meta !== [] || count( MediaWiki\Logger\TestLogger::$warnings ) !== $warnings + 1 ||
+		end( MediaWiki\Logger\TestLogger::$warnings )['exception'] !== $error
+	) {
+		throw new RuntimeException( 'Dependency errors must be logged and omitted without breaking page rendering.' );
+	}
+}
+ApiMain::$testException = null;
+ApiMain::$testConstructorFailure = true;
+WhalePageDescription::addToOutput( $out );
+if ( $out->meta !== [] ) {
+	throw new RuntimeException( 'API initialization failures must not break page rendering.' );
+}
+ApiMain::$testConstructorFailure = false;
+// Exercise the request boundary itself so accepting numeric values cannot hide a regression.
+foreach ( [ 60, true ] as $value ) {
+	$invalidRequest = new MediaWiki\Request\DerivativeRequest( new WebRequest(), [ 'value' => $value ] );
+	try {
+		$invalidRequest->getVal( 'value' );
+		throw new RuntimeException( 'The request test double must reject values that fail string normalization.' );
+	} catch ( TypeError ) {
+		// This matches the normalization failure seen in production.
+	}
+}
 foreach ( [ [ 'diff' => '0' ], [ 'action' => 'edit' ], [ 'action' => 'submit' ],
 	[ 'action' => 'history' ], [ 'veaction' => 'edit' ], [ 'oldid' => '42' ],
 ] as $params ) {

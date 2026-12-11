@@ -20,6 +20,16 @@ cache. Whale does not read private extension cache keys or add another cache.
 The extension currently exposes extraction through its query module; the small
 bridge uses that module's parameters instead of copying its private methods.
 
+All internal request values use URL-style strings, including `exchars='60'` and
+boolean flags encoded as `'1'`. MediaWiki may run Unicode normalization before
+casting a request value to a string. Passing an integer or boolean can therefore
+raise a `TypeError` in the UTF normalizer. A stack trace may point at a library
+bundled with TemplateStyles; the request value from the skin is the cause.
+
+API setup, execution, and result-reading errors omit the optional description
+and log a warning to the `Whale` channel. They do not prevent the article or an
+error page from rendering. Check the server logs when descriptions are missing.
+
 TextExtracts removes tables, styles, scripts, and reference markers through its
 `ExtractsRemoveClasses` setting. Custom infoboxes or notes may require additional
 selectors or the `noexcerpt` class. Citation removal and lead extraction depend
@@ -41,5 +51,7 @@ Run PHP code style checks, then `composer test:page-description` and
 `composer analyse`. Focused tests cover query parameters, request context,
 Unicode length, empty and failed queries, skipped views, and each supported SEO
 extension combination, existing descriptions, and repeated initialization.
+The request double enforces string normalization, and dependency failures include
+`TypeError`, API usage errors, and initialization failures.
 The metadata tests check the bridge; TextExtracts owns
 the HTML filtering tests.
