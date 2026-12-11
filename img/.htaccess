@@ -1,0 +1,7 @@
+# Public skin images only. Versioned URLs can keep a longer cache lifetime.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(?:png|webp|svg)$">
+        Header set Cache-Control "public, max-age=604800"
+        Header set Cache-Control "public, max-age=31536000" "expr=%{QUERY_STRING} =~ /^[a-f0-9]{5,}$/"
+    </FilesMatch>
+</IfModule>

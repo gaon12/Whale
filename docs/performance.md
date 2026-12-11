@@ -44,22 +44,45 @@ available in protected server logs.
 
 ## Static file caching
 
-Set caching on public static assets in the web server. For example, adapt this
-Nginx location to the site's real script path and existing static-file locations:
+The skin itself does not depend on Apache or Nginx. Static assets are served
+directly by the web server with the same policy: seven days for ordinary URLs
+and one year for URLs whose query consists of a hexadecimal resource version.
+ResourceLoader appends such versions to the optional font URLs. Use a new
+filename or version when a file changes. Unversioned URLs are not marked immutable.
+
+Apache 2.4 can use the supplied `img/.htaccess` and `fonts/.htaccess` files when
+`mod_headers` and `AllowOverride FileInfo` are enabled for those directories.
+They match only public image or font extensions and do not cache PHP files.
+If overrides are disabled, copy their `FilesMatch` blocks into the matching
+`Directory` sections of the Apache host configuration. Run `apachectl configtest`
+before reloading, then check actual HTTP headers because configtest does not
+read per-request `.htaccess` files.
+
+For Nginx, include the [cache map](cache/nginx-cache-map.conf) in the `http` block:
 
 ```nginx
-location ~* ^/w/(?:skins/Whale/(?:fonts|img)/.+\.(?:woff2|png|webp|svg)|logo\.png)$ {
-    try_files $uri =404;
-    expires 7d;
-    access_log off;
-}
+include /var/www/html/w/skins/Whale/docs/cache/nginx-cache-map.conf;
+```
+
+Include the [asset location](cache/nginx-static-assets.conf) in the wiki's
+`server` block. Adapt both the filesystem path and the `/w` URL prefix:
+
+```nginx
+include /var/www/html/w/skins/Whale/docs/cache/nginx-static-assets.conf;
 ```
 
 This requires the correct existing document root. Run `nginx -t` before reloading.
-Use a new filename or version when an asset changes. Do not apply this rule to
+`expires` sets the cache headers without changing `add_header` inheritance, so
+existing security headers remain inherited. Other web servers can apply the
+same policy to the public `fonts` and `img` directories.
+
+Do not apply these rules to
 wiki HTML, API responses, private uploads, or authenticated pages. Keep
 MediaWiki's cache rules for ResourceLoader responses; its unversioned startup
 and site-style requests have different update requirements.
+Check an ordinary image URL and the same URL with `?abcde`: their Cache-Control
+max-age values should be 604800 and 31536000. Check that the wiki HTML and API
+responses keep their existing policy. Nginx does not read `.htaccess` files.
 
 Cloudflare's deprecated-API warnings come from its injected challenge scripts.
 Check updates and configuration with Cloudflare; the skin does not disable the
