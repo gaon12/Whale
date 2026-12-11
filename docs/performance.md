@@ -33,6 +33,15 @@ Review existing local overrides first, then add this line last in
 require_once __DIR__ . '/skins/Whale/docs/examples/gaonwiki-performance.php';
 ```
 
+To remove this include, first copy the settings you want to keep from the profile
+into `LocalSettings.php`, including the TextExtracts callback. Then remove the
+`require_once` line so the callback is not registered twice. Keeping those values
+in the local file also lets the site manage them separately from skin updates.
+Removing only the include can restore the previous logo, canonical, extract,
+and exception-display settings. System fonts and stable feed space remain skin
+defaults unless another local setting overrides them. Static asset cache rules
+do not depend on this PHP include.
+
 This repository does not contain the live `LocalSettings.php` or web server
 configuration. Pushing the skin alone cannot select a replacement for a
 site-configured logo or change those settings. After including the profile,
