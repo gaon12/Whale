@@ -27,6 +27,7 @@ Whale을 쓰려면 아래 조건이 필요합니다.
 | PHP | 8.3 이상 |
 | Composer | Development checks only; not needed on the wiki server |
 | 스킨 폴더 이름 | 반드시 `Whale` |
+| TextExtracts | Must be enabled for automatic page descriptions; optional for the skin itself |
 | 설치 위치 | MediaWiki 설치 폴더 안의 `skins/Whale` |
 
 폴더 이름이 `whale`, `whale-skin`, `Whale-main`처럼 다르면 MediaWiki가 스킨을 찾지 못할 수 있습니다. 압축 파일을 풀었을 때 폴더 이름이 다르다면 `Whale`로 바꿔 주세요.
@@ -82,6 +83,18 @@ $wgDefaultSkin = 'whale';
 wfLoadSkin( 'Whale' );
 $wgDefaultSkin = 'whale';
 ```
+
+To generate the 60-character page description, also enable TextExtracts in
+`LocalSettings.php`. Use the extension release that matches your MediaWiki version.
+
+```php
+wfLoadExtension( 'TextExtracts' );
+```
+
+Check `Special:Version` to confirm that TextExtracts is loaded. Without it, Whale
+does not generate a description meta tag. If ArticleMetaDescription or Description2
+is installed, that extension supplies the description instead. See
+[Page descriptions](docs/page-description.md) for details.
 
 로그인 메뉴의 프로필 아이콘은 DiceBear PHP 라이브러리로 서버에서 SVG를 생성합니다. 브라우저 JavaScript나 DiceBear HTTP API를 호출하지 않습니다. 기본 스타일은 `identicon`이며, `LocalSettings.php`에서 스타일과 옵션을 바꿀 수 있습니다. 스타일 이름은 `pixel-art-neutral`처럼 kebab-case로 쓰거나 DiceBear 문서의 `pixelArtNeutral`처럼 camelCase로 쓸 수 있습니다.
 
@@ -497,6 +510,7 @@ Feature requests, bug reports, documentation fixes, and pull requests are welcom
 | PHP | 8.3 or later |
 | Composer | Development checks only; not needed on the wiki server |
 | Skin directory name | Exactly `Whale` |
+| TextExtracts | Must be enabled for automatic page descriptions; optional for the skin itself |
 | Install location | `skins/Whale` inside your MediaWiki directory |
 
 The directory name matters. If the extracted folder is named `whale`, `whale-skin`, or `Whale-main`, rename it to `Whale`.
@@ -539,6 +553,18 @@ Users can now choose Whale in their preferences. To make Whale the default skin 
 ```php
 $wgDefaultSkin = 'whale';
 ```
+
+To generate the 60-character page description, also enable TextExtracts in
+`LocalSettings.php`. Use the extension release that matches your MediaWiki version.
+
+```php
+wfLoadExtension( 'TextExtracts' );
+```
+
+Check `Special:Version` to confirm that TextExtracts is loaded. Without it, Whale
+does not generate a description meta tag. If ArticleMetaDescription or Description2
+is installed, that extension supplies the description instead. See
+[Page descriptions](docs/page-description.md) for details.
 
 The login menu profile icon is generated on the server with the DiceBear PHP library. It does not use browser-side JavaScript and does not call the DiceBear HTTP API. The default style is `identicon`, and administrators can customize the style and options from `LocalSettings.php`. Style names may use kebab-case such as `pixel-art-neutral` or DiceBear-style camelCase such as `pixelArtNeutral`.
 
