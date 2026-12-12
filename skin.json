@@ -170,6 +170,7 @@
 		},
 		"skins.whale.articlejs": {
 			"scripts": [
+				"js/content-colors.js",
 				"js/share-button.js",
 				"js/revision-notice.js",
 				"js/contribution-graph.js"

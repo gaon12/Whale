@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { renderSkin, skinStyles } from './helpers.mjs';
+import { renderSkin, runtime, skinStyles } from './helpers.mjs';
 
-// 틀:인용 uses a full-width blockquote to center a smaller, independently painted table.
+// The quotation template uses a full-width blockquote to center a smaller, independently painted table.
 const templateQuote = `<blockquote style="padding:0;border:0;font-size:inherit;margin:1em 40px;text-align:center">
 <table style="padding:0 1rem;border-collapse:collapse;border-style:none;background-color:#F8F8F8;display:inline-block;width:auto">
 <tbody><tr><td style="color:#707070;font-size:40px;font-family:Georgia">“</td>
@@ -26,6 +26,8 @@ for (const width of [320, 390, 1440]) {
 				`<body class="Whale ${dark ? 'whale-dark' : ''}">${markup}</body>`,
 			);
 			await page.addStyleTag({ content: await skinStyles() });
+			await runtime(page);
+			await page.addScriptTag({ path: 'js/content-colors.js' });
 			const quote = page.locator('.mw-parser-output > blockquote').first();
 			await expect(quote).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 			await expect(quote.locator('table')).toHaveCSS(
@@ -36,6 +38,7 @@ for (const width of [320, 390, 1440]) {
 				'background-color',
 				'rgb(255, 238, 221)',
 			);
+			await expect(quote.locator('p')).toHaveCSS('color', 'rgb(32, 33, 34)');
 			const sizes = await quote.evaluate((element) => ({
 				wrapper: element.getBoundingClientRect().width,
 				table: element.querySelector('table').getBoundingClientRect().width,

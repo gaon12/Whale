@@ -659,6 +659,12 @@ Advanced site-wide color variables are available through `$wgWhalePrimaryColor`,
 | Ad slots | Supports header, right, below-article, and bottom slots. |
 | Localization | Maintains Korean, English, Japanese, Simplified Chinese, and Traditional Chinese messages. |
 
+Article boxes with an opaque inline background, including quotation tables and
+formula boxes, keep that background and receive text and link colors for its
+brightness. Explicit text colors still inherit into paragraphs and table cells.
+Transparent boxes follow the page theme. This also applies to content refreshed
+through `wikipage.content`. Check with the `content-colors` and `quotes` browser tests.
+
 Short URLs appear in the footer/tools UI as a copyable modal for the latest revision of the current page. The public `/s/{code}` URL requires a web-server rewrite from `/s/{code}` to `Special:WhaleShortUrl/{code}`. See `docs/rewrite/apache-whale-short-url.htaccess` and `docs/rewrite/nginx-whale-short-url.conf`.
 
 External link warnings are enabled by default. Readers can turn them off,
