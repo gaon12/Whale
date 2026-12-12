@@ -21,6 +21,20 @@ The rule works without JavaScript and is more specific than Whale's ordinary
 `pre` rule. It does not change spacing around plain preformatted text or inline
 code. The copy toolbar remains a separate control above the code.
 
+## Line number gutters
+
+SyntaxHighlight reserves a 3.5em start gutter for its 2.75em line number column.
+Whale's general `pre` padding used to override that space, so the numbers could
+cover the code. `less/only-mw.less` keeps the larger logical start padding on
+numbered blocks. The rule is more specific than the ordinary and copy block
+padding rules. It works before JavaScript loads and in editor previews.
+
+The numbered `pre` is also positioned relatively. Line numbers then belong to
+the code's scroll container and move with its text when scrolling horizontally.
+This covers both direct number spans in article snippets and linked line numbers
+in CSS, JavaScript, and other source pages. Line anchors and copy text are kept.
+Logical padding supports both left-to-right and right-to-left code blocks.
+
 ## Copy controls in editor previews
 
 The article viewer, full-page edit preview, and split editor preview use the
@@ -70,6 +84,9 @@ npx playwright test tests/browser/code-blocks.spec.mjs
 ```
 
 The browser tests load the skin's styles with SyntaxHighlight's wrapper layout.
+Numbered fixtures include its gutter, absolute number positions, and generated
+number labels. They check separate number and code bounds before and after
+horizontal scrolling in both directions, source line links, and clean copy text.
 They check both edges of ordinary and numbered code blocks, with and without
 copy controls, at mobile and desktop widths in light and dark themes. They also
 check that plain `pre` margins stay unchanged and that copying still uses only

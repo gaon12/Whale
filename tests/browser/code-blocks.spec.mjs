@@ -7,6 +7,12 @@ const syntaxHighlightStyles = `
 .mw-highlight { background: #f8f8f8; }
 div.mw-highlight { position: relative; display: flow-root; margin: 1em 0; }
 .mw-highlight pre { margin: 0; tab-size: 4; }
+.mw-content-ltr.mw-highlight-lines pre { padding-left: 3.5em; box-shadow: inset 2.75em 0 0 #eaecf0; }
+.mw-content-rtl.mw-highlight-lines pre { padding-right: 3.5em; box-shadow: inset -2.75em 0 0 #eaecf0; }
+.mw-highlight .linenos { position: absolute; box-sizing: border-box; width: 2.75em; padding: 0 5px; white-space: pre; }
+.mw-content-ltr.mw-highlight .linenos { left: 0; text-align: right; margin-right: 4px; }
+.mw-content-rtl.mw-highlight .linenos { right: 0; text-align: left; margin-left: 4px; }
+.mw-highlight .linenos::before { content: attr(data-line); }
 `;
 
 const installCopyControls = async (page) => {
@@ -31,6 +37,89 @@ const installCopyControls = async (page) => {
 	});
 	await page.addScriptTag({ path: 'js/code-copy.js' });
 };
+
+for (const width of [390, 1440]) {
+	for (const dark of [false, true]) {
+		for (const enhanced of [false, true]) {
+			for (const direction of ['ltr', 'rtl']) {
+				test(`numbered source and article code stay separate at ${width}px in ${dark ? 'dark' : 'light'}, ${direction}, copy controls ${enhanced}`, async ({
+					page,
+				}) => {
+					await page.setViewportSize({ width, height: 844 });
+					const longLine = `const payload = "${'abcdef'.repeat(80)}";`;
+					const blocks = ['source', 'article']
+						.map((id) => {
+							const lines = ['const answer = 42;', longLine]
+								.map((text, index) => {
+									const number = `<span class="linenos" data-line="${100 + index}"></span>`;
+									const code = `<span class="code-token">${text}</span>\n`;
+									return id === 'source'
+										? `<span id="source-line-${index}"><a href="#source-line-${index}">${number}</a>${code}</span>`
+										: number + code;
+								})
+								.join('');
+							return `<div id="${id}" class="mw-highlight mw-highlight-lang-javascript mw-highlight-lines mw-content-${direction}" dir="${direction}"><pre><span></span>${lines}</pre></div>`;
+						})
+						.join('');
+					const markup = await renderSkin({
+						'html-title': 'Numbered code',
+						'html-body-content': `<div id="mw-content-text">${blocks}</div>`,
+					});
+					await page.setContent(
+						`<body class="Whale ${dark ? 'whale-dark' : ''}">${markup}</body>`,
+					);
+					await page.addStyleTag({ content: await skinStyles() });
+					await page.addStyleTag({ content: syntaxHighlightStyles });
+					if (enhanced) {
+						await installCopyControls(page);
+					}
+					await page
+						.locator('#source a[href="#source-line-0"] .linenos')
+						.click();
+					await expect(page).toHaveURL(/#source-line-0$/);
+					for (const id of ['source', 'article']) {
+						const pre = page.locator(`#${id} pre`);
+						const gap = () =>
+							pre.evaluate((node) => {
+								const number = node
+									.querySelector('.linenos')
+									.getBoundingClientRect();
+								const code = node
+									.querySelector('.code-token')
+									.getBoundingClientRect();
+								return getComputedStyle(node).direction === 'rtl'
+									? number.left - code.right
+									: code.left - number.right;
+							});
+						const before = await gap();
+						expect(before).toBeGreaterThan(5);
+						await pre.evaluate((node) => {
+							node.scrollLeft =
+								getComputedStyle(node).direction === 'rtl'
+									? -node.scrollWidth
+									: node.scrollWidth;
+						});
+						expect(
+							await pre.evaluate((node) => Math.abs(node.scrollLeft)),
+						).toBeGreaterThan(0);
+						expect(await gap()).toBeCloseTo(before, 1);
+					}
+					expect(
+						await page.evaluate(
+							() => document.documentElement.scrollWidth > innerWidth,
+						),
+					).toBe(false);
+					if (enhanced) {
+						await page.locator('#source .whale-code-copy').click();
+						expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
+							`const answer = 42;\n${longLine}\n`,
+						);
+					}
+				});
+			}
+		}
+	}
+}
 
 for (const width of [390, 1440]) {
 	for (const dark of [false, true]) {
