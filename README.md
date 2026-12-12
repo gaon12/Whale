@@ -767,6 +767,8 @@ Collapsed sections show a `>` indicator and muted heading text. The section body
 Section edit links stay beside the heading when there is enough room. When
 the title and links cannot fit together, the links move below the title.
 Long titles wrap without overlapping or hiding the edit controls.
+Section numbers stay on one line, and inline links wrap with the title text in
+both legacy and Parsoid output.
 
 Missing ordinary pages show Whale's create, search and main-page actions.
 System messages such as `MediaWiki:Sidebar` keep MediaWiki's default message

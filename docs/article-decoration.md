@@ -39,6 +39,12 @@ the surrounding `#` collapse markers edits only text nodes. It preserves inline
 links, formatting, fallback IDs, section IDs, and Parsoid metadata. Copy labels
 exclude section controls, numbering, and edit links.
 
+Parsoid heading text and inline formatting share a `mw-headline` span, matching
+legacy output. Fallback IDs remain intact and controls stay outside that span.
+Long titles wrap as one text area instead of shrinking each link or text fragment
+as a separate flex item. Section numbers stay on one line. The decoration cache
+version must change when this structure changes.
+
 Main-page portal detection also looks inside Parsoid's direct lead section
 (`section[data-mw-section-id="0"]`). It keeps that wrapper, fallback IDs, and
 page metadata. Recognized portal panels lose their old inline white backgrounds
@@ -57,6 +63,8 @@ Run `composer test:sections`, `composer test:folding`, `composer test:tables`, a
 parser formats, markup preservation, message lookup counts, and the no-op path.
 The `article-decoration.spec.mjs` browser tests render actual PHP output from both
 fixtures and exercise parent and child folding independently.
+Run `heading-wrapping.spec.mjs` for long Korean titles, inline links, deep section
+numbers, narrow screens, and copy controls in both parser formats.
 
 ## Reusing decorated HTML
 

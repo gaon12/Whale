@@ -168,6 +168,9 @@ class WhaleArticleDecorator {
 				WhaleMainPage::decorate( $root, $mainPageWelcome );
 			}
 			$headings = self::getDecoratableHeadings( $root );
+			foreach ( $headings as $heading ) {
+				self::wrapHeadingLabel( $dom, $heading );
+			}
 			if ( $sectionMode !== self::SECTION_COLLAPSE_OFF ) {
 				self::decorateSectionHeadings( $dom, $headings, $sectionMode, $messages );
 			}
@@ -559,6 +562,27 @@ class WhaleArticleDecorator {
 		}
 
 		return $heading;
+	}
+
+	/** Keep Parsoid text and inline links in one wrapping area beside the controls. */
+	private static function wrapHeadingLabel( DOMDocument $dom, DOMElement $heading ): void {
+		if ( self::getHeadingLabelNode( $heading ) !== $heading ) {
+			return;
+		}
+
+		$label = $dom->createElement( 'span' );
+		$label->setAttribute( 'class', 'mw-headline' );
+		foreach ( iterator_to_array( $heading->childNodes ) as $child ) {
+			if ( $child instanceof DOMElement && (
+				self::hasClass( $child, 'mw-editsection' ) ||
+				self::hasClass( $child, 'whale-section-toggle' ) ||
+				self::hasClass( $child, 'whale-heading-anchor' )
+			) ) {
+				continue;
+			}
+			$label->appendChild( $child );
+		}
+		$heading->insertBefore( $label, $heading->firstChild );
 	}
 
 	private static function getHeadingLabelNode( DOMElement $heading ): DOMElement {

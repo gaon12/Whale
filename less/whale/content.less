@@ -427,6 +427,9 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .whale-heading-number {
+	display: inline-block;
+	white-space: nowrap;
+	flex-shrink: 0;
 	/* The number already ends with a space ("1. "), so only a hairline is added. */
 	margin-right: 0.1rem;
 	color: var(--whale-main-color);
@@ -646,7 +649,8 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading {
 	display: flex;
-	align-items: center;
+	flex-wrap: wrap;
+	align-items: baseline;
 	gap: 0.25rem;
 	width: 100%;
 	margin-top: 1.2em;
@@ -671,11 +675,16 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading .mw-headline {
+	flex: 0 1 auto;
 	min-width: 0;
+	/* Leave room for the folding and copy buttons before edit links wrap. */
+	max-width: calc(100% - 3.5rem);
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading .whale-heading-number,
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading .mw-headline-number {
+	white-space: nowrap;
+	flex-shrink: 0;
 	color: var(--whale-link-color);
 }
 
