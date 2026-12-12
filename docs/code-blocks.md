@@ -16,9 +16,12 @@ translated error message.
 The palette follows Whale's light, dark, or automatic theme. Code uses a system
 monospace stack at 13px with 1.65 line spacing. No webfonts, external icons, or
 extra network requests are added. SyntaxHighlight tokens receive restrained
-colors in both themes. Highlighted lines use a soft tint and a thin edge marker
-instead of a yellow band. Line numbers keep their reserved space without a
-heavy background column. Inline code elsewhere in the article keeps its styling.
+colors in both themes. Highlighted lines use SyntaxHighlight's original pale
+yellow (`#ffffcc`) in light mode and its dark highlight color (`#49483e`) in dark
+mode. They have no edge bar. Line numbers use stronger text colors and medium
+bold weight, including on highlighted lines, while keeping their reserved space
+without a heavy background column. Inline code elsewhere in the article keeps
+its styling.
 
 The existing SyntaxHighlight HTML, line IDs, and source text remain intact.
 These styles also apply before copy controls load. The toolbar displays the
@@ -145,6 +148,8 @@ preview text, and repeated content hooks. PHP tests check that edit and submit
 actions load the copy module. The fixture does not run the WikiEditor extension.
 The browser tests also check language labels, their position beside the copy
 button, and the language change when a split preview is replaced.
+Theme checks verify the original highlight colors, no edge shadow, and readable
+line number contrast on both normal and highlighted backgrounds.
 Wrap tests cover source pages, article snippets, and unnumbered blocks. They
 check keyboard toggling, original copy text, line anchors, restored scrolling,
 and highlight coverage in both text directions and themes.

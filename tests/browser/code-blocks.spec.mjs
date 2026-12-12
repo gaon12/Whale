@@ -164,10 +164,42 @@ for (const width of [390, 1440]) {
 				'color',
 				dark ? 'rgb(244, 114, 182)' : 'rgb(190, 24, 93)',
 			);
-			await expect(block.locator('.hll')).not.toHaveCSS(
+			await expect(block.locator('.hll')).toHaveCSS(
 				'background-color',
-				'rgb(255, 255, 204)',
+				dark ? 'rgb(73, 72, 62)' : 'rgb(255, 255, 204)',
 			);
+			await expect(block.locator('.hll')).toHaveCSS('box-shadow', 'none');
+			await expect(block.locator('.linenos').first()).toHaveCSS(
+				'font-weight',
+				'600',
+			);
+			const numberContrast = await block.evaluate((node) => {
+				const luminance = (color) => {
+					const channels = color
+						.match(/[\d.]+/g)
+						.slice(0, 3)
+						.map(Number)
+						.map((value) => {
+							const channel = value / 255;
+							return channel <= 0.04045
+								? channel / 12.92
+								: ((channel + 0.055) / 1.055) ** 2.4;
+						});
+					return (
+						channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+					);
+				};
+				return [...node.querySelectorAll('.linenos')].map((number) => {
+					const background = number.closest('.hll') || node;
+					const values = [
+						luminance(getComputedStyle(number).color),
+						luminance(getComputedStyle(background).backgroundColor),
+					].sort((a, b) => b - a);
+					return (values[0] + 0.05) / (values[1] + 0.05);
+				});
+			});
+			for (const contrast of numberContrast)
+				expect(contrast).toBeGreaterThanOrEqual(4.5);
 			const copy = block.locator('.whale-code-copy');
 			await copy.focus();
 			await expect(copy).toHaveCSS('outline-style', 'solid');

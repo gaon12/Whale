@@ -10,8 +10,7 @@
 	--whale-snippet-muted: #71717a;
 	--whale-snippet-hover: rgba(0, 0, 0, 0.05);
 	--whale-snippet-success: #047857;
-	--whale-snippet-highlight: rgba(24, 24, 27, 0.035);
-	--whale-snippet-highlight-bar: #a1a1aa;
+	--whale-snippet-highlight: #ffffcc;
 	--whale-snippet-scrollbar: #d4d4d8;
 	--whale-snippet-keyword: #be185d;
 	--whale-snippet-function: #7c3aed;
@@ -30,8 +29,7 @@
 	--whale-snippet-muted: #8b8b96;
 	--whale-snippet-hover: rgba(255, 255, 255, 0.06);
 	--whale-snippet-success: #6ee7b7;
-	--whale-snippet-highlight: rgba(255, 255, 255, 0.045);
-	--whale-snippet-highlight-bar: #52525b;
+	--whale-snippet-highlight: #49483e;
 	--whale-snippet-scrollbar: #3f3f46;
 	--whale-snippet-keyword: #f472b6;
 	--whale-snippet-function: #a78bfa;
@@ -67,10 +65,6 @@ body.whale-dark.Whale {
 			border-color: var(--whale-snippet-border-hover);
 		}
 
-		&.mw-content-rtl {
-			--whale-snippet-bar-offset: -2px;
-		}
-
 		> pre {
 			margin: 0;
 			padding: 14px 18px;
@@ -96,13 +90,18 @@ body.whale-dark.Whale {
 			}
 
 			.linenos {
-				color: var(--whale-snippet-muted);
+				color: var(--whale-snippet-secondary);
+				font-weight: 600;
 				font-variant-numeric: tabular-nums;
 			}
 
 			.hll {
 				background: var(--whale-snippet-highlight);
-				box-shadow: inset var(--whale-snippet-bar-offset, 2px) 0 0 var(--whale-snippet-highlight-bar);
+				box-shadow: none;
+
+				.linenos {
+					color: var(--whale-snippet-text);
+				}
 			}
 
 			:is(.k, .kc, .kd, .kn, .kp, .kr, .ow, .cp) {
