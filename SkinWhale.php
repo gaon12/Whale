@@ -446,16 +446,7 @@ class SkinWhale extends SkinMustache {
 	 */
 	private function getNotFoundPageData(): array {
 		$title = $this->getTitle();
-		$request = $this->getRequest();
-
-		if (
-			!$title ||
-			$title->exists() ||
-			$title->getNamespace() === NS_SPECIAL ||
-			$title->getNamespace() === NS_MEDIAWIKI ||
-			$request->getVal( 'action', 'view' ) !== 'view' ||
-			$request->getCheck( 'oldid' )
-		) {
+		if ( !$title || !$this->isMissingPageView() ) {
 			return [ 'has-not-found' => false ];
 		}
 
@@ -467,9 +458,9 @@ class SkinWhale extends SkinMustache {
 
 		return [
 			'has-not-found' => true,
-			'html-icon' => ( new WhaleRenderer( $this ) )->getIcon( 'question' ),
 			'title' => $this->msg( 'whale-not-found-title', $pageName )->text(),
 			'description' => $this->msg( 'whale-not-found-description' )->text(),
+			'hint' => $this->msg( 'whale-not-found-hint' )->text(),
 			'html-actions' => implode( '', [
 				Html::element( 'a', [
 					'class' => 'whale-btn whale-btn-primary whale-not-found-action',
@@ -478,13 +469,24 @@ class SkinWhale extends SkinMustache {
 				Html::element( 'a', [
 					'class' => 'whale-btn whale-btn-secondary whale-not-found-action',
 					'href' => $searchUrl,
-				], $this->msg( 'search' )->text() ),
+				], $this->msg( 'whale-not-found-search' )->text() ),
 				Html::element( 'a', [
-					'class' => 'whale-btn whale-btn-secondary whale-not-found-action',
+					'class' => 'whale-not-found-home',
 					'href' => $mainPage->getLocalURL(),
-				], $this->msg( 'mainpage' )->text() ),
+				], $this->msg( 'whale-not-found-mainpage' )->text() ),
 			] ),
 		];
+	}
+
+	/** Keep core system messages, revision errors, and permission errors intact. */
+	private function isMissingPageView(): bool {
+		$title = $this->getTitle();
+		$request = $this->getRequest();
+		return $title !== null && !$title->exists() &&
+			!in_array( $title->getNamespace(), [ NS_SPECIAL, NS_MEDIAWIKI ], true ) &&
+			$request->getVal( 'action', 'view' ) === 'view' &&
+			!$request->getCheck( 'oldid' ) && !$request->getCheck( 'diff' ) &&
+			!$request->getCheck( 'veaction' ) && $this->getOutput()->isArticle();
 	}
 
 	private function shouldRenderSidebar(): bool {
@@ -493,6 +495,7 @@ class SkinWhale extends SkinMustache {
 
 		if (
 			!$title ||
+			$this->isMissingPageView() ||
 			$title->getNamespace() === NS_SPECIAL ||
 			$request->getCheck( 'handheld' ) ||
 			$request->getVal( 'useformat' ) === 'mobile' ||
@@ -526,7 +529,7 @@ class SkinWhale extends SkinMustache {
 	}
 
 	private function shouldRenderMobileLiveRecent( bool $hasSidebar ): bool {
-		if ( !$this->shouldRenderLiveRecent() ) {
+		if ( $this->isMissingPageView() || !$this->shouldRenderLiveRecent() ) {
 			return false;
 		}
 

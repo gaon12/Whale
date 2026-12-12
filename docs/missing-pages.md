@@ -1,0 +1,31 @@
+# Missing pages
+
+A normal missing article uses a compact, left-aligned notice inside the existing
+document frame. The requested page name remains the page's only heading.
+The notice uses paragraphs for its title and help text, followed by links to
+create the page, search for its title, and open the main page. It has no large
+404 badge, icon card, duplicate edit toolbar, or recent-feed sidebar.
+
+The notice is a named region. Its title is a paragraph, not an article section.
+It must not get a section number, collapse button, heading link, floating
+contents entry, or section navigation button. The layout follows the configured
+Whale colors and light, dark, or automatic theme. Long page names and actions
+wrap on small screens. No extra settings, webfonts, or network requests are needed.
+
+`SkinWhale::isMissingPageView()` limits the notice to missing, ordinary page
+views whose output is still article content. Existing pages, system messages,
+special pages, editing, history, diffs, old revisions, and non-article error
+output retain core content. Create and search links use MediaWiki's URL builders.
+MediaWiki keeps control of permissions and the response status. No GET request
+creates a page, and the skin does not change a 404 response to a successful one.
+
+Run format and lint checks before tests. For PHP changes, run PHP code style
+checks, `composer test:renderers`, `composer test:article-output`, and
+`composer analyse`. Run `npm test` and the `missing-pages.spec.mjs` and
+`article-decoration.spec.mjs` browser tests with `WHALE_BROWSER_CHANNEL=msedge`
+on Windows. The focused checks cover request boundaries, no article controls,
+escaped notice text, long titles, theme colors, and working action links.
+
+With an isolated MediaWiki installation, also run
+`missing-pages-mediawiki.spec.mjs` to check real 404 responses and default system
+messages. Do not create a page as part of this check.

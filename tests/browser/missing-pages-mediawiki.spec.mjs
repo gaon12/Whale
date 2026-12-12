@@ -13,6 +13,19 @@ test.describe('MediaWiki missing pages', () => {
 		);
 		expect(response.status()).toBe(404);
 		await expect(page.locator('.whale-not-found')).toBeVisible();
+		await expect(
+			page.locator('.whale-not-found h1, .whale-not-found h2'),
+		).toHaveCount(0);
+		await expect(
+			page.locator(
+				'.whale-heading-number, .whale-heading-anchor, .whale-section-toggle, .whale-floating-toc, #whale-scrolltoc',
+			),
+		).toHaveCount(0);
+		await expect(
+			page.locator(
+				'.content-tools, .whale-sidebar-column, .mobile-live-recent-wrapper',
+			),
+		).toHaveCount(0);
 		const actions = page.locator('.whale-not-found-actions a');
 		await expect(actions).toHaveCount(3);
 		await expect(actions.nth(0)).toHaveAttribute('href', /action=edit/);

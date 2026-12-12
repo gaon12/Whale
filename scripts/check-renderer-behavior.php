@@ -225,6 +225,76 @@ foreach ( [ [ false, true ], [ true, false ] ] as [ $exists, $article ] ) {
 }
 $moduleSkin->testExists = true;
 $moduleSkin->testArticle = true;
+$missingSkin = new class extends SkinWhale {
+	public bool $present = false;
+	public bool $article = true;
+	public int $namespace = 0;
+	public array $params = [];
+
+	public function getTitle(): ?MediaWiki\Title\Title {
+		return new class( $this->present, $this->namespace ) extends MediaWiki\Title\Title {
+			public function __construct( private bool $present, private int $namespace ) {
+			}
+
+			public function exists(): bool {
+				return $this->present;
+			}
+
+			public function getNamespace(): int {
+				return $this->namespace;
+			}
+		};
+	}
+
+	public function getOutput(): MediaWiki\Output\OutputPage {
+		return new class( $this->article ) extends MediaWiki\Output\OutputPage {
+			public function __construct( private bool $article ) {
+			}
+
+			public function isArticle(): bool {
+				return $this->article;
+			}
+		};
+	}
+
+	public function getRequest(): WebRequest {
+		return new class( $this->params ) extends WebRequest {
+			public function __construct( private array $params ) {
+			}
+
+			public function getVal( string $name, ?string $default = null ): ?string {
+				return $this->params[$name] ?? $default;
+			}
+
+			public function getCheck( string $name ): bool {
+				return array_key_exists( $name, $this->params );
+			}
+		};
+	}
+};
+$missingData = new ReflectionMethod( SkinWhale::class, 'getNotFoundPageData' );
+$sidebar = new ReflectionMethod( SkinWhale::class, 'shouldRenderSidebar' );
+$mobileRecent = new ReflectionMethod( SkinWhale::class, 'shouldRenderMobileLiveRecent' );
+if ( !$missingData->invoke( $missingSkin )['has-not-found'] || $sidebar->invoke( $missingSkin ) ||
+	$mobileRecent->invoke( $missingSkin, false )
+) {
+	throw new RuntimeException( 'A normal missing page must show the notice without desktop or mobile recent feeds.' );
+}
+foreach ( [
+	[ true, true, 0, [] ], [ false, false, 0, [] ],
+	[ false, true, NS_SPECIAL, [] ], [ false, true, NS_MEDIAWIKI, [] ],
+	[ false, true, 0, [ 'action' => 'edit' ] ], [ false, true, 0, [ 'action' => 'submit' ] ],
+	[ false, true, 0, [ 'action' => 'history' ] ], [ false, true, 0, [ 'oldid' => '12' ] ],
+	[ false, true, 0, [ 'diff' => '0' ] ], [ false, true, 0, [ 'veaction' => 'edit' ] ],
+] as [ $present, $article, $namespace, $params ] ) {
+	$missingSkin->present = $present;
+	$missingSkin->article = $article;
+	$missingSkin->namespace = $namespace;
+	$missingSkin->params = $params;
+	if ( $missingData->invoke( $missingSkin )['has-not-found'] ) {
+		throw new RuntimeException( 'The missing-page notice must not replace core messages, permission errors, or editing views.' );
+	}
+}
 $renderer = new WhaleRenderer( $skin );
 $GLOBALS['wgWhaleEnableExternalLinkWarning'] = true;
 $GLOBALS['wgWhaleExternalLinkTrustedDomains'] = [ 'allowed.test', '*.children.test', false ];

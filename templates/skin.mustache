@@ -21,7 +21,7 @@
 							{{#html-whale-last-modified}}<div class="whale-document-metadata">{{{ html-whale-last-modified }}}</div>{{/html-whale-last-modified}}
 							{{#html-subtitle}}<div class="contentSub" {{{ html-user-language-attributes }}}>{{{ html-subtitle }}}</div>{{/html-subtitle}}
 						</div>
-						{{>ContentTools}}
+						{{^has-whale-not-found}}{{>ContentTools}}{{/has-whale-not-found}}
 					</div>
 					{{#has-whale-redirect-notice}}
 						<div class="whale-redirect-notice" role="note" {{{ html-user-language-attributes }}}>{{{ html-whale-redirect-notice }}}</div>
@@ -36,15 +36,11 @@
 					<article class="mw-body-content" id="whale-article">
 						{{#has-whale-not-found}}
 							{{#data-whale-not-found}}
-								<div class="whale-not-found">
-									<div class="whale-not-found-icon">{{{ html-icon }}}</div>
-									<div class="whale-not-found-copy">
-										<p class="whale-not-found-kicker">404</p>
-										<h2>{{title}}</h2>
-										<p>{{description}}</p>
-										<div class="whale-not-found-actions">{{{ html-actions }}}</div>
-									</div>
-								</div>
+								<section class="whale-not-found" aria-labelledby="whale-not-found-message">
+									<p id="whale-not-found-message" class="whale-not-found-title">{{title}}</p>
+									<p class="whale-not-found-description">{{description}}<br>{{hint}}</p>
+									<div class="whale-not-found-actions">{{{ html-actions }}}</div>
+								</section>
 							{{/data-whale-not-found}}
 						{{/has-whale-not-found}}
 						{{^has-whale-not-found}}
