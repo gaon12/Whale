@@ -13,6 +13,9 @@ div.mw-highlight { position: relative; display: flow-root; margin: 1em 0; }
 .mw-content-ltr.mw-highlight .linenos { left: 0; text-align: right; margin-right: 4px; }
 .mw-content-rtl.mw-highlight .linenos { right: 0; text-align: left; margin-left: 4px; }
 .mw-highlight .linenos::before { content: attr(data-line); }
+.mw-highlight .hll { display: block; background-color: #ffffcc; }
+.mw-content-ltr.mw-highlight-lines pre .hll { margin-left: -3.5em; padding-left: 3.5em; }
+.mw-content-rtl.mw-highlight-lines pre .hll { margin-right: -3.5em; padding-right: 3.5em; }
 `;
 
 const installCopyControls = async (page) => {
@@ -37,6 +40,108 @@ const installCopyControls = async (page) => {
 	});
 	await page.addScriptTag({ path: 'js/code-copy.js' });
 };
+
+for (const width of [390, 1440]) {
+	for (const dark of [false, true]) {
+		for (const enhanced of [false, true]) {
+			for (const direction of ['ltr', 'rtl']) {
+				test(`long highlighted lines stay covered at ${width}px in ${dark ? 'dark' : 'light'}, ${direction}, copy controls ${enhanced}`, async ({
+					page,
+				}) => {
+					await page.setViewportSize({ width, height: 844 });
+					const longLine = `const payload = "${'abcdef'.repeat(80)}";`;
+					const blocks = ['numbered', 'unnumbered']
+						.map((id) => {
+							const lines = [longLine, 'short();']
+								.map((text, index) => {
+									const number =
+										id === 'numbered'
+											? `<span class="linenos" data-line="${100 + index}"></span>`
+											: '';
+									return `<span class="hll">${number}<span class="code-token">${text}</span>\n</span>`;
+								})
+								.join('');
+							return `<div id="${id}" class="mw-highlight mw-highlight-lang-javascript ${id === 'numbered' ? 'mw-highlight-lines' : ''} mw-content-${direction}" dir="${direction}"><pre><span></span>${lines}</pre></div>`;
+						})
+						.join('');
+					const markup = await renderSkin({
+						'html-title': 'Highlighted code',
+						'html-body-content': `<div id="mw-content-text">${blocks}</div>`,
+					});
+					await page.setContent(
+						`<body class="Whale ${dark ? 'whale-dark' : ''}">${markup}</body>`,
+					);
+					await page.addStyleTag({ content: await skinStyles() });
+					await page.addStyleTag({ content: syntaxHighlightStyles });
+					if (enhanced) {
+						await installCopyControls(page);
+					}
+					for (const id of ['numbered', 'unnumbered']) {
+						const pre = page.locator(`#${id} pre`);
+						const coverage = () =>
+							pre.evaluate((node) => {
+								const highlights = [...node.querySelectorAll('.hll')];
+								const long = highlights[0].getBoundingClientRect();
+								const code = highlights[0]
+									.querySelector('.code-token')
+									.getBoundingClientRect();
+								const short = highlights[1].getBoundingClientRect();
+								const style = getComputedStyle(node);
+								return {
+									left: code.left - long.left,
+									right: long.right - code.right,
+									shortWidth: short.width,
+									contentWidth:
+										node.clientWidth -
+										Number.parseFloat(style.paddingLeft) -
+										Number.parseFloat(style.paddingRight),
+									lineHeight: Number.parseFloat(style.lineHeight),
+									height: short.height,
+									advance: short.top - long.top,
+								};
+							});
+						for (const scrolled of [false, true]) {
+							if (scrolled) {
+								await pre.evaluate((node) => {
+									node.scrollLeft =
+										getComputedStyle(node).direction === 'rtl'
+											? -node.scrollWidth
+											: node.scrollWidth;
+								});
+								expect(
+									await pre.evaluate((node) => Math.abs(node.scrollLeft)),
+								).toBeGreaterThan(0);
+							}
+							const measured = await coverage();
+							expect(measured.left).toBeGreaterThanOrEqual(-1);
+							expect(measured.right).toBeGreaterThanOrEqual(-1);
+							expect(measured.shortWidth).toBeGreaterThanOrEqual(
+								measured.contentWidth - 1,
+							);
+							expect(
+								Math.abs(measured.height - measured.lineHeight),
+							).toBeLessThan(1);
+							expect(
+								Math.abs(measured.advance - measured.lineHeight),
+							).toBeLessThan(1);
+						}
+					}
+					expect(
+						await page.evaluate(
+							() => document.documentElement.scrollWidth > innerWidth,
+						),
+					).toBe(false);
+					if (enhanced) {
+						await page.locator('#numbered .whale-code-copy').click();
+						expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
+							`${longLine}\nshort();\n`,
+						);
+					}
+				});
+			}
+		}
+	}
+}
 
 for (const width of [390, 1440]) {
 	for (const dark of [false, true]) {

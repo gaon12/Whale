@@ -364,6 +364,17 @@
 	padding-inline-start: 3.5em;
 }
 
+/* Let the background follow a long line while still filling short lines.
+   Numbered highlights also include the extension's negative gutter margin. */
+.Whale .content-wrapper .whale-content .whale-content-main .mw-highlight pre .hll {
+	width: max-content;
+	min-width: 100%;
+}
+
+.Whale .content-wrapper .whale-content .whale-content-main .mw-highlight.mw-highlight-lines pre .hll {
+	min-width: calc(100% + 3.5em);
+}
+
 .Whale .content-wrapper .whale-content .whale-content-main pre code {
 	padding: 0;
 	border: 0;

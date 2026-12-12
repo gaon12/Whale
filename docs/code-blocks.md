@@ -35,6 +35,20 @@ This covers both direct number spans in article snippets and linked line numbers
 in CSS, JavaScript, and other source pages. Line anchors and copy text are kept.
 Logical padding supports both left-to-right and right-to-left code blocks.
 
+## Long highlighted lines
+
+SyntaxHighlight makes each `.hll` span a block. Its automatic width used to stop
+at the visible code area, while a long line continued outside its background.
+Whale gives these spans a `max-content` width with a minimum width that fills
+the code area. Numbered highlights also include the 3.5em gutter that the
+extension adds with a negative margin and matching padding.
+
+The background now covers the whole highlighted line during horizontal scrolling.
+Short highlighted lines still fill the visible code area. Adjacent highlights
+keep the normal line height. The rule supports numbered and unnumbered blocks
+in both text directions, without rewriting HTML or measuring line widths in
+JavaScript. SyntaxHighlight still owns highlight colors and token styles.
+
 ## Copy controls in editor previews
 
 The article viewer, full-page edit preview, and split editor preview use the
@@ -70,23 +84,23 @@ Run formatting and lint checks first:
 ```powershell
 npm run format:check
 npm run lint
-php vendor/squizlabs/php_codesniffer/bin/phpcs -p -s
 ```
 
 Then run the checks and browser tests:
 
 ```powershell
 npm test
-composer test
-composer analyse
 $env:WHALE_BROWSER_CHANNEL = 'msedge'
-npx playwright test tests/browser/code-blocks.spec.mjs
+npm run test:browser -- tests/browser/code-blocks.spec.mjs
 ```
 
 The browser tests load the skin's styles with SyntaxHighlight's wrapper layout.
 Numbered fixtures include its gutter, absolute number positions, and generated
 number labels. They check separate number and code bounds before and after
 horizontal scrolling in both directions, source line links, and clean copy text.
+Highlight fixtures check that long text stays inside its background before and
+after scrolling. They also check the width of short highlights and the spacing
+between adjacent lines, with and without line numbers.
 They check both edges of ordinary and numbered code blocks, with and without
 copy controls, at mobile and desktop widths in light and dark themes. They also
 check that plain `pre` margins stay unchanged and that copying still uses only
@@ -96,3 +110,7 @@ preview text, and repeated content hooks. PHP tests check that edit and submit
 actions load the copy module. The fixture does not run the WikiEditor extension.
 The browser tests also check language labels, their position beside the copy
 button, and the language change when a split preview is replaced.
+
+CSS-only changes do not need the PHP test suite. If module selection in
+`SkinWhale.php` also changes, run PHP code style checks first, then
+`composer test:renderers` and `composer analyse`.
