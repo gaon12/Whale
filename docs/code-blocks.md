@@ -70,6 +70,20 @@ in both text directions, without rewriting HTML or measuring line widths in
 JavaScript. SyntaxHighlight still supplies the highlight spans and token classes;
 Whale supplies their theme colors.
 
+## Line wrapping
+
+Each toolbar has a wrap icon beside the copy button. Wrapping is off by default.
+The button has a translated accessible name, a tooltip, a visible pressed state,
+and keyboard support. Its state belongs only to that block and is not saved as
+a site or reader preference. Repeated preview hooks keep existing controls and
+their state; newly rendered blocks start unwrapped.
+
+Wrapping uses `pre-wrap` and `overflow-wrap: anywhere`. Highlight backgrounds
+follow the available width, and line numbers remain beside the first visual row
+of their original line. Switching back restores horizontal scrolling. Neither
+action rewrites code nodes, line IDs, tokens, or source whitespace. Copying still
+returns the original source, including tabs and line breaks.
+
 ## Copy controls in editor previews
 
 The article viewer, full-page edit preview, and split editor preview use the
@@ -131,6 +145,9 @@ preview text, and repeated content hooks. PHP tests check that edit and submit
 actions load the copy module. The fixture does not run the WikiEditor extension.
 The browser tests also check language labels, their position beside the copy
 button, and the language change when a split preview is replaced.
+Wrap tests cover source pages, article snippets, and unnumbered blocks. They
+check keyboard toggling, original copy text, line anchors, restored scrolling,
+and highlight coverage in both text directions and themes.
 
 CSS-only changes do not need the PHP test suite. If module selection in
 `SkinWhale.php` also changes, run PHP code style checks first, then

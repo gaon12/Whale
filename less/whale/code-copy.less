@@ -159,7 +159,8 @@ body.whale-dark.Whale {
 		white-space: nowrap;
 	}
 
-	.whale-code-copy {
+	.whale-code-copy,
+	.whale-code-wrap {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
@@ -206,6 +207,33 @@ body.whale-dark.Whale {
 			&::before {
 				mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
 			}
+		}
+	}
+
+	.whale-code-wrap {
+		width: 28px;
+		padding: 0;
+
+		&::before {
+			mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M3 12h15a3 3 0 1 1 0 6h-4m2-2-2 2 2 2M3 18h7'/%3E%3C/svg%3E");
+		}
+
+		&[aria-pressed="true"] {
+			background: var(--whale-snippet-hover);
+			color: var(--whale-snippet-text);
+		}
+	}
+
+	.whale-code-wrap + .whale-code-copy {
+		margin-inline-start: 0;
+	}
+
+	.whale-code-block[data-whale-code-wrap="true"] > pre {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+
+		.hll {
+			width: auto;
 		}
 	}
 }

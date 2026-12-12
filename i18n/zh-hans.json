@@ -154,6 +154,7 @@
 	"whale-code-copy": "复制代码",
 	"whale-code-copied": "已复制",
 	"whale-code-copy-failed": "复制失败",
+	"whale-code-wrap": "自动换行",
 	"whale-not-found-title": "找不到页面：$1",
 	"whale-not-found-description": "地址可能已更改，或此页面尚未创建。请尝试搜索或创建该页面。",
 	"whale-not-found-create": "创建此页面",

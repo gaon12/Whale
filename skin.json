@@ -202,7 +202,8 @@
 			"messages": [
 				"whale-code-copy",
 				"whale-code-copied",
-				"whale-code-copy-failed"
+				"whale-code-copy-failed",
+				"whale-code-wrap"
 			],
 			"dependencies": "skins.whale.common"
 		},

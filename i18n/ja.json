@@ -154,6 +154,7 @@
 	"whale-code-copy": "コードをコピー",
 	"whale-code-copied": "コピーしました",
 	"whale-code-copy-failed": "コピーに失敗しました",
+	"whale-code-wrap": "行を折り返す",
 	"whale-not-found-title": "ページが見つかりません: $1",
 	"whale-not-found-description": "アドレスが変更されたか、まだ作成されていないページです。検索するか、新しいページを作成してください。",
 	"whale-not-found-create": "このページを作成",

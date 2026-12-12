@@ -42,6 +42,91 @@ const installCopyControls = async (page) => {
 };
 
 for (const width of [390, 1440]) {
+	for (const direction of ['ltr', 'rtl']) {
+		for (const dark of [false, true]) {
+			test(`wrap controls keep source text and line numbers at ${width}px, ${direction}, dark ${dark}`, async ({
+				page,
+			}) => {
+				await page.setViewportSize({ width, height: 844 });
+				const longLine = `\tconst payload = "${'abcdefgh'.repeat(100)}";`;
+				const blocks = ['source', 'article', 'plain']
+					.map((id) => {
+						const number =
+							id === 'plain'
+								? ''
+								: '<span class="linenos" data-line="100"></span>';
+						const linked =
+							id === 'source'
+								? `<a href="#source-line-100">${number}</a>`
+								: number;
+						return `<div id="wrap-${id}" class="mw-highlight mw-highlight-lang-javascript ${id === 'plain' ? '' : 'mw-highlight-lines'} mw-content-${direction}" dir="${direction}"><pre><span></span><span id="${id}-line-100" class="hll">${linked}<span class="code-token">${longLine}</span>\n</span></pre></div>`;
+					})
+					.join('');
+				const markup = await renderSkin({
+					'html-title': 'Wrapping code',
+					'html-body-content': `<div id="mw-content-text">${blocks}</div>`,
+				});
+				await page.setContent(
+					`<body class="Whale ${dark ? 'whale-dark' : ''}">${markup}</body>`,
+				);
+				await page.addStyleTag({ content: await skinStyles() });
+				await page.addStyleTag({ content: syntaxHighlightStyles });
+				await installCopyControls(page);
+				for (const id of ['source', 'article', 'plain']) {
+					const block = page.locator(`#wrap-${id}`);
+					const pre = block.locator('pre');
+					const original = await pre.textContent();
+					const originalHeight = await pre.evaluate(
+						(node) => node.clientHeight,
+					);
+					const wrap = block.getByRole('button', { name: 'whale-code-wrap' });
+					await expect(wrap).toHaveAttribute('aria-pressed', 'false');
+					await wrap.focus();
+					await page.keyboard.press('Enter');
+					await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+					const wrapped = await pre.evaluate((node) => {
+						const hll = node.querySelector('.hll').getBoundingClientRect();
+						const code = node
+							.querySelector('.code-token')
+							.getBoundingClientRect();
+						return {
+							overflow: node.scrollWidth - node.clientWidth,
+							height: node.clientHeight,
+							left: code.left - hll.left,
+							right: hll.right - code.right,
+						};
+					});
+					expect(wrapped.overflow).toBeLessThanOrEqual(1);
+					expect(wrapped.height).toBeGreaterThan(originalHeight);
+					expect(wrapped.left).toBeGreaterThanOrEqual(-1);
+					expect(wrapped.right).toBeGreaterThanOrEqual(-1);
+					await expect(block.locator(`#${id}-line-100`)).toHaveCount(1);
+					expect(await pre.textContent()).toBe(original);
+					await block.locator('.whale-code-copy').click();
+					expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
+						original,
+					);
+					await wrap.click();
+					await expect(wrap).toHaveAttribute('aria-pressed', 'false');
+					expect(
+						await pre.evaluate((node) => node.scrollWidth > node.clientWidth),
+					).toBe(true);
+					expect(await pre.evaluate((node) => node.clientHeight)).toBe(
+						originalHeight,
+					);
+				}
+				await page.locator('#wrap-source .whale-code-wrap').click();
+				await expect(
+					page.locator('#wrap-article .whale-code-wrap'),
+				).toHaveAttribute('aria-pressed', 'false');
+				await page.locator('#wrap-source a .linenos').click();
+				await expect(page).toHaveURL(/#source-line-100$/);
+			});
+		}
+	}
+}
+
+for (const width of [390, 1440]) {
 	for (const [theme, osDark, dark] of [
 		['', true, false],
 		['whale-dark', false, true],
@@ -83,7 +168,7 @@ for (const width of [390, 1440]) {
 				'background-color',
 				'rgb(255, 255, 204)',
 			);
-			const copy = block.getByRole('button');
+			const copy = block.locator('.whale-code-copy');
 			await copy.focus();
 			await expect(copy).toHaveCSS('outline-style', 'solid');
 			const initialIcon = await copy.evaluate(
@@ -363,12 +448,14 @@ console.log(answer);</pre></div>
 						0,
 					);
 					const labelBounds = await language.boundingBox();
-					const buttonBounds = await block.getByRole('button').boundingBox();
+					const buttonBounds = await block
+						.locator('.whale-code-copy')
+						.boundingBox();
 					expect(labelBounds.x + labelBounds.width).toBeLessThanOrEqual(
 						buttonBounds.x,
 					);
-					await block.getByRole('button').click();
-					await expect(block.getByRole('button')).toHaveText(
+					await block.locator('.whale-code-copy').click();
+					await expect(block.locator('.whale-code-copy')).toHaveText(
 						'whale-code-copied',
 					);
 					expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
@@ -414,7 +501,9 @@ test('viewer and editor previews share copy controls after the split preview upd
 		await expect(surface.locator('.whale-code-language')).toHaveText(
 			'JavaScript',
 		);
-		await expect(surface.getByRole('button')).toHaveText('whale-code-copy');
+		await expect(surface.locator('.whale-code-copy')).toHaveText(
+			'whale-code-copy',
+		);
 	}
 	const toolbarHtml = await viewer.locator('.whale-code-toolbar').innerHTML();
 	expect(await full.locator('.whale-code-toolbar').innerHTML()).toBe(
@@ -431,8 +520,10 @@ test('viewer and editor previews share copy controls after the split preview upd
 	});
 	await expect(split.locator('.whale-code-toolbar')).toHaveCount(1);
 	await expect(split.locator('.whale-code-language')).toHaveText('Python');
-	await split.getByRole('button').click();
-	await expect(split.getByRole('button')).toHaveText('whale-code-copied');
+	await split.locator('.whale-code-copy').click();
+	await expect(split.locator('.whale-code-copy')).toHaveText(
+		'whale-code-copied',
+	);
 	expect(await page.evaluate(() => window.lastCopiedCode)).toBe(
 		'print("updated preview")',
 	);

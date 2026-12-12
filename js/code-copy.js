@@ -46,6 +46,17 @@
 		return button;
 	};
 
+	const createWrapButton = () => {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'whale-code-wrap';
+		const label = getMessage('whale-code-wrap');
+		button.setAttribute('aria-label', label);
+		button.setAttribute('title', label);
+		button.setAttribute('aria-pressed', 'false');
+		return button;
+	};
+
 	const getLanguageName = (wrapper) => {
 		const prefix = 'mw-highlight-lang-';
 		const languageClass = wrapper.className
@@ -67,7 +78,7 @@
 			label.textContent = language;
 			toolbar.append(label);
 		}
-		toolbar.append(createCopyButton());
+		toolbar.append(createWrapButton(), createCopyButton());
 		return toolbar;
 	};
 
@@ -138,6 +149,18 @@
 		});
 
 		document.addEventListener('click', async (event) => {
+			const wrap = whale.closest(event.target, '.whale-code-wrap');
+			if (wrap) {
+				const wrapper = wrap.closest('.whale-code-block');
+				const pre = wrapper?.querySelector('pre');
+				if (pre) {
+					const enabled = wrapper.dataset.whaleCodeWrap !== 'true';
+					wrapper.dataset.whaleCodeWrap = String(enabled);
+					wrap.setAttribute('aria-pressed', String(enabled));
+					pre.scrollLeft = 0;
+				}
+				return;
+			}
 			const button = whale.closest(event.target, '.whale-code-copy');
 			if (!button) {
 				return;

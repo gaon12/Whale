@@ -375,9 +375,9 @@ assert(
 );
 assert(
 	plainWrapper.querySelectorAll('.whale-code-toolbar').length === 1 &&
-		plainToolbar.children.length === 1 &&
-		plainToolbar.children[0] === plainButton,
-	'The plain code wrapper should contain exactly one toolbar with one copy button.',
+		plainToolbar.children.length === 2 &&
+		plainToolbar.children[1] === plainButton,
+	'The plain code wrapper should contain one toolbar with wrap and copy buttons.',
 );
 assert(
 	plainButton.type === 'button' &&
@@ -409,9 +409,9 @@ assert(
 );
 assert(
 	highlight.querySelectorAll('.whale-code-toolbar').length === 1 &&
-		highlightToolbar.children.length === 2 &&
+		highlightToolbar.children.length === 3 &&
 		highlightToolbar.children[0] === languageLabel &&
-		highlightToolbar.children[1] === highlightButton &&
+		highlightToolbar.children[2] === highlightButton &&
 		languageLabel.textContent === 'Bash',
 	'The highlight toolbar should show its language before one copy button.',
 );
@@ -428,6 +428,7 @@ hookCallbacks[0]([content]);
 assert(
 	plainWrapper.querySelectorAll('.whale-code-toolbar').length === 1 &&
 		plainWrapper.querySelectorAll('.whale-code-copy').length === 1 &&
+		plainWrapper.querySelectorAll('.whale-code-wrap').length === 1 &&
 		highlight.querySelectorAll('.whale-code-toolbar').length === 1 &&
 		highlight.querySelectorAll('.whale-code-copy').length === 1 &&
 		highlight.querySelectorAll('.whale-code-language').length === 1 &&
@@ -452,8 +453,8 @@ assert(
 		dynamicWrapper.children[0] === dynamicToolbar &&
 		dynamicWrapper.children[1] === dynamicPre &&
 		dynamicWrapper.querySelectorAll('.whale-code-toolbar').length === 1 &&
-		dynamicToolbar.children.length === 1 &&
-		dynamicToolbar.children[0] === dynamicButton,
+		dynamicToolbar.children.length === 2 &&
+		dynamicToolbar.children[1] === dynamicButton,
 	'The hook should prepare a pre passed directly as its content root.',
 );
 
@@ -472,6 +473,35 @@ assert(
 );
 
 const originalPlainText = plainPre.textContent;
+const plainWrap = plainToolbar.querySelector('.whale-code-wrap');
+assert(
+	plainWrap?.type === 'button' &&
+		plainWrap.getAttribute('aria-label') === 'whale-code-wrap' &&
+		plainWrap.getAttribute('aria-pressed') === 'false',
+	'The wrap control must be named and expose its initial off state.',
+);
+await document.dispatchClick(plainWrap);
+assert(
+	plainWrap.getAttribute('aria-pressed') === 'true' &&
+		plainWrapper.dataset.whaleCodeWrap === 'true' &&
+		highlight.dataset.whaleCodeWrap === undefined &&
+		plainPre.textContent === originalPlainText &&
+		copiedTexts.length === 0,
+	'Wrapping must affect only its own block without changing or copying source text.',
+);
+hookCallbacks[0]([content]);
+assert(
+	plainWrapper.dataset.whaleCodeWrap === 'true' &&
+		plainToolbar.querySelectorAll('.whale-code-wrap').length === 1,
+	'Repeating a content hook must keep the wrap state and avoid duplicate controls.',
+);
+await document.dispatchClick(plainWrap);
+assert(
+	plainWrap.getAttribute('aria-pressed') === 'false' &&
+		plainWrapper.dataset.whaleCodeWrap === 'false' &&
+		plainPre.textContent === originalPlainText,
+	'A second wrap action must restore the unwrapped view and preserve the source.',
+);
 copyResults.push(true);
 await document.dispatchClick(plainButton);
 assert(
