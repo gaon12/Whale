@@ -146,9 +146,29 @@ foreach ( [ null, '', '20261210090000', '20240101000000' ] as $timestamp ) {
 $moduleSkin = new class extends SkinWhale {
 	public string $testAction = 'view';
 	public bool $testDiff = false;
+	public bool $testExists = true;
+	public bool $testArticle = true;
 
 	public function getTitle(): ?MediaWiki\Title\Title {
-		return new MediaWiki\Title\Title();
+		return new class( $this->testExists ) extends MediaWiki\Title\Title {
+			public function __construct( private bool $present ) {
+			}
+
+			public function exists(): bool {
+				return $this->present;
+			}
+		};
+	}
+
+	public function getOutput(): MediaWiki\Output\OutputPage {
+		return new class( $this->testArticle ) extends MediaWiki\Output\OutputPage {
+			public function __construct( private bool $article ) {
+			}
+
+			public function isArticle(): bool {
+				return $this->article;
+			}
+		};
 	}
 
 	public function getRequest(): WebRequest {
@@ -192,6 +212,19 @@ foreach ( [ 'skins.whale.articlejs', 'skins.whale.headingAnchors' ] as $module )
 	}
 }
 $moduleSkin->testDiff = false;
+$sectionTools = new ReflectionMethod( SkinWhale::class, 'shouldRenderSectionTools' );
+foreach ( [ [ false, true ], [ true, false ] ] as [ $exists, $article ] ) {
+	$moduleSkin->testExists = $exists;
+	$moduleSkin->testArticle = $article;
+	$modules = $moduleSkin->getWhaleClientModules();
+	if ( array_intersect( $modules, [ 'skins.whale.articlejs', 'skins.whale.headingAnchors' ] ) ||
+		$sectionTools->invoke( $moduleSkin )
+	) {
+		throw new RuntimeException( 'Missing pages and error output must not load article scripts or section tools.' );
+	}
+}
+$moduleSkin->testExists = true;
+$moduleSkin->testArticle = true;
 $renderer = new WhaleRenderer( $skin );
 $GLOBALS['wgWhaleEnableExternalLinkWarning'] = true;
 $GLOBALS['wgWhaleExternalLinkTrustedDomains'] = [ 'allowed.test', '*.children.test', false ];

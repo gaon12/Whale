@@ -101,6 +101,7 @@ class WhaleHooks {
 			}
 
 			if (
+				$sectionNavigationEnabled &&
 				( $wgWhaleEnableHeadingAnchors ?? true ) !== false &&
 				$userOptionsLookup->getOption( $sk->getUser(), 'whale-heading-anchors' ) !== false
 			) {
@@ -150,14 +151,15 @@ class WhaleHooks {
 	}
 
 	private static function shouldRenderSectionNavigation( OutputPage $out ): bool {
-		return self::isArticleView( $out->getTitle(), $out->getRequest() );
+		return $out->isArticle() && self::isArticleView( $out->getTitle(), $out->getRequest() );
 	}
 
-	/** Keep article controls out of diffs, editors, history, and special pages. */
+	/** Keep article controls out of missing pages, diffs, editors, and special pages. */
 	public static function isArticleView( ?MediaWiki\Title\Title $title, WebRequest $request ): bool {
 		return $title !== null && $title->getNamespace() !== NS_SPECIAL &&
 			$request->getVal( 'action', 'view' ) === 'view' &&
-			!$request->getCheck( 'diff' ) && !$request->getCheck( 'veaction' );
+			!$request->getCheck( 'diff' ) && !$request->getCheck( 'veaction' ) &&
+			( $title->exists() || $request->getCheck( 'oldid' ) );
 	}
 
 	/**

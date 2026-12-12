@@ -254,7 +254,8 @@ class SkinWhale extends SkinMustache {
 			$modules[] = 'skins.whale.references';
 			$modules[] = 'skins.whale.codeCopy';
 		}
-		$isArticleView = WhaleHooks::isArticleView( $title, $this->getRequest() );
+		$isArticleView = $this->getOutput()->isArticle() &&
+			WhaleHooks::isArticleView( $title, $this->getRequest() );
 		if ( $isArticleView ) {
 			$modules[] = 'skins.whale.articlejs';
 		}
@@ -511,11 +512,12 @@ class SkinWhale extends SkinMustache {
 
 	private function shouldRenderSectionTools(): bool {
 		$title = $this->getTitle();
-		if ( !$title || $title->getNamespace() === NS_SPECIAL || $title->isMainPage() ) {
+		if ( !$title || $title->isMainPage() ) {
 			return false;
 		}
 
-		return $this->getRequest()->getVal( 'action', 'view' ) === 'view';
+		return $this->getOutput()->isArticle() &&
+			WhaleHooks::isArticleView( $title, $this->getRequest() );
 	}
 
 	private function shouldRenderLiveRecent(): bool {

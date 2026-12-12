@@ -80,6 +80,23 @@ if ( WhaleHooks::isArticleView( $special, new WebRequest() ) ) {
 	throw new RuntimeException( 'Special pages must not enable article controls.' );
 }
 
+$missing = new class extends MediaWiki\Title\Title {
+	public function exists(): bool {
+		return false;
+	}
+};
+if ( WhaleHooks::isArticleView( $missing, new WebRequest() ) ) {
+	throw new RuntimeException( 'A missing page must not enable article section features.' );
+}
+$revisionRequest = new class extends WebRequest {
+	public function getCheck( string $name ): bool {
+		return $name === 'oldid';
+	}
+};
+if ( !WhaleHooks::isArticleView( $missing, $revisionRequest ) ) {
+	throw new RuntimeException( 'An existing old revision can still be read after the current page is deleted.' );
+}
+
 $cache = new class extends MediaWiki\WANObjectCache {
 	public array $entries = [];
 	public int $hits = 0;
@@ -172,6 +189,9 @@ $skin = new class extends Skin {
 	}
 };
 $out = new class( $skin ) extends OutputPage {
+	public bool $article = true;
+	public bool $missing = false;
+
 	public function __construct( private Skin $skin ) {
 	}
 
@@ -180,13 +200,32 @@ $out = new class( $skin ) extends OutputPage {
 	}
 
 	public function getTitle(): ?MediaWiki\Title\Title {
-		return $this->skin->getTitle();
+		return $this->missing ? new class extends MediaWiki\Title\Title {
+			public function exists(): bool {
+				return false;
+			}
+		} : $this->skin->getTitle();
+	}
+
+	public function isArticle(): bool {
+		return $this->article;
 	}
 };
 $render = static function ( string $html ) use ( $out ): string {
 	WhaleHooks::onOutputPageBeforeHTML( $out, $html );
 	return $html;
 };
+
+foreach ( [ [ false, false ], [ true, true ] ] as [ $article, $missingPage ] ) {
+	$out->article = $article;
+	$out->missing = $missingPage;
+	$html = '<h2 id="error">A system notice</h2>';
+	if ( $render( $html ) !== $html || $skin->userReads !== 0 || $cache->misses !== 0 ) {
+		throw new RuntimeException( 'Missing pages and non-article errors must skip preferences, cache access, and decoration.' );
+	}
+}
+$out->article = true;
+$out->missing = false;
 
 $plain = "<p title='keep-quotes'>&#x41;</p>";
 if ( $render( $plain ) !== $plain || $skin->userReads !== 0 || $cache->misses !== 0 ) {

@@ -8,9 +8,13 @@ depend on reader preferences. They must not be stored in the shared parser outpu
 
 `WhaleHooks::isArticleView()` is shared by the HTML hook and the skin's article
 module loader. It allows normal page views and old revision views. It skips
-special pages, missing titles, edit and submit actions, history, visual editor
+special pages, missing pages, edit and submit actions, history, visual editor
 requests, and any request with a `diff` parameter. This includes `diff=0`, empty
 diff parameters, and the default `action=view` used by comparison screens.
+An old revision can still use section controls when the current page is missing.
+The output must also be marked as article content. Core error screens that clear
+that flag skip decoration and article scripts. Missing-page notices do not get
+heading links, floating contents, or section navigation buttons.
 
 Skipped Whale views return before reading decoration preferences or parsing HTML.
 They also skip the article and heading copy scripts. Reference previews and code
