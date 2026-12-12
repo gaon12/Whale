@@ -115,6 +115,8 @@
 	const showCopyResult = (button, messageKey) => {
 		const token = String(++feedbackSequence);
 		button.dataset.whaleCodeCopyFeedback = token;
+		button.dataset.whaleCodeCopyState =
+			messageKey === 'whale-code-copied' ? 'copied' : 'failed';
 		setButtonLabel(button, getMessage(messageKey));
 
 		window.setTimeout(() => {
@@ -123,6 +125,7 @@
 			}
 
 			delete button.dataset.whaleCodeCopyFeedback;
+			delete button.dataset.whaleCodeCopyState;
 			setButtonLabel(button, getMessage('whale-code-copy'));
 		}, RESET_DELAY_MS);
 	};

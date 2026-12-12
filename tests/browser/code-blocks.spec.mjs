@@ -42,6 +42,82 @@ const installCopyControls = async (page) => {
 };
 
 for (const width of [390, 1440]) {
+	for (const [theme, osDark, dark] of [
+		['', true, false],
+		['whale-dark', false, true],
+		['whale-auto-dark', false, false],
+		['whale-auto-dark', true, true],
+	]) {
+		test(`compact code design follows ${theme || 'light'} with OS dark ${osDark} at ${width}px`, async ({
+			page,
+		}) => {
+			await page.setViewportSize({ width, height: 844 });
+			await page.emulateMedia({ colorScheme: osDark ? 'dark' : 'light' });
+			const markup = await renderSkin({
+				'html-title': 'Code design',
+				'html-body-content': `<div id="mw-content-text"><div class="mw-highlight mw-highlight-lang-typescript mw-highlight-lines mw-content-ltr" dir="ltr">
+<pre><span class="hll"><span class="linenos" data-line="1"></span><span class="kd">const</span> value = <span class="s2">"text"</span>;
+</span><span class="linenos" data-line="2"></span><span class="c1">// A readable comment.</span></pre></div></div>`,
+			});
+			await page.setContent(`<body class="Whale ${theme}">${markup}</body>`);
+			await page.addStyleTag({ content: await skinStyles() });
+			await page.addStyleTag({ content: syntaxHighlightStyles });
+			await installCopyControls(page);
+			const block = page.locator('.whale-code-block');
+			await expect(block).toHaveCSS('border-radius', '10px');
+			await expect(block).toHaveCSS(
+				'background-color',
+				dark ? 'rgb(14, 14, 17)' : 'rgb(255, 255, 255)',
+			);
+			await expect(block.locator('.whale-code-toolbar')).toHaveCSS(
+				'min-height',
+				'38px',
+			);
+			await expect(block.locator('pre')).toHaveCSS('box-shadow', 'none');
+			await expect(block.locator('pre')).toHaveCSS('font-size', '13px');
+			await expect(block.locator('.kd')).toHaveCSS(
+				'color',
+				dark ? 'rgb(244, 114, 182)' : 'rgb(190, 24, 93)',
+			);
+			await expect(block.locator('.hll')).not.toHaveCSS(
+				'background-color',
+				'rgb(255, 255, 204)',
+			);
+			const copy = block.getByRole('button');
+			await copy.focus();
+			await expect(copy).toHaveCSS('outline-style', 'solid');
+			const initialIcon = await copy.evaluate(
+				(el) => getComputedStyle(el, '::before').maskImage,
+			);
+			await page.keyboard.press('Space');
+			await expect(copy).toHaveAttribute(
+				'data-whale-code-copy-state',
+				'copied',
+			);
+			const checkedIcon = await copy.evaluate(
+				(el) => getComputedStyle(el, '::before').maskImage,
+			);
+			expect(checkedIcon).not.toBe('none');
+			expect(checkedIcon).not.toBe(initialIcon);
+			await expect(copy).not.toHaveAttribute(
+				'data-whale-code-copy-state',
+				/.+/,
+			);
+			expect(
+				await copy.evaluate((el) => getComputedStyle(el, '::before').maskImage),
+			).toBe(initialIcon);
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			const motion = await copy.evaluate((el) =>
+				getComputedStyle(el)
+					.transitionDuration.split(',')
+					.map(Number.parseFloat),
+			);
+			expect(Math.max(...motion)).toBeLessThanOrEqual(0.001);
+		});
+	}
+}
+
+for (const width of [390, 1440]) {
 	for (const dark of [false, true]) {
 		for (const enhanced of [false, true]) {
 			for (const direction of ['ltr', 'rtl']) {

@@ -481,6 +481,7 @@ assert(
 );
 assert(
 	plainButton.textContent === 'whale-code-copied' &&
+		plainButton.dataset.whaleCodeCopyState === 'copied' &&
 		plainButton.getAttribute('aria-label') === 'whale-code-copied',
 	'A successful copy should update both visible and accessible labels.',
 );
@@ -491,6 +492,7 @@ assert(
 timers.shift().callback();
 assert(
 	plainButton.textContent === 'whale-code-copy' &&
+		plainButton.dataset.whaleCodeCopyState === undefined &&
 		plainButton.getAttribute('aria-label') === 'whale-code-copy',
 	'Success feedback should restore both original labels.',
 );
@@ -499,6 +501,7 @@ copyResults.push(false);
 await document.dispatchClick(highlightButton);
 assert(
 	highlightButton.textContent === 'whale-code-copy-failed' &&
+		highlightButton.dataset.whaleCodeCopyState === 'failed' &&
 		highlightButton.getAttribute('aria-label') === 'whale-code-copy-failed',
 	'A false copy result should show accessible failure feedback.',
 );

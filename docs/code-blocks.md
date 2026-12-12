@@ -4,6 +4,26 @@ SyntaxHighlight owns the outside spacing of its code block. The `pre` element
 inside `.mw-highlight` must have no margin. Keep the code's inside padding,
 highlighted text, and copy controls.
 
+## Visual design
+
+Code blocks use a neutral surface, a thin border, 10px corners, and a compact
+38px toolbar. The language label uses the local monospace font. The copy button
+has an icon, rounded hover feedback, and a visible keyboard focus ring. A
+successful copy shows a green check and the translated success message, then
+restores the copy icon and label after two seconds. A failed copy keeps its
+translated error message.
+
+The palette follows Whale's light, dark, or automatic theme. Code uses a system
+monospace stack at 13px with 1.65 line spacing. No webfonts, external icons, or
+extra network requests are added. SyntaxHighlight tokens receive restrained
+colors in both themes. Highlighted lines use a soft tint and a thin edge marker
+instead of a yellow band. Line numbers keep their reserved space without a
+heavy background column. Inline code elsewhere in the article keeps its styling.
+
+The existing SyntaxHighlight HTML, line IDs, and source text remain intact.
+These styles also apply before copy controls load. The toolbar displays the
+real language; it does not invent a filename for an article snippet.
+
 ## Empty gray strips
 
 Whale gives ordinary `pre` elements a 16px top and bottom margin. SyntaxHighlight
@@ -47,7 +67,8 @@ The background now covers the whole highlighted line during horizontal scrolling
 Short highlighted lines still fill the visible code area. Adjacent highlights
 keep the normal line height. The rule supports numbered and unnumbered blocks
 in both text directions, without rewriting HTML or measuring line widths in
-JavaScript. SyntaxHighlight still owns highlight colors and token styles.
+JavaScript. SyntaxHighlight still supplies the highlight spans and token classes;
+Whale supplies their theme colors.
 
 ## Copy controls in editor previews
 
