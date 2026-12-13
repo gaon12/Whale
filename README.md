@@ -437,10 +437,15 @@ beta 배포 workflow는 저장소 변수 `WHALE_ENABLE_DEPLOY`가 `true`일 때 
 | Secret | 의미 |
 | --- | --- |
 | `WHALE_DEPLOY_KEY` | rsync/SSH에 사용할 private key |
+| `WHALE_DEPLOY_KNOWN_HOSTS` | Verified SSH host keys in `known_hosts` format |
 | `WHALE_DEPLOY_HOST` | 배포 대상 host |
 | `WHALE_DEPLOY_PORT` | SSH port. 없으면 `22` |
 | `WHALE_DEPLOY_USER` | SSH 사용자 |
 | `WHALE_DEPLOY_PATH` | 서버의 `skins/Whale` 경로 |
+
+Verify the host key through the server console or another trusted channel before
+setting `WHALE_DEPLOY_KNOWN_HOSTS`. Use `[host]:port` for a non-default SSH port.
+Deployment stops when the pin is absent, invalid, or does not match the server.
 
 ### 13. 설정 전체 표
 
@@ -1028,10 +1033,16 @@ The beta deploy workflow runs on `main` pushes when the repository variable `WHA
 | Secret | Meaning |
 | --- | --- |
 | `WHALE_DEPLOY_KEY` | Private key used by rsync/SSH |
+| `WHALE_DEPLOY_KNOWN_HOSTS` | Verified SSH host keys in `known_hosts` format |
 | `WHALE_DEPLOY_HOST` | Deployment host |
 | `WHALE_DEPLOY_PORT` | SSH port. Defaults to `22` when unset |
 | `WHALE_DEPLOY_USER` | SSH user |
 | `WHALE_DEPLOY_PATH` | Server path to `skins/Whale` |
+
+Verify the host key through the server console or another trusted channel before
+setting `WHALE_DEPLOY_KNOWN_HOSTS`. Use `[host]:port` for a non-default SSH port.
+Deployment stops when the pin is absent, invalid, or does not match the server.
+`npm test` checks the workflow's host-key pinning without contacting the host.
 
 ### 13. Configuration Reference
 

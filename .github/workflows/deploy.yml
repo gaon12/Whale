@@ -34,6 +34,7 @@ jobs:
     timeout-minutes: 15
     env:
       WHALE_DEPLOY_KEY: ${{ secrets.WHALE_DEPLOY_KEY }}
+      WHALE_DEPLOY_KNOWN_HOSTS: ${{ secrets.WHALE_DEPLOY_KNOWN_HOSTS }}
       WHALE_DEPLOY_HOST: ${{ secrets.WHALE_DEPLOY_HOST }}
       WHALE_DEPLOY_PORT: ${{ secrets.WHALE_DEPLOY_PORT || 22 }}
       WHALE_DEPLOY_USER: ${{ secrets.WHALE_DEPLOY_USER }}
@@ -45,7 +46,7 @@ jobs:
       - name: Validate deploy configuration
         run: |
           missing=0
-          for name in WHALE_DEPLOY_KEY WHALE_DEPLOY_HOST WHALE_DEPLOY_USER WHALE_DEPLOY_PATH; do
+          for name in WHALE_DEPLOY_KEY WHALE_DEPLOY_KNOWN_HOSTS WHALE_DEPLOY_HOST WHALE_DEPLOY_USER WHALE_DEPLOY_PATH; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing required deploy secret: ${name}"
               missing=1
@@ -58,7 +59,9 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s' "$WHALE_DEPLOY_KEY" > ~/.ssh/whale_deploy_key
           chmod 600 ~/.ssh/whale_deploy_key
-          ssh-keyscan -p "$WHALE_DEPLOY_PORT" "$WHALE_DEPLOY_HOST" >> ~/.ssh/known_hosts
+          printf '%s\n' "$WHALE_DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+          ssh-keygen -l -f ~/.ssh/known_hosts > /dev/null
 
       - name: Deploy with rsync
         run: |
@@ -66,5 +69,5 @@ jobs:
             --exclude '.git' \
             --exclude 'node_modules' \
             --exclude '/vendor/' \
-            -e "ssh -i ~/.ssh/whale_deploy_key -p $WHALE_DEPLOY_PORT" \
+            -e "ssh -i ~/.ssh/whale_deploy_key -p $WHALE_DEPLOY_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
             ./ "$WHALE_DEPLOY_USER@$WHALE_DEPLOY_HOST:$WHALE_DEPLOY_PATH"
