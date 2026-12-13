@@ -5,9 +5,17 @@ class WhaleFoldingParser {
 	public static function convert( string $text ): string {
 		$protected = [];
 		$prefix = 'WHALE_LITERAL_';
-		while ( str_contains( $text, $prefix ) ) {
-			$prefix .= '_';
+		$suffixLength = 0;
+		$position = strpos( $text, $prefix );
+		// Select the same collision-free marker without rescanning growing prefixes.
+		while ( $position !== false ) {
+			$offset = $position + strlen( $prefix );
+			$runLength = strspn( $text, '_', $offset );
+			$suffixLength = max( $suffixLength, $runLength + 1 );
+			$offset += $runLength;
+			$position = strpos( $text, $prefix, $offset );
 		}
+		$prefix .= str_repeat( '_', $suffixLength );
 		$masked = preg_replace_callback(
 			'/<!--.*?(?:-->|\z)|<(nowiki|pre|source|syntaxhighlight|math)\b(?![^>]*\/\s*>)[^>]*>.*?(?:<\/\1\s*>|\z)/is',
 			static function ( array $match ) use ( &$protected, $prefix ): string {

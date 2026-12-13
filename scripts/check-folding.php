@@ -38,6 +38,21 @@ if ( ( $manifest['Hooks']['ParserBeforeInternalParse'] ?? null ) !== 'WhaleHooks
 	throw new RuntimeException( 'Folding must be registered on the article parsing hook, not preprocess-only expansion.' );
 }
 $wgWhaleEnableFoldingBlocks = true;
+$collision = 'WHALE_LITERAL_' . str_repeat( '_', 500000 );
+$collisionInput = $collision . "\n{{{#!folding Collision\n<nowiki>WHALE_LITERAL_0_END</nowiki>\n}}}";
+$started = hrtime( true );
+$collisionOutput = WhaleFoldingParser::convert( $collisionInput );
+$milliseconds = ( hrtime( true ) - $started ) / 1000000;
+if ( $milliseconds > 1000 ) {
+	throw new RuntimeException( "Literal marker selection must stay bounded; took $milliseconds ms." );
+}
+if ( !str_contains( $collisionOutput, $collision ) ||
+	!str_contains( $collisionOutput, '<nowiki>WHALE_LITERAL_0_END</nowiki>' ) ||
+	substr_count( $collisionOutput, 'class="whale-folding"' ) !== 1
+) {
+	throw new RuntimeException( 'Marker collisions must preserve protected and ordinary text.' );
+}
+printf( "Literal marker collision fixture: %.2f ms\n", $milliseconds );
 $hookText = "{{{#!folding Hook\nReadable\n}}}";
 WhaleHooks::onParserBeforeInternalParse( null, $hookText, null );
 if ( !str_contains( $hookText, 'class="whale-folding"' ) ) {

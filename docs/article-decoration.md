@@ -27,6 +27,11 @@ readable.
 Plain HTML without headings, tables, folding blocks, or main-page theming returns
 unchanged. Section mode does not force a DOM parse when no sections exist.
 
+The folding preprocessor finds a collision-free literal marker in one forward
+scan. Long runs of underscores in authored text must not trigger repeated scans
+of growing prefixes. `composer test:folding` checks a 500,000-underscore fixture
+against a one-second budget and preserves protected literal text.
+
 For decorated fragments, Whale collects the heading list once before adding
 section wrappers. Section controls, numbers, and copy links reuse that list.
 Control labels are resolved once per fragment. Heading text is read without
