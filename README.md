@@ -780,6 +780,8 @@ found; the reader chooses when to open it. The check uses the page ID, pauses
 in hidden tabs and during editing, and skips old revisions and diff views.
 Closing the notice dismisses it for that page view. Network failures retry
 on the next interval without interrupting reading.
+On a missing page, the check uses its title and offers **View page** when the
+page is created, with a separate creation message.
 
 The category bar keeps VisualEditor's edit link vertically centered in its
 own column, including when categories wrap or hidden categories are shown.

@@ -197,6 +197,9 @@ foreach ( [ 'view', 'edit', 'submit' ] as $action ) {
 	if ( in_array( 'skins.whale.articlejs', $modules, true ) !== ( $action === 'view' ) ) {
 		throw new RuntimeException( 'Edit previews must not load unrelated view-only article behavior.' );
 	}
+	if ( in_array( 'skins.whale.revisionNotice', $modules, true ) !== ( $action === 'view' ) ) {
+		throw new RuntimeException( 'Only reading views must load revision checks.' );
+	}
 }
 $moduleSkin->testAction = 'history';
 foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
@@ -277,7 +280,8 @@ $sidebar = new ReflectionMethod( SkinWhale::class, 'shouldRenderSidebar' );
 $mobileRecent = new ReflectionMethod( SkinWhale::class, 'shouldRenderMobileLiveRecent' );
 if ( !$missingData->invoke( $missingSkin )['has-not-found'] || !$sidebar->invoke( $missingSkin ) ||
 	!$mobileRecent->invoke( $missingSkin, false ) ||
-	!in_array( 'skins.whale.liverc', $missingSkin->getWhaleClientModules(), true )
+	!in_array( 'skins.whale.liverc', $missingSkin->getWhaleClientModules(), true ) ||
+	!in_array( 'skins.whale.revisionNotice', $missingSkin->getWhaleClientModules(), true )
 ) {
 	throw new RuntimeException( 'A normal missing page must keep the sidebar and recent feeds.' );
 }
@@ -300,6 +304,9 @@ foreach ( [
 	$missingSkin->params = $params;
 	if ( $missingData->invoke( $missingSkin )['has-not-found'] ) {
 		throw new RuntimeException( 'The missing-page notice must not replace core messages, permission errors, or editing views.' );
+	}
+	if ( !$present && in_array( 'skins.whale.revisionNotice', $missingSkin->getWhaleClientModules(), true ) ) {
+		throw new RuntimeException( 'Creation checks must skip system messages, errors, historical views, and editors.' );
 	}
 }
 $renderer = new WhaleRenderer( $skin );

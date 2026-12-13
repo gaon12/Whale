@@ -5,6 +5,7 @@ const setup = async (
 	page,
 	{
 		config = {},
+		missing = false,
 		query = '',
 		latest = 41,
 		hidden = false,
@@ -17,8 +18,7 @@ const setup = async (
 	await page.setViewportSize({ width, height: 900 });
 	const markup = await renderSkin({
 		'html-title': 'Revision fixture',
-		'html-body-content':
-			'<div id="mw-content-text"><a id="reading" href="#Section">현재 문서 본문</a><div style="height:2000px"></div><p id="Section">현재 읽고 있는 문단</p></div>',
+		'html-body-content': `<div id="mw-content-text" ${missing ? 'class="whale-not-found"' : ''}><a id="reading" href="#Section">현재 문서 본문</a><div style="height:2000px"></div><p id="Section">현재 읽고 있는 문단</p></div>`,
 	});
 	await page.route('https://wiki.test/**', (route) =>
 		route.fulfill({
@@ -30,13 +30,14 @@ const setup = async (
 	await page.addStyleTag({ content: await skinStyles() });
 	await runtime(page);
 	await page.evaluate(
-		({ config, latest, hidden, slow }) => {
+		({ config, latest, hidden, slow, missing }) => {
 			const values = {
 				wgAction: 'view',
 				wgIsArticle: true,
-				wgArticleId: 7,
-				wgRevisionId: 41,
-				wgCurRevisionId: 41,
+				wgPageName: 'Example',
+				wgArticleId: missing ? 0 : 7,
+				wgRevisionId: missing ? 0 : 41,
+				wgCurRevisionId: missing ? 0 : 41,
 				...config,
 			};
 			mw.config = {
@@ -50,6 +51,8 @@ const setup = async (
 					({
 						'whale-revision-notice-message': '문서가 수정되었습니다.',
 						'whale-revision-notice-view-latest': '최신 버전 보기',
+						'whale-revision-notice-created': '문서가 생성되었습니다.',
+						'whale-revision-notice-view-page': '문서 보기',
 						close: '닫기',
 					})[key] || key,
 			});
@@ -76,6 +79,7 @@ const setup = async (
 									pageid: 7,
 									title: state.title || 'Example',
 									lastrevid: state.latest,
+									...state.page,
 								},
 							],
 						},
@@ -83,7 +87,7 @@ const setup = async (
 				},
 			});
 		},
-		{ config, latest, hidden, slow },
+		{ config, latest, hidden, slow, missing },
 	);
 	await page.locator('#reading').focus();
 	await page.addScriptTag({ path: 'js/revision-notice.js' });
@@ -91,6 +95,64 @@ const setup = async (
 const requestCount = (page) =>
 	page.evaluate(() => window.revisionState.requests.length);
 const notice = (page) => page.getByRole('status');
+
+test('a missing page polls by title and offers the created page once', async ({
+	page,
+}) => {
+	await setup(page, { missing: true, latest: 0, query: '?useskin=whale' });
+	await expect.poll(() => requestCount(page)).toBe(1);
+	expect(
+		await page.evaluate(() => window.revisionState.requests[0]),
+	).toMatchObject({ titles: 'Example' });
+	expect(
+		await page.evaluate(() => window.revisionState.requests[0]),
+	).not.toHaveProperty('pageids');
+	await expect(notice(page)).toHaveCount(0);
+	await page.evaluate(() => {
+		window.revisionState.latest = 42;
+	});
+	await page.clock.runFor(60000);
+	await expect(notice(page)).toContainText('문서가 생성되었습니다.');
+	await expect(page.locator('#reading')).toBeFocused();
+	await expect(page).toHaveURL(
+		'https://wiki.test/wiki/Example?useskin=whale#Section',
+	);
+	await page.clock.runFor(180000);
+	expect(await requestCount(page)).toBe(2);
+	await notice(page).getByRole('link', { name: '문서 보기' }).click();
+	await expect(page).toHaveURL(
+		'https://wiki.test/wiki/Example?action=view&useskin=whale#Section',
+	);
+});
+
+test('missing, invalid, and failed responses never announce creation; closing dismisses it', async ({
+	page,
+}) => {
+	await setup(page, { missing: true, latest: 0 });
+	await expect.poll(() => requestCount(page)).toBe(1);
+	for (const state of [
+		{ fail: true },
+		{ fail: false, latest: 42, page: { missing: true } },
+		{ page: { invalid: true } },
+		{ page: { pageid: -1 } },
+	]) {
+		await page.evaluate(
+			(state) => Object.assign(window.revisionState, state),
+			state,
+		);
+		await page.clock.runFor(60000);
+		await expect(notice(page)).toHaveCount(0);
+	}
+	await page.evaluate(() => {
+		window.revisionState.page = {};
+	});
+	await page.clock.runFor(60000);
+	await expect(notice(page)).toContainText('문서가 생성되었습니다.');
+	await notice(page).getByRole('button', { name: '닫기' }).click();
+	await page.clock.runFor(180000);
+	expect(await requestCount(page)).toBe(6);
+	await expect(notice(page)).toHaveCount(0);
+});
 
 test('a newer revision is announced once, and the reader opens the latest page', async ({
 	page,
@@ -123,6 +185,12 @@ for (const options of [
 	{ config: { wgAction: 'edit' } },
 	{ config: { wgIsArticle: false } },
 	{ config: { wgArticleId: 0 } },
+	{ missing: true, config: { wgPageName: '' } },
+	{ missing: true, config: { wgIsArticle: false } },
+	{ missing: true, query: '?oldid=41' },
+	{ missing: true, query: '?diff=42' },
+	{ missing: true, query: '?veaction=edit' },
+	{ missing: true, config: { wgAction: 'edit' } },
 	{ config: { wgRevisionId: 40 } },
 	{ query: '?oldid=41' },
 	{ query: '?diff=42' },
@@ -240,31 +308,34 @@ test('leaving a page suppresses late responses and a cached return resumes check
 	await expect(notice(page)).toBeVisible();
 });
 
-test('a revision already displayed after an inline save does not cause a stale notice', async ({
-	page,
-}) => {
-	await setup(page);
-	await expect.poll(() => requestCount(page)).toBe(1);
-	await page.evaluate(() => {
-		document.documentElement.classList.add('ve-active');
-		window.revisionState.latest = 42;
-		mw.config.set('wgRevisionId', 42);
-		mw.config.set('wgCurRevisionId', 42);
+for (const missing of [false, true]) {
+	test(`an inline save does not cause a stale notice (missing: ${missing})`, async ({
+		page,
+	}) => {
+		await setup(page, { missing, latest: missing ? 0 : 41 });
+		await expect.poll(() => requestCount(page)).toBe(1);
+		await page.evaluate(() => {
+			document.documentElement.classList.add('ve-active');
+			window.revisionState.latest = 42;
+			mw.config.set('wgRevisionId', 42);
+			mw.config.set('wgCurRevisionId', 42);
+		});
+		await page.clock.runFor(60000);
+		expect(await requestCount(page)).toBe(1);
+		await page.evaluate(() =>
+			document.documentElement.classList.remove('ve-active'),
+		);
+		await page.clock.runFor(60000);
+		await expect.poll(() => requestCount(page)).toBe(2);
+		await expect(notice(page)).toHaveCount(0);
+		await page.evaluate(() => {
+			window.revisionState.latest = 43;
+		});
+		await page.clock.runFor(60000);
+		await expect(notice(page)).toBeVisible();
+		await expect(notice(page)).toContainText('문서가 수정되었습니다.');
 	});
-	await page.clock.runFor(60000);
-	expect(await requestCount(page)).toBe(1);
-	await page.evaluate(() =>
-		document.documentElement.classList.remove('ve-active'),
-	);
-	await page.clock.runFor(60000);
-	await expect.poll(() => requestCount(page)).toBe(2);
-	await expect(notice(page)).toHaveCount(0);
-	await page.evaluate(() => {
-		window.revisionState.latest = 43;
-	});
-	await page.clock.runFor(60000);
-	await expect(notice(page)).toBeVisible();
-});
+}
 
 for (const width of [320, 1440])
 	for (const theme of ['', 'whale-dark', 'whale-auto-dark']) {

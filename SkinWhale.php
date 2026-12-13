@@ -259,6 +259,9 @@ class SkinWhale extends SkinMustache {
 		if ( $isArticleView ) {
 			$modules[] = 'skins.whale.articlejs';
 		}
+		if ( !$this->getRequest()->getCheck( 'oldid' ) && ( $isArticleView || $this->isMissingPageView() ) ) {
+			$modules[] = 'skins.whale.revisionNotice';
+		}
 		if ( $this->getWhaleAdClient() !== '' ) {
 			$modules[] = 'skins.whale.ads';
 		}

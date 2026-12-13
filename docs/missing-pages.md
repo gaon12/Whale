@@ -20,6 +20,14 @@ output retain core content. Create and search links use MediaWiki's URL builders
 MediaWiki keeps control of permissions and the response status. No GET request
 creates a page, and the skin does not change a 404 response to a successful one.
 
+While a missing-page notice is open, Whale checks its title once a minute using
+the same notice as revision updates. When the page exists, the notice says that
+it has been created and offers **View page**. It never reloads automatically.
+Hidden tabs, editing, network failures, and dismissal follow the revision notice
+rules. System messages and error screens do not start creation checks.
+Run `revision-notice.spec.mjs` and `revision-notice-mediawiki.spec.mjs` to check
+creation detection, navigation, and inline saves along with revision updates.
+
 Run format and lint checks before tests. For PHP changes, run PHP code style
 checks, `composer test:renderers`, `composer test:article-output`, and
 `composer analyse`. Run `npm test` and the `missing-pages.spec.mjs` and

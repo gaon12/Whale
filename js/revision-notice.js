@@ -4,13 +4,20 @@
 	whale.ready(() => {
 		const pageId = Number(mw.config.get('wgArticleId'));
 		const revisionId = Number(mw.config.get('wgRevisionId'));
+		const pageName = mw.config.get('wgPageName');
+		const missing =
+			pageId === 0 &&
+			revisionId === 0 &&
+			typeof pageName === 'string' &&
+			pageName.trim() !== '' &&
+			Boolean(document.querySelector('.whale-not-found'));
 		const url = new URL(location.href);
 		if (
 			mw.config.get('wgAction') !== 'view' ||
 			!mw.config.get('wgIsArticle') ||
-			pageId <= 0 ||
+			(!missing && pageId <= 0) ||
 			!Number.isInteger(pageId) ||
-			revisionId <= 0 ||
+			(!missing && revisionId <= 0) ||
 			!Number.isInteger(revisionId) ||
 			revisionId !== Number(mw.config.get('wgCurRevisionId')) ||
 			url.searchParams.has('oldid') ||
@@ -30,7 +37,7 @@
 					'.ve-activated, .ve-activating, .ve-active, #wpTextbox1',
 				),
 			);
-		const showNotice = (page) => {
+		const showNotice = (page, created) => {
 			const notice = document.createElement('div');
 			const message = document.createElement('span');
 			const latest = document.createElement('a');
@@ -38,7 +45,13 @@
 			notice.className = 'whale-revision-notice';
 			notice.setAttribute('role', 'status');
 			notice.setAttribute('aria-atomic', 'true');
-			message.textContent = mw.message('whale-revision-notice-message').text();
+			message.textContent = mw
+				.message(
+					created
+						? 'whale-revision-notice-created'
+						: 'whale-revision-notice-message',
+				)
+				.text();
 			latest.className = 'whale-btn whale-btn-primary';
 			const target = new URL(
 				mw.util.getUrl(page.title, { action: 'view' }),
@@ -49,7 +62,11 @@
 			target.hash = location.hash;
 			latest.href = target.href;
 			latest.textContent = mw
-				.message('whale-revision-notice-view-latest')
+				.message(
+					created
+						? 'whale-revision-notice-view-page'
+						: 'whale-revision-notice-view-latest',
+				)
 				.text();
 			close.type = 'button';
 			close.className = 'whale-revision-notice-close';
@@ -84,13 +101,18 @@
 				const response = await api.get({
 					action: 'query',
 					prop: 'info',
-					pageids: pageId,
+					...(missing ? { titles: pageName } : { pageids: pageId }),
 					formatversion: 2,
 					maxage: 0,
 					smaxage: 0,
 				});
 				const page = response?.query?.pages?.find(
-					(item) => item.pageid === pageId,
+					(item) =>
+						!item.missing &&
+						!item.invalid &&
+						(missing
+							? Number.isInteger(item.pageid) && item.pageid > 0
+							: item.pageid === pageId),
 				);
 				// VisualEditor may save and replace the displayed revision in place.
 				const displayedRevision = Number(mw.config.get('wgRevisionId'));
@@ -100,11 +122,11 @@
 					typeof page?.title === 'string' &&
 					Number.isInteger(page.lastrevid) &&
 					Number.isInteger(displayedRevision) &&
-					displayedRevision > 0 &&
+					(displayedRevision > 0 || (missing && displayedRevision === 0)) &&
 					page.lastrevid > displayedRevision
 				) {
 					notified = true;
-					showNotice(page);
+					showNotice(page, displayedRevision === 0);
 				}
 			} catch {
 				// A failed check must not interrupt reading; try again on the next tick.

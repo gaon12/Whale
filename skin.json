@@ -172,15 +172,9 @@
 			"scripts": [
 				"js/content-colors.js",
 				"js/share-button.js",
-				"js/revision-notice.js",
 				"js/contribution-graph.js"
 			],
-			"messages": [
-				"whale-share-copied",
-				"whale-revision-notice-message",
-				"whale-revision-notice-view-latest",
-				"close"
-			],
+			"messages": ["whale-share-copied", "close"],
 			"dependencies": [
 				"mediawiki.util",
 				"mediawiki.cookie",
@@ -189,6 +183,17 @@
 				"skins.whale.references",
 				"skins.whale.codeCopy"
 			]
+		},
+		"skins.whale.revisionNotice": {
+			"scripts": "js/revision-notice.js",
+			"messages": [
+				"whale-revision-notice-message",
+				"whale-revision-notice-view-latest",
+				"whale-revision-notice-created",
+				"whale-revision-notice-view-page",
+				"close"
+			],
+			"dependencies": ["mediawiki.util", "skins.whale.common"]
 		},
 		"skins.whale.externalLinkWarning": {
 			"scripts": "js/external-link-warning.js",
