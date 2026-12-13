@@ -246,6 +246,11 @@ for (const button of ['#searchGoButton', '#mw-searchButton']) {
 		expect(query.has(button === '#searchGoButton' ? 'go' : 'fulltext')).toBe(
 			true,
 		);
+		if (button === '#mw-searchButton') {
+			expect(new URL(page.url()).search).toBe(
+				'?search=%EB%A9%94%EC%B9%B4%EC%8B%9C%ED%8B%B0%3AZERO&title=%ED%8A%B9%EC%88%98%3A%EA%B2%80%EC%83%89&profile=default&fulltext=1',
+			);
+		}
 	});
 }
 

@@ -11,6 +11,10 @@ The search action explicitly opens the content profile (`profile=default`) with
 `fulltext=1`, so it searches instead of trying to open the missing title. Navbar
 searches also select the content profile when a title has no matching page.
 Readers can still choose the advanced profile on the search results page.
+The navbar search button submits `search`, `title`, `profile=default`, and
+`fulltext=1` in that order. The full-text autocomplete link uses the same fields.
+The search button's translated label is only display text, not the `fulltext`
+value. The separate view button keeps MediaWiki's direct page lookup.
 
 The notice is a named region. Its title is a paragraph, not an article section.
 It must not get a section number, collapse button, heading link, floating

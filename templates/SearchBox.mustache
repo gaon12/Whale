@@ -1,7 +1,5 @@
 {{#data-search}}
 <form action="{{action}}" id="searchform" class="whale-search-form">
-	<input type="hidden" name="title" value="{{title-value}}">
-	<input type="hidden" name="profile" value="default">
 	<div class="whale-search-group">
 		<input
 			type="search"
@@ -14,9 +12,11 @@
 			value="{{value}}"
 			aria-keyshortcuts="/"
 			autocomplete="off">
+		<input type="hidden" name="title" value="{{title-value}}">
+		<input type="hidden" name="profile" value="default">
 		<span class="whale-search-actions">
 			<button type="submit" name="go" value="{{go-label}}" id="searchGoButton" class="whale-btn whale-btn-secondary" aria-label="{{go-label}}" title="{{go-label}}">{{{ html-eye-icon }}}</button>
-			<button type="submit" name="fulltext" value="{{search-label}}" id="mw-searchButton" class="whale-btn whale-btn-secondary" aria-label="{{search-label}}" title="{{search-label}}">{{{ html-search-icon }}}</button>
+			<button type="submit" name="fulltext" value="1" id="mw-searchButton" class="whale-btn whale-btn-secondary" aria-label="{{search-label}}" title="{{search-label}}">{{{ html-search-icon }}}</button>
 		</span>
 	</div>
 	<button type="button" class="whale-mobile-search-close" aria-label="{{whale-close-label}}" title="{{whale-close-label}}"><span aria-hidden="true">&times;</span></button>
