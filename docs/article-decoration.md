@@ -44,6 +44,9 @@ legacy output. Fallback IDs remain intact and controls stay outside that span.
 Long titles wrap as one text area instead of shrinking each link or text fragment
 as a separate flex item. Section numbers stay on one line. The decoration cache
 version must change when this structure changes.
+Section headings start with their number and title, followed by the collapse
+button and copy control. The collapse icon must never appear before the number.
+Edit links stay at the right end or wrap below when space is limited.
 
 Main-page portal detection also looks inside Parsoid's direct lead section
 (`section[data-mw-section-id="0"]`). It keeps that wrapper, fallback IDs, and

@@ -192,6 +192,12 @@ foreach ( [ 'legacy', 'parsoid' ] as $parser ) {
 	) {
 		throw new RuntimeException( "The $parser output must preserve heading markup, edit links, clean labels, and numbering." );
 	}
+	$toggles = $xpath->query( '//button[@class="whale-section-toggle"]' );
+	foreach ( $toggles as $toggle ) {
+		if ( $xpath->query( 'preceding-sibling::span[@class="mw-headline"]/span[@class="whale-heading-number"]', $toggle )->length !== 1 ) {
+			throw new RuntimeException( "The $parser collapse button must follow the numbered heading label." );
+		}
+	}
 	$body = $dom->getElementById( 'whale-section-body-1' );
 	if ( !$body->hasAttribute( 'hidden' ) ||
 		!str_contains( $body->textContent, 'Child text' ) || str_contains( $body->textContent, 'Next text' )

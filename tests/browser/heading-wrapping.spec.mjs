@@ -67,6 +67,18 @@ for (const parser of ['legacy', 'parsoid']) {
 						});
 					expect(bounds.lines).toBe(1);
 					expect(bounds.width).toBeGreaterThanOrEqual(bounds.required - 1);
+					if (mode === 'all') {
+						const label = await heading.locator('.mw-headline').boundingBox();
+						const toggle = await heading
+							.locator('.whale-section-toggle')
+							.boundingBox();
+						const number = await heading
+							.locator('.whale-heading-number')
+							.boundingBox();
+						const box = await heading.boundingBox();
+						expect(number.x).toBeCloseTo(box.x, 0);
+						expect(toggle.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
+					}
 				}
 				const first = page.locator('.mw-parser-output h2');
 				await expect(first.locator('.whale-heading-anchor')).toHaveAttribute(
