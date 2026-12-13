@@ -11,7 +11,10 @@ for (const width of [390, 1440]) {
 			for (const wrapped of [false, true]) {
 				for (const decorated of [false, true]) {
 					for (let level = 1; level <= 6; level++) {
-						const heading = `<h${level}${wrapped ? '' : ' data-divider'}${decorated ? ' class="whale-section-heading"' : ''}><span class="mw-headline">문단 ${level}</span>${decorated ? '<button class="whale-section-toggle" type="button" aria-label="문단 접기"></button>' : ''}</h${level}>`;
+						const controls = decorated
+							? `<span class="whale-heading-number">${level}. </span><button class="whale-section-toggle" type="button" aria-label="문단 접기"></button>`
+							: '';
+						const heading = `<h${level}${wrapped ? '' : ' data-divider'}${decorated ? ' class="whale-section-heading"' : ''}><span class="mw-headline">${controls}문단 ${level}</span></h${level}>`;
 						sections.push(
 							wrapped
 								? `<div class="mw-heading mw-heading${level}" data-divider>${heading}<span class="mw-editsection"><a href="#edit-${level}">편집</a></span></div>`

@@ -333,7 +333,7 @@ class WhaleArticleDecorator {
 				$expandLabel,
 				$collapseLabel
 			);
-			$heading->appendChild( $button );
+			$label->insertBefore( $button, $label->firstChild );
 
 			self::wrapSectionBody( $dom, $container, $level, $bodyId, $collapsed );
 		}

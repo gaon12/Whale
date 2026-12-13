@@ -16,9 +16,9 @@ for (const width of [320, 390, 768, 1440]) {
 								? 'LongUnbrokenHeading'.repeat(8)
 								: `문단 ${level}`;
 					const controls = decorated
-						? '<button class="whale-section-toggle" type="button" aria-label="문단 접기"></button>'
+						? `<span class="whale-heading-number">${level}. </span><button class="whale-section-toggle" type="button" aria-label="문단 접기"></button>`
 						: '';
-					return `<div class="mw-heading mw-heading${level}"><h${level} id="section-${level}"${decorated ? ' class="whale-section-heading"' : ''}><span class="mw-headline">${title}</span>${controls}</h${level}><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="#edit-${level}">편집</a><span class="mw-editsection-divider"> | </span><a href="#source-${level}">원문 편집</a><span class="mw-editsection-bracket">]</span></span></div><p>본문 내용</p>`;
+					return `<div class="mw-heading mw-heading${level}"><h${level} id="section-${level}"${decorated ? ' class="whale-section-heading"' : ''}><span class="mw-headline">${controls}${title}</span></h${level}><span class="mw-editsection"><span class="mw-editsection-bracket">[</span><a href="#edit-${level}">편집</a><span class="mw-editsection-divider"> | </span><a href="#source-${level}">원문 편집</a><span class="mw-editsection-bracket">]</span></span></div><p>본문 내용</p>`;
 				})
 				.join('');
 			const markup = await renderSkin({

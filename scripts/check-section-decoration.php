@@ -194,8 +194,10 @@ foreach ( [ 'legacy', 'parsoid' ] as $parser ) {
 	}
 	$toggles = $xpath->query( '//button[@class="whale-section-toggle"]' );
 	foreach ( $toggles as $toggle ) {
-		if ( $xpath->query( 'preceding-sibling::span[@class="mw-headline"]/span[@class="whale-heading-number"]', $toggle )->length !== 1 ) {
-			throw new RuntimeException( "The $parser collapse button must follow the numbered heading label." );
+		if ( $xpath->query( 'preceding-sibling::*[1][@class="whale-heading-number"]', $toggle )->length !== 1 ||
+			$xpath->query( 'following-sibling::node()[normalize-space(.) != ""]', $toggle )->length === 0
+		) {
+			throw new RuntimeException( "The $parser heading must keep the number, collapse button, and title in that order." );
 		}
 	}
 	$body = $dom->getElementById( 'whale-section-body-1' );

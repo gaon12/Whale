@@ -40,12 +40,15 @@ links, formatting, fallback IDs, section IDs, and Parsoid metadata. Copy labels
 exclude section controls, numbering, and edit links.
 
 Parsoid heading text and inline formatting share a `mw-headline` span, matching
-legacy output. Fallback IDs remain intact and controls stay outside that span.
+legacy output. Fallback IDs remain intact. The collapse button is inline in the
+label; copy controls and edit links stay outside it.
 Long titles wrap as one text area instead of shrinking each link or text fragment
 as a separate flex item. Section numbers stay on one line. The decoration cache
 version must change when this structure changes.
-Section headings start with their number and title, followed by the collapse
-button and copy control. The collapse icon must never appear before the number.
+Section headings use the number, collapse button, and title in that order,
+matching Parsoid output before `b2d5114`. That commit wrapped the label before
+inserting the collapse button and moved it ahead of the number. Keep the number
+and collapse button inline with the title so wrapping does not change this order.
 Edit links stay at the right end or wrap below when space is limited.
 
 Main-page portal detection also looks inside Parsoid's direct lead section

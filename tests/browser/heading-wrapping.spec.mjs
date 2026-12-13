@@ -77,7 +77,17 @@ for (const parser of ['legacy', 'parsoid']) {
 							.boundingBox();
 						const box = await heading.boundingBox();
 						expect(number.x).toBeCloseTo(box.x, 0);
-						expect(toggle.x).toBeGreaterThanOrEqual(label.x + label.width - 1);
+						expect(toggle.x).toBeGreaterThanOrEqual(
+							number.x + number.width - 1,
+						);
+						expect(toggle.x + toggle.width).toBeLessThanOrEqual(
+							label.x + label.width + 1,
+						);
+						await expect(
+							heading.locator(
+								'.mw-headline > .whale-heading-number + .whale-section-toggle',
+							),
+						).toHaveCount(1);
 					}
 				}
 				const first = page.locator('.mw-parser-output h2');

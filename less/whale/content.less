@@ -677,8 +677,8 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading .mw-headline {
 	flex: 0 1 auto;
 	min-width: 0;
-	/* Leave room for the folding and copy buttons before edit links wrap. */
-	max-width: calc(100% - 3.5rem);
+	/* The collapse button is inline; leave room for the copy button. */
+	max-width: calc(100% - 1.75rem);
 }
 
 .Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading .whale-heading-number,
@@ -762,6 +762,7 @@ body.whale-font-scale-x-large .Whale .content-wrapper .whale-content .whale-cont
 	width: 1.75rem;
 	height: 1.75rem;
 	margin: -0.2rem 0;
+	vertical-align: middle;
 	padding: 0;
 	border: 0;
 	border-radius: 0;
