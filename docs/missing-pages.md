@@ -7,11 +7,16 @@ create the page, search for its title, and open the main page. It has no large
 404 badge, icon card, or duplicate edit toolbar. The sidebar and desktop or
 mobile recent-change feeds follow the same settings as existing pages.
 
+The search action explicitly opens the content profile (`profile=default`) with
+`fulltext=1`, so it searches instead of trying to open the missing title. Navbar
+searches also select the content profile when a title has no matching page.
+Readers can still choose the advanced profile on the search results page.
+
 The notice is a named region. Its title is a paragraph, not an article section.
 It must not get a section number, collapse button, heading link, floating
 contents entry, or section navigation button. The layout follows the configured
 Whale colors and light, dark, or automatic theme. Long page names and actions
-wrap on small screens. No extra settings, webfonts, or network requests are needed.
+wrap on small screens. The notice needs no extra settings or webfonts.
 
 `SkinWhale::isMissingPageView()` limits the notice to missing, ordinary page
 views whose output is still article content. Existing pages, system messages,
@@ -37,4 +42,6 @@ escaped notice text, long titles, theme colors, and working action links.
 
 With an isolated MediaWiki installation, also run
 `missing-pages-mediawiki.spec.mjs` to check real 404 responses and default system
-messages. Do not create a page as part of this check.
+messages, content search links, and navbar search fallback on desktop and mobile.
+This check does not create pages. The separate revision notice integration check
+creates and removes its own isolated test pages.

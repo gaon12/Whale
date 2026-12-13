@@ -5,7 +5,8 @@ import { renderSkin, runtime, skinStyles } from './helpers.mjs';
 const messages = JSON.parse(await readFile('i18n/ko.json', 'utf8'));
 const pageName = '아직 작성되지 않은 아주 긴 문서 이름 '.repeat(5).trim();
 const createUrl = 'https://whale.test/wiki/New_page?action=edit';
-const searchUrl = 'https://whale.test/wiki/Special:Search?search=New_page';
+const searchUrl =
+	'https://whale.test/wiki/Special:Search?search=New_page&profile=default&fulltext=1';
 const mainUrl = 'https://whale.test/wiki/Main_Page';
 
 const missingMarkup = (title = messages['whale-not-found-title']) =>

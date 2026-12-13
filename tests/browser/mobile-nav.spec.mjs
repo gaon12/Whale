@@ -242,6 +242,7 @@ for (const button of ['#searchGoButton', '#mw-searchButton']) {
 		const query = new URL(page.url()).searchParams;
 		expect(query.get('title')).toBe('특수:검색');
 		expect(query.get('search')).toBe('메카시티:ZERO');
+		expect(query.get('profile')).toBe('default');
 		expect(query.has(button === '#searchGoButton' ? 'go' : 'fulltext')).toBe(
 			true,
 		);

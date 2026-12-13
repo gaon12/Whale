@@ -456,6 +456,8 @@ class SkinWhale extends SkinMustache {
 		$pageName = $title->getPrefixedText();
 		$searchUrl = SpecialPage::getTitleFor( 'Search' )->getLocalURL( [
 			'search' => $pageName,
+			'profile' => 'default',
+			'fulltext' => 1,
 		] );
 		$mainPage = Title::newMainPage();
 

@@ -28,12 +28,46 @@ test.describe('MediaWiki missing pages', () => {
 		await expect(actions).toHaveCount(3);
 		await expect(actions.nth(0)).toHaveAttribute('href', /action=edit/);
 		await expect(actions.nth(1)).toHaveAttribute('href', /search=/);
+		await expect(actions.nth(1)).toHaveAttribute('href', /profile=default/);
+		await expect(actions.nth(1)).toHaveAttribute('href', /fulltext=1/);
+		await actions.nth(1).click();
+		await expect(page.locator('.mw-search-profile-tabs .current')).toHaveText(
+			'본문',
+		);
+		await page.goBack();
 		await actions.nth(2).click();
 		await expect(page.locator('.whale-home')).toBeVisible();
 		await expect(page.locator('body')).not.toContainText(
 			/Class "Title" not found|MediaWiki internal error/,
 		);
 	});
+
+	for (const width of [390, 1440]) {
+		for (const button of ['#searchGoButton', '#mw-searchButton']) {
+			test(`a nonexistent navbar search uses the content profile at ${width}px via ${button}`, async ({
+				page,
+			}) => {
+				await page.setViewportSize({ width, height: 1000 });
+				await page.goto(
+					`${base}/index.php?title=Missing_Whale_regression_page&useskin=whale`,
+				);
+				if (width < 992)
+					await page.locator('.whale-mobile-search-toggle').click();
+				await page
+					.locator('#searchInput')
+					.fill('Missing Whale search regression page');
+				await page.locator(button).click();
+				await expect(
+					page.locator('.mw-search-profile-tabs .current'),
+				).toHaveText('본문');
+				expect(new URL(page.url()).searchParams.get('profile')).toBe('default');
+				await page.getByRole('link', { name: '고급', exact: true }).click();
+				await expect(
+					page.locator('.mw-search-profile-tabs .current'),
+				).toHaveText('고급');
+			});
+		}
+	}
 
 	test('an uncustomized system message keeps its default content', async ({
 		page,
