@@ -4,7 +4,8 @@ A normal missing article uses a compact, left-aligned notice inside the existing
 document frame. The requested page name remains the page's only heading.
 The notice uses paragraphs for its title and help text, followed by links to
 create the page, search for its title, and open the main page. It has no large
-404 badge, icon card, duplicate edit toolbar, or recent-feed sidebar.
+404 badge, icon card, or duplicate edit toolbar. The sidebar and desktop or
+mobile recent-change feeds follow the same settings as existing pages.
 
 The notice is a named region. Its title is a paragraph, not an article section.
 It must not get a section number, collapse button, heading link, floating

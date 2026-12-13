@@ -12,7 +12,19 @@ const missingMarkup = (title = messages['whale-not-found-title']) =>
 	renderSkin({
 		'html-title': pageName,
 		'has-whale-not-found': true,
-		'has-whale-sidebar': false,
+		'has-whale-sidebar': true,
+		'has-whale-mobile-live-recent': true,
+		'data-whale-live-recent': {
+			'has-live-recent': true,
+			feeds: [{ heading: 'Recent changes', 'list-id': 'missing-recent' }],
+		},
+		'data-whale-mobile-live-recent': {
+			'has-live-recent': true,
+			classes: 'live-recent',
+			feeds: [
+				{ heading: 'Recent changes', 'list-id': 'missing-mobile-recent' },
+			],
+		},
 		'data-whale-content-tools': {
 			items: [{ 'html-link': '<a>Old edit tools</a>' }],
 		},
@@ -64,9 +76,19 @@ for (const width of [320, 390, 1440]) {
 			).toHaveCount(0);
 			await expect(
 				page.locator(
-					'.content-tools, .whale-not-found-icon, .whale-not-found-kicker, .whale-sidebar-column',
+					'.content-tools, .whale-not-found-icon, .whale-not-found-kicker',
 				),
 			).toHaveCount(0);
+			await expect(page.locator('.whale-sidebar-column')).toHaveCount(1);
+			await expect(page.locator('#missing-recent')).toHaveCount(1);
+			await expect(page.locator('#missing-mobile-recent')).toHaveCount(1);
+			await expect(
+				page.locator(
+					width >= 992
+						? '.whale-sidebar-column'
+						: '.mobile-live-recent-wrapper',
+				),
+			).toBeVisible();
 			await expect(notice).toHaveCSS('text-align', 'start');
 			await expect(notice).toHaveCSS('border-top-width', '0px');
 			await expect(notice.locator('.whale-not-found-title')).toHaveCSS(

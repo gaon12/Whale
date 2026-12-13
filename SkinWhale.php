@@ -495,7 +495,6 @@ class SkinWhale extends SkinMustache {
 
 		if (
 			!$title ||
-			$this->isMissingPageView() ||
 			$title->getNamespace() === NS_SPECIAL ||
 			$request->getCheck( 'handheld' ) ||
 			$request->getVal( 'useformat' ) === 'mobile' ||
@@ -529,7 +528,7 @@ class SkinWhale extends SkinMustache {
 	}
 
 	private function shouldRenderMobileLiveRecent( bool $hasSidebar ): bool {
-		if ( $this->isMissingPageView() || !$this->shouldRenderLiveRecent() ) {
+		if ( !$this->shouldRenderLiveRecent() ) {
 			return false;
 		}
 

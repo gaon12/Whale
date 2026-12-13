@@ -275,10 +275,17 @@ $missingSkin = new class extends SkinWhale {
 $missingData = new ReflectionMethod( SkinWhale::class, 'getNotFoundPageData' );
 $sidebar = new ReflectionMethod( SkinWhale::class, 'shouldRenderSidebar' );
 $mobileRecent = new ReflectionMethod( SkinWhale::class, 'shouldRenderMobileLiveRecent' );
-if ( !$missingData->invoke( $missingSkin )['has-not-found'] || $sidebar->invoke( $missingSkin ) ||
-	$mobileRecent->invoke( $missingSkin, false )
+if ( !$missingData->invoke( $missingSkin )['has-not-found'] || !$sidebar->invoke( $missingSkin ) ||
+	!$mobileRecent->invoke( $missingSkin, false ) ||
+	!in_array( 'skins.whale.liverc', $missingSkin->getWhaleClientModules(), true )
 ) {
-	throw new RuntimeException( 'A normal missing page must show the notice without desktop or mobile recent feeds.' );
+	throw new RuntimeException( 'A normal missing page must keep the sidebar and recent feeds.' );
+}
+foreach ( [ [ 'handheld' => '1' ], [ 'useformat' => 'mobile' ], [ 'mobileaction' => 'toggle_view_mobile' ] ] as $params ) {
+	$missingSkin->params = $params;
+	if ( $sidebar->invoke( $missingSkin ) || !$mobileRecent->invoke( $missingSkin, false ) ) {
+		throw new RuntimeException( 'Mobile missing pages must keep the mobile feed without a desktop sidebar.' );
+	}
 }
 foreach ( [
 	[ true, true, 0, [] ], [ false, false, 0, [] ],

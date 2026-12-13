@@ -21,11 +21,9 @@ test.describe('MediaWiki missing pages', () => {
 				'.whale-heading-number, .whale-heading-anchor, .whale-section-toggle, .whale-floating-toc, #whale-scrolltoc',
 			),
 		).toHaveCount(0);
-		await expect(
-			page.locator(
-				'.content-tools, .whale-sidebar-column, .mobile-live-recent-wrapper',
-			),
-		).toHaveCount(0);
+		await expect(page.locator('.content-tools')).toHaveCount(0);
+		await expect(page.locator('.whale-sidebar-column')).toBeVisible();
+		await expect(page.locator('.whale-sidebar .live-recent')).toHaveCount(2);
 		const actions = page.locator('.whale-not-found-actions a');
 		await expect(actions).toHaveCount(3);
 		await expect(actions.nth(0)).toHaveAttribute('href', /action=edit/);
