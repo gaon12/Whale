@@ -99,7 +99,7 @@ test.describe('MediaWiki integration', () => {
 		await expect(page.locator('#wpTextbox1')).toBeVisible();
 	});
 
-	test('the native mobile bar stays compact while its menu and search remain usable', async ({
+	test('the native mobile header keeps search visible below navigation', async ({
 		page,
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
@@ -115,17 +115,19 @@ test.describe('MediaWiki integration', () => {
 		);
 		expect(
 			(await page.locator('.whale-nav-wrapper').boundingBox()).height,
-		).toBeLessThanOrEqual(56);
-		await page.locator('.whale-mobile-nav-toggle').click();
+		).toBe(93);
+		if (await page.locator('.whale-mobile-nav-toggle').isVisible()) {
+			await page.locator('.whale-mobile-nav-toggle').click();
+		}
 		await expect(page.locator('.whale-navbar-menu')).toBeVisible();
 		await page.keyboard.press('Escape');
-		await page.locator('.whale-mobile-search-toggle').click();
+		await page.locator('#searchInput').click();
 		await expect(page.locator('#searchInput')).toBeFocused();
 		expect(
 			(await page.locator('.whale-nav-wrapper').boundingBox()).height,
-		).toBeLessThanOrEqual(56);
-		await page.locator('.whale-mobile-search-close').click();
-		await expect(page.locator('.whale-mobile-search-toggle')).toBeFocused();
+		).toBe(93);
+		await page.keyboard.press('Escape');
+		await expect(page.locator('#searchInput')).toBeFocused();
 		expect(
 			await page.evaluate(
 				() => document.body.scrollWidth > document.documentElement.clientWidth,

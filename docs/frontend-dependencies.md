@@ -111,13 +111,15 @@ and the disabled setting.
 
 ## Mobile search focus
 
-The compact mobile bar uses MediaWiki's early `client-js` class, so its initial
-CSS matches the layout shown after the skin modules finish loading. Its reserved
-top space starts at the one-row navbar height. The resize observer still updates
-that space for real changes. This avoids moving the whole article upward when
-ResourceLoader or an optimizer delays the skin scripts. The `client-nojs` layout
-keeps the visible search form and navigation links for readers without JavaScript.
-The mobile browser tests cover both layouts and delayed initialization.
+The mobile header keeps the navigation controls in the first row and always shows
+search directly below them. There is no search open or close button. The input
+keeps its native form, search actions, autocomplete hook, access key, and `/`
+keyboard shortcut. Focusing search leaves navigation and account tools visible.
+
+The early `client-js` styles reserve both rows before skin scripts load. The
+resize observer updates the article clearance when the header changes size.
+The `client-nojs` layout keeps search and navigation links visible too.
+The mobile tests cover both layouts, delayed scripts, resizing, and submission.
 
 The navbar search input uses `1rem` (16px at Whale's root size) below 1024px,
 including the search row shown before JavaScript loads. This avoids the small

@@ -110,9 +110,20 @@ test('automatic mobile icons use available space and keep dropdowns usable', asy
 	await expect(page.locator('.whale-mobile-nav-toggle')).toBeVisible();
 });
 
+test('mobile search stays visible directly below the navigation row', async ({
+	page,
+}) => {
+	await fixture(page, 390);
+	await expect(page.locator('#searchInput')).toBeVisible();
+	await expect(page.locator('.whale-mobile-search-toggle')).toHaveCount(0);
+	const brand = await page.locator('.whale-navbar-brand').boundingBox();
+	const form = await page.locator('#searchform').boundingBox();
+	expect(form.y).toBe(brand.y + brand.height);
+});
+
 for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 	for (const registered of [false, true]) {
-		test(`mobile navigation stays in one row at ${width}px for ${registered ? 'registered' : 'anonymous'} readers`, async ({
+		test(`mobile navigation and search stay in two rows at ${width}px for ${registered ? 'registered' : 'anonymous'} readers`, async ({
 			page,
 		}) => {
 			const errors = [];
@@ -120,8 +131,8 @@ for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 			await fixture(page, width, registered);
 			const nav = page.locator('.whale-nav-wrapper');
 			const height = (await nav.boundingBox()).height;
-			expect(height).toBeLessThanOrEqual(56);
-			await expect(page.locator('#searchInput')).toBeHidden();
+			expect(height).toBe(93);
+			await expect(page.locator('#searchInput')).toBeVisible();
 			await page.getByRole('button', { name: '탐색 메뉴' }).click();
 			await expect(
 				page.getByRole('link', { name: '최근 바뀜', exact: true }),
@@ -139,7 +150,7 @@ for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 			const scaleBefore = await page.evaluate(
 				() => window.visualViewport.scale,
 			);
-			await page.locator('.whale-mobile-search-toggle').click();
+			await page.locator('#searchInput').click();
 			await expect(page.locator('#searchInput')).toBeFocused();
 			await page.locator('#searchInput').fill('메카시티:ZERO');
 			const searchMetrics = await page.evaluate(() => ({
@@ -164,27 +175,27 @@ for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 				searchMetrics.viewportWidth,
 			);
 			expect((await nav.boundingBox()).height).toBe(height);
-			await page.keyboard.press('Escape');
-			await expect(page.locator('.whale-mobile-search-toggle')).toBeFocused();
+			await expect(page.locator('#searchInput')).toBeFocused();
 			await page.locator('#firstHeading').click();
 			await page.keyboard.press('/');
 			await expect(page.locator('#searchInput')).toBeFocused();
 			await expect(page.locator('#searchInput')).toHaveValue('메카시티:ZERO');
-			await page.locator('.whale-mobile-search-close').click();
-			await expect(page.locator('.whale-mobile-search-toggle')).toBeFocused();
+			await page.keyboard.press('Escape');
+			await expect(page.locator('#searchInput')).toBeFocused();
+			await expect(page.locator('#searchInput')).toBeVisible();
 			expect(
 				await page.evaluate(
 					() =>
 						document.body.scrollWidth > document.documentElement.clientWidth,
 				),
 			).toBe(false);
-			await page.locator('.whale-mobile-search-toggle').click();
+			await page.locator('#searchInput').click();
 			await page.setViewportSize({ width: 1440, height: 1000 });
-			await expect(page.locator('.whale-mobile-search-toggle')).toBeHidden();
+			await expect(page.locator('.whale-mobile-search-toggle')).toHaveCount(0);
 			await expect(page.locator('#searchInput')).toBeVisible();
 			await expect(page.locator('.whale-navbar-menu')).toBeVisible();
 			await page.setViewportSize({ width, height: 844 });
-			await expect(page.locator('#searchInput')).toBeHidden();
+			await expect(page.locator('#searchInput')).toBeVisible();
 			expect(errors).toEqual([]);
 		});
 	}
@@ -260,7 +271,7 @@ for (const button of ['#searchGoButton', '#mw-searchButton']) {
 		page,
 	}) => {
 		await fixture(page, 390);
-		await page.locator('.whale-mobile-search-toggle').click();
+		await page.locator('#searchInput').click();
 		await page.locator('#searchInput').fill('메카시티:ZERO');
 		await Promise.all([
 			page.waitForURL('https://whale.test/w/index.php?*'),
@@ -311,7 +322,7 @@ for (const width of [320, 390, 768]) {
 		expect(Math.abs((await wrapper.boundingBox()).y - before.y)).toBeLessThan(
 			1,
 		);
-		await page.locator('.whale-mobile-search-toggle').click();
+		await page.locator('#searchInput').click();
 		await expect(page.locator('#searchInput')).toBeFocused();
 	});
 }

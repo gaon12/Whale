@@ -1,6 +1,6 @@
 # Page delivery and site settings
 
-Whale uses system fonts by default, prepares the compact mobile bar from the
+Whale uses system fonts by default, reserves both mobile header rows from the
 early `client-js` class, and reserves recent-feed space. These changes are part
 of the skin. See [Frontend dependencies](frontend-dependencies.md) for settings
 and focused tests.

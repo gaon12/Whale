@@ -51,8 +51,6 @@ test.describe('MediaWiki missing pages', () => {
 				await page.goto(
 					`${base}/index.php?title=Missing_Whale_regression_page&useskin=whale`,
 				);
-				if (width < 992)
-					await page.locator('.whale-mobile-search-toggle').click();
 				await page
 					.locator('#searchInput')
 					.fill('Missing Whale search regression page');
@@ -85,8 +83,6 @@ test.describe('MediaWiki missing pages', () => {
 			await expect(page.locator('.mw-search-profile-tabs .current')).toHaveText(
 				'고급',
 			);
-			if (width < 992)
-				await page.locator('.whale-mobile-search-toggle').click();
 			await page.evaluate(() => mw.loader.using('mediawiki.searchSuggest'));
 			await page.locator('#searchInput').fill('');
 			await page
