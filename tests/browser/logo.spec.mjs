@@ -1,6 +1,37 @@
 import { expect, test } from '@playwright/test';
 import { renderSkin, skinStyles } from './helpers.mjs';
 
+for (const width of [390, 412]) {
+	test(`mobile logo size stays fixed when startup marks client-js at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 844 });
+		const markup = await renderSkin({
+			'data-whale-nav': {
+				'brand-logo':
+					'data:image/svg+xml,' +
+					encodeURIComponent(
+						'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128"><rect y="32" width="256" height="64" fill="white"/></svg>',
+					),
+				'brand-alt': 'Example Wiki',
+			},
+		});
+		await page.setContent(
+			`<html class="client-nojs"><body class="Whale">${markup}</body></html>`,
+		);
+		await page.addStyleTag({ content: await skinStyles() });
+		const logo = page.locator('.whale-navbar-brand-logo');
+		await logo.evaluate((image) => image.decode());
+		const before = await logo.boundingBox();
+		await page.evaluate(() => {
+			document.documentElement.className = 'client-js';
+		});
+		const after = await logo.boundingBox();
+		expect(after.width).toBe(before.width);
+		expect(after.height).toBe(before.height);
+	});
+}
+
 for (const width of [390, 1440]) {
 	for (const [imageWidth, imageHeight, padding = 0] of [
 		[120, 120],

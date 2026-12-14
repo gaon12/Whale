@@ -18,6 +18,9 @@ is needed. The skin does not inspect image pixels in the browser.
 The normal logo height is 36 CSS pixels on desktop and 24 CSS pixels in the
 compact mobile header. These values do not change when site scripts adjust
 the root text size. Browser page zoom still scales the whole page normally.
+Mobile sizing also applies while the root still has `client-nojs`, before
+MediaWiki startup changes it to `client-js`. Both startup states use the same
+logo size, so a slow startup cannot switch from desktop sizing to mobile sizing.
 
 After formatting and lint checks, run `composer test:renderers`, `composer analyse`,
 `npm test`, and the `logo.spec.mjs`, `mobile-nav.spec.mjs`, and `chrome.spec.mjs`
