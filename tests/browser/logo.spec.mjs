@@ -23,6 +23,7 @@ for (const width of [390, 412]) {
 		const logo = page.locator('.whale-navbar-brand-logo');
 		await logo.evaluate((image) => image.decode());
 		const before = await logo.boundingBox();
+		expect(before.height).toBe(44);
 		await page.evaluate(() => {
 			document.documentElement.className = 'client-js';
 		});
@@ -94,4 +95,41 @@ for (const width of [390, 1440]) {
 			});
 		}
 	}
+}
+
+for (const width of [390, 1440]) {
+	test(`loading the logo does not move navigation at ${width}px`, async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width, height: 900 });
+		let releaseImage;
+		await page.route('https://whale.test/logo.svg', async (route) => {
+			await new Promise((resolve) => {
+				releaseImage = resolve;
+			});
+			await route.fulfill({
+				contentType: 'image/svg+xml',
+				body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="128"><rect y="32" width="256" height="64" fill="white"/></svg>',
+			});
+		});
+		const markup = await renderSkin({
+			'data-whale-nav': {
+				'brand-logo': 'https://whale.test/logo.svg',
+				'brand-alt': 'Example Wiki',
+			},
+		});
+		await page.setContent(
+			`<html class="client-js"><body class="Whale">${markup}</body></html>`,
+			{ waitUntil: 'domcontentloaded' },
+		);
+		await page.addStyleTag({ content: await skinStyles() });
+		await expect.poll(() => Boolean(releaseImage)).toBe(true);
+		const before = await page.locator('.whale-navbar-navigation').boundingBox();
+		releaseImage();
+		await page
+			.locator('.whale-navbar-brand-logo')
+			.evaluate((image) => image.decode());
+		const after = await page.locator('.whale-navbar-navigation').boundingBox();
+		expect(after.x).toBe(before.x);
+	});
 }

@@ -15,8 +15,11 @@ including on a slow connection. Transparent padding belongs to the source image.
 Use a tightly cropped wordmark in the logo settings when a larger visible mark
 is needed. The skin does not inspect image pixels in the browser.
 
-The normal logo height is 36 CSS pixels on desktop and 24 CSS pixels in the
-compact mobile header. These values do not change when site scripts adjust
+The logo image box is 44 CSS pixels high on desktop and mobile. This gives
+padded artwork more room than the previous 24px mobile height. The brand link
+reserves 96px on mobile and 128px on desktop before the image downloads, so
+loading the image cannot move nearby controls. Wide or tall artwork is contained
+inside this box. These values do not change when site scripts adjust
 the root text size. Browser page zoom still scales the whole page normally.
 Mobile sizing also applies while the root still has `client-nojs`, before
 MediaWiki startup changes it to `client-js`. Both startup states use the same
@@ -28,5 +31,6 @@ browser tests. PHP checks cover wordmark, vector, raster, legacy, missing, and
 explicit logo settings using unrelated example sites. Browser checks cover square,
 wide, tall, and padded artwork at mobile and desktop widths, with and without
 JavaScript. They also compare the image and link bounds before and after scripts
-load to catch late size changes.
+load to catch late size changes. A delayed image response also checks that
+navigation stays in the same place while the logo downloads.
 They also change the root text size and check that the logo dimensions stay fixed.
