@@ -101,27 +101,26 @@
 				);
 			if (fits) {
 				navigation.classList.add('is-inline');
-				const style = getComputedStyle(nav);
+				const frame = nav.getBoundingClientRect();
+				const firstRow = nav
+					.querySelector('.whale-navbar-brand')
+					.getBoundingClientRect();
 				const row = [...nav.children].filter(
 					(child) =>
 						!child.matches('.whale-search-form') &&
 						child.getBoundingClientRect().width > 0,
 				);
-				const usedWidth = row.reduce((total, child) => {
-					const childStyle = getComputedStyle(child);
+				// Auto margins are free space. Check the rendered row instead of
+				// adding them to the width required by its controls.
+				fits = row.every((child) => {
+					const box = child.getBoundingClientRect();
 					return (
-						total +
-						child.getBoundingClientRect().width +
-						Number.parseFloat(childStyle.marginLeft) +
-						Number.parseFloat(childStyle.marginRight)
+						box.top < firstRow.bottom &&
+						box.bottom > firstRow.top &&
+						box.left >= frame.left - 0.5 &&
+						box.right <= frame.right + 0.5
 					);
-				}, 0);
-				fits =
-					usedWidth +
-						(row.length - 1) * (Number.parseFloat(style.columnGap) || 0) <=
-					nav.clientWidth -
-						Number.parseFloat(style.paddingLeft) -
-						Number.parseFloat(style.paddingRight);
+				});
 			}
 			navigation.classList.toggle('is-inline', fits);
 			if (wasInline !== fits) {

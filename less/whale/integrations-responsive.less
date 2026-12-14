@@ -376,11 +376,11 @@
 	}
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand {
 		--whale-logo-target-height: 1.5rem;
-		margin-inline-end: 0.25rem;
+		margin-inline-end: 0.5rem;
 	}
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-navigation {
 		position: static;
-		margin-left: auto;
+		margin-left: 0;
 	}
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-mobile-nav-toggle {
 		appearance: none;
@@ -446,10 +446,11 @@
 		box-shadow: none;
 	}
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-dropdown:not(.is-open) > .whale-dropdown-menu { display: none; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-login { margin-left: 0; padding-left: 0; }
+	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-login { margin-left: auto; padding-left: 0; }
+	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications + .whale-navbar-login { margin-left: 0; }
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-login .hide-logout { display: none; }
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-login .view-logout { display: flex; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications { gap: 0; margin: 0; margin-inline-end: 0.75rem; }
+	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications { gap: 0; margin: 0; margin-inline-start: auto; margin-inline-end: 0.75rem; }
 	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-notifications > li > a { width: 2rem; min-height: 2.5rem; padding: 0; }
 
 	/* Show only icons when the complete navigation row fits. */

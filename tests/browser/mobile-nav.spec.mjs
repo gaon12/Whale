@@ -121,6 +121,32 @@ test('mobile search stays visible directly below the navigation row', async ({
 	expect(form.y).toBe(brand.y + brand.height);
 });
 
+test('mobile icons start beside the logo and collapse only when the row is full', async ({
+	page,
+}) => {
+	await fixture(page, 768, true, true, true, true);
+	const brand = await page.locator('.whale-navbar-brand').boundingBox();
+	const navigation = page.locator('.whale-navbar-navigation');
+	const icons = await navigation.boundingBox();
+	expect(icons.x - brand.x - brand.width).toBeGreaterThanOrEqual(8);
+	expect(icons.x - brand.x - brand.width).toBeLessThanOrEqual(16);
+	await page.locator('.whale-navbar-menu').evaluate((menu) => {
+		for (let i = 0; i < 16; i++)
+			menu.append(menu.firstElementChild.cloneNode(true));
+	});
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeVisible();
+	await page.locator('.whale-mobile-nav-toggle').click();
+	await expect(page.locator('.whale-navbar-menu')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('.whale-navbar-menu')).toBeHidden();
+	await page.locator('.whale-navbar-menu').evaluate((menu) => {
+		while (menu.children.length > 4) menu.lastElementChild.remove();
+	});
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeHidden();
+	const restored = await navigation.boundingBox();
+	expect(restored.x - brand.x - brand.width).toBeLessThanOrEqual(16);
+});
+
 for (const width of [320, 390, 768, 1024, 1440]) {
 	for (const inline of [false, true]) {
 		test(`notification counts leave space before the profile at ${width}px with inline icons ${inline}`, async ({

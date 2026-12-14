@@ -111,7 +111,10 @@ badges in light and dark mode at mobile and desktop widths.
 
 `$wgWhaleMobileAutoIcons` defaults to `true`. On screens below 1024px, Whale
 shows navigation icons directly when all items fit beside the logo and account
-tools. It checks the available width again after resizing, logo changes, or menu
+tools. Navigation starts beside the logo with a small gap. Account tools stay
+on the right. The fit check uses the controls' rendered positions in the first
+row, so automatic margins and fractional pixels do not consume the icon budget.
+It checks the available width again after resizing, logo changes, or menu
 updates. If there is not enough room, or an item has no icon, it uses the menu
 button. Labels remain available to screen readers. Dropdowns still open on click.
 Set `$wgWhaleMobileAutoIcons = false;` in `LocalSettings.php` to always use the
