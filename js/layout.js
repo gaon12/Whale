@@ -82,43 +82,65 @@
 		const nav = document.querySelector('.whale-navbar');
 		const navigation = nav?.querySelector('.whale-navbar-navigation');
 		const menuToggle = nav?.querySelector('.whale-mobile-nav-toggle');
-		const disclosure = nav?.querySelector('.whale-nav-disclosure');
-		if (!navigation || !menuToggle || !disclosure) {
+		if (!navigation || !menuToggle) {
 			return;
 		}
 		const mobile = window.matchMedia('(max-width: 1023px)');
 		const menu = navigation.querySelector('.whale-navbar-menu');
-		let previousInline;
-		const syncMode = () => {
-			// CSS chooses the mode before scripts load. Only reset open menus
-			// and keyboard focus when that rendered mode changes.
-			const inline =
-				mobile.matches && getComputedStyle(disclosure).display === 'none';
-			if (previousInline !== undefined && previousInline !== inline) {
+		const updateIcons = () => {
+			if (!nav.hasAttribute('data-whale-auto-mobile-icons') || !menu) {
+				return;
+			}
+			const wasInline = navigation.classList.contains('is-inline');
+			const items = [...menu.children];
+			let fits =
+				mobile.matches &&
+				items.length > 0 &&
+				items.every((item) =>
+					item.querySelector('.whale-navbar-link > .whale-icon'),
+				);
+			if (fits) {
+				navigation.classList.add('is-inline');
+				const frame = nav.getBoundingClientRect();
+				const firstRow = nav
+					.querySelector('.whale-navbar-brand')
+					.getBoundingClientRect();
+				const row = [...nav.children].filter(
+					(child) =>
+						!child.matches('.whale-search-form') &&
+						child.getBoundingClientRect().width > 0,
+				);
+				// Auto margins are free space. Check the rendered row instead of
+				// adding them to the width required by its controls.
+				fits = row.every((child) => {
+					const box = child.getBoundingClientRect();
+					return (
+						box.top < firstRow.bottom &&
+						box.bottom > firstRow.top &&
+						box.left >= frame.left - 0.5 &&
+						box.right <= frame.right + 0.5
+					);
+				});
+			}
+			navigation.classList.toggle('is-inline', fits);
+			if (wasInline !== fits) {
 				setMenu(false);
 				closeAllDropdowns();
 				if (navigation.contains(document.activeElement)) {
-					(inline
-						? menu?.querySelector('.whale-navbar-link')
+					(fits
+						? menu.querySelector('.whale-navbar-link')
 						: menuToggle
 					)?.focus();
 				}
 			}
-			previousInline = inline;
 		};
 		const setMenu = (open, restoreFocus = false) => {
-			disclosure.open = open;
 			navigation.classList.toggle('is-open', open);
 			menuToggle.setAttribute('aria-expanded', String(open));
 			if (restoreFocus) {
 				menuToggle.focus();
 			}
 		};
-		setMenu(disclosure.open);
-		disclosure.addEventListener('toggle', () => {
-			navigation.classList.toggle('is-open', disclosure.open);
-			menuToggle.setAttribute('aria-expanded', String(disclosure.open));
-		});
 		document.addEventListener('click', (event) => {
 			if (!mobile.matches) {
 				return;
@@ -142,20 +164,23 @@
 			if (!mobile.matches) {
 				setMenu(false);
 			}
-			syncMode();
+			updateIcons();
 		});
-		syncMode();
-		window.addEventListener('resize', whale.rafThrottle(syncMode));
+		updateIcons();
+		window.addEventListener('resize', whale.rafThrottle(updateIcons));
 		if (window.ResizeObserver) {
-			const observer = new ResizeObserver(syncMode);
+			const observer = new ResizeObserver(updateIcons);
 			[nav, ...nav.children]
-				.filter((child) => !child.matches('.whale-search-form'))
+				.filter(
+					(child) =>
+						child !== navigation && !child.matches('.whale-search-form'),
+				)
 				.forEach((child) => {
 					observer.observe(child);
 				});
 		}
 		if (menu && window.MutationObserver) {
-			new MutationObserver(syncMode).observe(menu, {
+			new MutationObserver(updateIcons).observe(menu, {
 				childList: true,
 				subtree: true,
 			});

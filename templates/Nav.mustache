@@ -4,9 +4,7 @@
 		<img class="whale-navbar-brand-logo" src="{{brand-logo}}" alt="{{brand-alt}}" decoding="async" fetchpriority="high">
 	</a>
 	<div class="whale-navbar-navigation">
-		<details class="whale-nav-disclosure">
-			<summary class="whale-mobile-nav-toggle" role="button" aria-label="{{navigation-label}}" title="{{navigation-label}}" aria-controls="whale-navigation-menu">{{{ html-navigation-icon }}}</summary>
-		</details>
+		<button type="button" class="whale-mobile-nav-toggle" aria-label="{{navigation-label}}" title="{{navigation-label}}" aria-controls="whale-navigation-menu" aria-expanded="false">{{{ html-navigation-icon }}}</button>
 		<ul class="whale-navbar-menu" id="whale-navigation-menu">
 			{{#items}}
 				<li class="{{classes}}">

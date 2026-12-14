@@ -8,7 +8,6 @@ const fixture = async (
 	enhanced = true,
 	clientJs = enhanced,
 	inline = false,
-	itemCount = 4,
 ) => {
 	await page.setViewportSize({ width, height: 844 });
 	const markup = await renderSkin({
@@ -73,11 +72,6 @@ const fixture = async (
 		}),
 	);
 	await page.goto('https://whale.test/');
-	await page.locator('.whale-navbar-menu').evaluate((menu, count) => {
-		while (menu.children.length < count)
-			menu.append(menu.firstElementChild.cloneNode(true));
-		while (menu.children.length > count) menu.lastElementChild.remove();
-	}, itemCount);
 	await page.addStyleTag({ content: await skinStyles() });
 	if (enhanced) {
 		await page.evaluate(() => {
@@ -367,8 +361,6 @@ test('search and navigation remain available without JavaScript', async ({
 	await fixture(page, 390, false, false);
 	await expect(page.locator('#searchInput')).toBeVisible();
 	await expect(page.locator('#searchInput')).toHaveCSS('font-size', '16px');
-	await expect(page.locator('.whale-navbar-menu')).toBeHidden();
-	await page.locator('.whale-mobile-nav-toggle').click();
 	await expect(page.locator('.whale-navbar-menu')).toBeVisible();
 });
 
@@ -395,47 +387,5 @@ for (const width of [320, 390, 768]) {
 		);
 		await page.locator('#searchInput').click();
 		await expect(page.locator('#searchInput')).toBeFocused();
-	});
-}
-
-for (const [width, registered, count, inline, clientJs] of [
-	[390, false, 4, true, true],
-	[390, false, 4, true, false],
-	[768, true, 4, true, true],
-	[768, true, 4, true, false],
-	[320, true, 4, false, true],
-	[320, true, 4, false, false],
-	[768, false, 20, false, true],
-	[768, false, 20, false, false],
-]) {
-	test(`first layout chooses ${inline ? 'icons' : 'the menu button'} at ${width}px with ${count} items and registered ${registered} before client-js ${!clientJs}`, async ({
-		page,
-	}) => {
-		await fixture(page, width, registered, false, clientJs, true, count);
-		const toggle = page.locator('.whale-mobile-nav-toggle');
-		const menu = page.locator('.whale-navbar-menu');
-		if (inline) {
-			await expect(toggle).toBeHidden();
-			await expect(menu).toBeVisible();
-		} else {
-			await expect(toggle).toBeVisible();
-			await expect(menu).toBeHidden();
-		}
-		if (!inline) {
-			await toggle.click();
-			await expect(menu).toBeVisible();
-			await toggle.click();
-			await expect(menu).toBeHidden();
-		}
-		const before = await page.locator('.whale-navbar-navigation').boundingBox();
-		await page.evaluate(() => {
-			document.documentElement.className = 'client-js';
-		});
-		await page.addScriptTag({ path: 'js/common.js' });
-		await page.addScriptTag({ path: 'js/layout.js' });
-		expect(await toggle.isVisible()).toBe(!inline);
-		expect(
-			await page.locator('.whale-navbar-navigation').boundingBox(),
-		).toEqual(before);
 	});
 }
