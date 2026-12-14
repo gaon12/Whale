@@ -41,6 +41,15 @@ for (const width of [390, 1440]) {
 				await expect(logo).toBeVisible();
 				const brand = await page.locator('.whale-navbar-brand').boundingBox();
 				const image = await logo.boundingBox();
+				await page.evaluate(() => {
+					document.documentElement.style.fontSize = '18px';
+				});
+				const resizedText = await logo.boundingBox();
+				expect(resizedText.width).toBe(image.width);
+				expect(resizedText.height).toBe(image.height);
+				await page.evaluate(() => {
+					document.documentElement.style.fontSize = '';
+				});
 				expect(image.x).toBeGreaterThanOrEqual(brand.x);
 				expect(image.y).toBeGreaterThanOrEqual(brand.y);
 				expect(image.x + image.width).toBeLessThanOrEqual(
