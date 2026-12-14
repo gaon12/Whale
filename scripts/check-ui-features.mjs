@@ -864,12 +864,10 @@ assertIncludes(
 	'object-position: left center',
 	'Navbar logo alignment',
 );
-assertIncludes(layout, 'normalizeBrandLogo', 'Transparent logo normalization');
-assertIncludes(layout, 'getImageData', 'Transparent logo alpha bounds');
-assertIncludes(
-	styles,
-	'.whale-navbar-brand.whale-navbar-brand-normalized',
-	'Normalized navbar logo frame',
+assertNotIncludes(
+	layout,
+	'getImageData',
+	'Logo sizing must not depend on asynchronous pixel reads',
 );
 assertIncludes(
 	navTemplate,

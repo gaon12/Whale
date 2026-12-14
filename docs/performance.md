@@ -24,10 +24,11 @@ normal MediaWiki administration policy.
 The navbar uses an optional `WhaleNavBarLogoImage` override, then the configured
 `Logos.wordmark.src`, `Logos.svg`, `Logos.1x`, or legacy `Logo`. With none configured,
 it uses the bundled Whale image. It never selects another wiki's branding.
-Initial sizing contains the whole image at any aspect ratio, including before
-JavaScript loads or when a remote image cannot be inspected. Runtime transparency
-analysis can trim empty padding from readable images. It samples at most 256 by
-256 pixels. A configured wordmark or SVG avoids downloading a large raster logo.
+CSS contains the whole image at any aspect ratio before and after JavaScript
+loads. The browser does not crop transparent padding or enlarge the image after
+decoding it. This prevents late logo and menu size changes. A tightly cropped
+wordmark can provide a larger visible logo without changing size after loading.
+A configured wordmark or SVG avoids downloading a large raster logo.
 The skin does not fetch remote images on the server or rewrite original files.
 Use small logo variants in MediaWiki's standard logo settings when available.
 
