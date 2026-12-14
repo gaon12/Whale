@@ -369,25 +369,27 @@
 
 /* Keep the navigation row above an always-visible search row. */
 @media screen and (max-width: 1023px) {
-	/* Core marks client-js in the head, before the delayed skin modules run. */
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .content-wrapper {
+	/* Keep the first layout independent of delayed MediaWiki startup. */
+	html:root .Whale .content-wrapper {
 		margin-top: var(--whale-nav-clearance, calc(var(--whale-nav-height) + 2.5rem + 1px));
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar {
+	html:root .Whale .whale-nav-wrapper .whale-navbar {
 		position: relative;
 		flex-wrap: wrap;
 		gap: 0 0.125rem;
 		padding: 0 0.5rem;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand {
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand {
 		--whale-logo-target-height: 44px;
 		margin-inline-end: 0.5rem;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-navigation {
+	html:root .Whale .whale-nav-wrapper .whale-navbar-navigation {
 		position: static;
 		margin-left: 0;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-mobile-nav-toggle {
+	html:root .Whale .whale-nav-wrapper .whale-nav-disclosure { display: block; }
+	html:root .Whale .whale-nav-wrapper .whale-mobile-nav-toggle {
+		list-style: none;
 		appearance: none;
 		display: inline-flex;
 		align-items: center;
@@ -402,19 +404,20 @@
 		color: #fff;
 		cursor: pointer;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-mobile-nav-toggle:focus-visible {
+	html:root .Whale .whale-nav-wrapper .whale-mobile-nav-toggle::-webkit-details-marker { display: none; }
+	html:root .Whale .whale-nav-wrapper .whale-mobile-nav-toggle:focus-visible {
 		outline: 2px solid #fff;
 		outline-offset: -2px;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-search-form {
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-search-form {
 		display: flex;
 		flex: 0 0 calc(100% + 1rem);
 		width: calc(100% + 1rem);
 		margin: 0 -0.5rem;
 		padding: 0;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-search-form .whale-search-group { flex: 1; min-width: 0; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu {
+	html:root .Whale .whale-nav-wrapper .whale-search-form .whale-search-group { flex: 1; min-width: 0; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu {
 		position: absolute;
 		top: 100%;
 		right: 0.5rem;
@@ -430,81 +433,98 @@
 		border-radius: var(--whale-radius-control);
 		background: var(--whale-surface-elevated-color);
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-navigation.is-open > .whale-navbar-menu { display: flex; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-navbar-link {
+	html:root .Whale .whale-nav-wrapper .whale-navbar-navigation:has(> .whale-nav-disclosure[open]) > .whale-navbar-menu { display: flex; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-navbar-link {
 		justify-content: flex-start;
 		width: 100%;
 		padding: 0 0.75rem;
 		color: var(--whale-text-color);
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu .whale-navbar-item .whale-navbar-link:hover,
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu .whale-navbar-item .whale-navbar-link:focus {
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu .whale-navbar-item .whale-navbar-link:hover,
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu .whale-navbar-item .whale-navbar-link:focus {
 		background-color: var(--whale-hover-color);
 		color: var(--whale-text-color);
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-navbar-link .hide-title { display: inline; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-icon { margin-right: 0.5rem; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-dropdown-menu {
+	html:root .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-navbar-link .hide-title { display: inline; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-menu .whale-navbar-item .whale-icon { margin-right: 0.5rem; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-menu .whale-dropdown-menu {
 		position: static;
 		min-width: 0;
 		margin: 0 0 0 0.5rem;
 		box-shadow: none;
 	}
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-menu .whale-dropdown:not(.is-open) > .whale-dropdown-menu { display: none; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-login { margin-left: auto; padding-left: 0; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications + .whale-navbar-login { margin-left: 0; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-login .hide-logout { display: none; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-login .view-logout { display: flex; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications { gap: 0; margin: 0; margin-inline-start: auto; margin-inline-end: 0.75rem; }
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar-notifications > li > a { width: 2rem; min-height: 2.5rem; padding: 0; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-menu .whale-dropdown:not(.is-open) > .whale-dropdown-menu { display: none; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-login { margin-left: auto; padding-left: 0; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications + .whale-navbar-login { margin-left: 0; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-login .hide-logout { display: none; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-login .view-logout { display: flex; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications { gap: 0; margin: 0; margin-inline-start: auto; margin-inline-end: 0.75rem; }
+	html:root .Whale .whale-nav-wrapper .whale-navbar-notifications > li > a { width: 2rem; min-height: 2.5rem; padding: 0; }
 
-	/* Show only icons when the complete navigation row fits. */
-	html:is(.client-js, [data-whale-layout-runtime="ready"]) .Whale .whale-nav-wrapper .whale-navbar {
-		.whale-navbar-brand { flex-shrink: 0; }
-		.whale-navbar-navigation.is-inline {
-			> .whale-mobile-nav-toggle { display: none; }
-			> .whale-navbar-menu {
-				position: static;
-				display: flex;
-				flex-direction: row;
-				gap: 0;
-				max-height: none;
-				overflow: visible;
-				padding: 0;
-				border: 0;
-				background: transparent;
-				> .whale-navbar-item {
-					flex: 0 0 2.75rem;
-					> .whale-navbar-link {
-						justify-content: center;
-						width: 2.75rem;
-						padding: 0;
-						color: #fff;
-						&:hover, &:focus { background-color: rgba(255, 255, 255, 0.14); color: #fff; }
-						&::after { display: none; }
-						.whale-icon { margin: 0; }
-						.hide-title {
-							position: absolute;
-							width: 1px;
-							height: 1px;
-							overflow: hidden;
-							clip-path: inset(50%);
-							white-space: nowrap;
-						}
-					}
-					> .whale-dropdown-menu {
+	/* The navigation receives only the space left by the logo and account tools.
+	   Container queries choose its mode in the first styled layout. */
+	html:root .Whale .whale-nav-wrapper .whale-navbar[data-whale-auto-mobile-icons] .whale-navbar-navigation {
+		flex: 1 1 0;
+		min-width: 2.5rem;
+		container: whale-navigation / inline-size;
+	}
+
+	.mobile-inline-icons() {
+		> .whale-nav-disclosure { display: none; }
+		> .whale-navbar-menu {
+			position: static;
+			display: flex;
+			flex-direction: row;
+			gap: 0;
+			max-height: none;
+			overflow: visible;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			> .whale-navbar-item {
+				flex: 0 0 2.75rem;
+				> .whale-navbar-link {
+					justify-content: center;
+					width: 2.75rem;
+					padding: 0;
+					color: #fff;
+					&:hover, &:focus { background-color: rgba(255, 255, 255, 0.14); color: #fff; }
+					&::after { display: none; }
+					.whale-icon { margin: 0; }
+					.hide-title {
 						position: absolute;
-						top: 100%;
-						right: 0.5rem;
-						left: 0.5rem;
-						margin: 0;
-						max-height: calc(100dvh - var(--whale-nav-height) - 1rem);
-						overflow: auto;
+						width: 1px;
+						height: 1px;
+						overflow: hidden;
+						clip-path: inset(50%);
+						white-space: nowrap;
 					}
+				}
+				> .whale-dropdown-menu {
+					position: absolute;
+					top: 100%;
+					right: 0.5rem;
+					left: 0.5rem;
+					margin: 0;
+					max-height: calc(100dvh - var(--whale-nav-height) - 1rem);
+					overflow: auto;
 				}
 			}
 		}
 	}
+
+	// At the 1023px mobile limit, 24 controls of 2.75rem cannot fit at
+	// the supported 16px root size. Larger menus always use the button.
+	.mobile-icon-count(@count) when (@count <= 23) {
+		@required-width: (@count * 2.75rem);
+		@container whale-navigation (min-width: @required-width) {
+			html:root .Whale .whale-nav-wrapper .whale-navbar[data-whale-auto-mobile-icons] .whale-navbar-navigation:has(> .whale-navbar-menu > :nth-child(@{count}):last-child):not(:has(> .whale-navbar-menu > * > .whale-navbar-link > :first-child:not(.whale-icon))):not(:has(> .whale-navbar-menu > * > .whale-navbar-link:empty)) {
+				.mobile-inline-icons();
+			}
+		}
+		.mobile-icon-count((@count + 1));
+	}
+	.mobile-icon-count(1);
 }
 
 @media screen and (max-width: 22rem) {

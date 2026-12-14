@@ -112,15 +112,30 @@ badges in light and dark mode at mobile and desktop widths.
 `$wgWhaleMobileAutoIcons` defaults to `true`. On screens below 1024px, Whale
 shows navigation icons directly when all items fit beside the logo and account
 tools. Navigation starts beside the logo with a small gap. Account tools stay
-on the right. The fit check uses the controls' rendered positions in the first
-row, so automatic margins and fractional pixels do not consume the icon budget.
-It checks the available width again after resizing, logo changes, or menu
-updates. If there is not enough room, or an item has no icon, it uses the menu
-button. Labels remain available to screen readers. Dropdowns still open on click.
+on the right. CSS gives navigation the width left by those controls. Container
+queries compare that width with the number of 2.75rem icon controls during the
+first styled layout, before skin JavaScript loads. There is no startup switch
+from the menu button to icons. CSS updates the mode after resizing or menu
+changes. Menus with 24 or more items always use the button; these cannot fit
+in the mobile header at the supported root text size. Browsers without container
+queries keep the menu button. If there is not enough room, or an item has no
+icon, it uses the menu button. Labels remain available to screen readers. Dropdowns still open on click.
 Set `$wgWhaleMobileAutoIcons = false;` in `LocalSettings.php` to always use the
-menu button on these screens. Without JavaScript, the normal links stay visible.
+menu button on these screens. A native details control opens the overflow menu
+even before JavaScript loads or when it is disabled. The first layout also works
+while MediaWiki still has the `client-nojs` class, including when an optimizer
+delays its head scripts.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
-and the disabled setting.
+the disabled setting, and the first layout with delayed skin scripts.
+The icon check uses separate `:has()` conditions because Wikimedia LESS does not
+parse a comma-separated relative selector list here, even though Node LESS does.
+Query widths are calculated in a LESS variable before the container query, so
+both compilers emit a CSS length instead of an unevaluated multiplication.
+Before deployment, compile the styles with Wikimedia LESS as well as Node LESS.
+With `WHALE_MEDIAWIKI_BASE_URL` pointing to the MediaWiki script directory, run
+`npm run test:browser -- tests/browser/resource-loader-styles.spec.mjs` to check
+the real ResourceLoader response. HTTP 200 alone does not prove compilation
+worked: ResourceLoader can put a LESS exception inside a CSS comment.
 
 ## Notification and profile spacing
 
