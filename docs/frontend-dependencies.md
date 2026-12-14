@@ -119,6 +119,17 @@ menu button on these screens. Without JavaScript, the normal links stay visible.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
 and the disabled setting.
 
+## Notification and profile spacing
+
+The notification group reserves `0.75rem` after its last control, before the
+profile button. The mobile layout keeps this space instead of resetting all
+notification margins to zero. Count badges can extend beyond their icon without
+touching the profile button. The automatic mobile menu includes this margin
+when deciding whether the navigation icons fit.
+Run the mobile navigation browser tests to check a `99+` count badge from
+320px to 1440px, with automatic icons enabled and disabled. These tests also
+check that the profile menu still opens and returns keyboard focus on Escape.
+
 ## Mobile search focus
 
 The mobile header keeps the navigation controls in the first row and always shows

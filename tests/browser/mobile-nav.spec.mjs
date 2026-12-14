@@ -121,6 +121,43 @@ test('mobile search stays visible directly below the navigation row', async ({
 	expect(form.y).toBe(brand.y + brand.height);
 });
 
+for (const width of [320, 390, 768, 1024, 1440]) {
+	for (const inline of [false, true]) {
+		test(`notification counts leave space before the profile at ${width}px with inline icons ${inline}`, async ({
+			page,
+		}) => {
+			await fixture(page, width, true, true, true, inline);
+			await page.addStyleTag({
+				content:
+					'.whale-navbar-notifications > li > a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2.5rem; } .test-notification-count { position: absolute; right: -0.25rem; top: 0; min-width: 1.5rem; background: #c00; color: white; font-size: 0.75rem; }',
+			});
+			await page
+				.locator('.whale-navbar-notifications > li:last-child > a')
+				.evaluate((link) => {
+					const badge = document.createElement('span');
+					badge.className = 'test-notification-count';
+					badge.textContent = '99+';
+					link.append(badge);
+				});
+			const badge = await page
+				.locator('.test-notification-count')
+				.boundingBox();
+			const profile = await page.locator('#login-menu').boundingBox();
+			expect(profile.x - badge.x - badge.width).toBeGreaterThanOrEqual(8);
+			expect(
+				await page.evaluate(
+					() =>
+						document.body.scrollWidth > document.documentElement.clientWidth,
+				),
+			).toBe(false);
+			await page.locator('#login-menu').click();
+			await expect(page.locator('.login-dropdown-menu')).toBeVisible();
+			await page.keyboard.press('Escape');
+			await expect(page.locator('#login-menu')).toBeFocused();
+		});
+	}
+}
+
 for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 	for (const registered of [false, true]) {
 		test(`mobile navigation and search stay in two rows at ${width}px for ${registered ? 'registered' : 'anonymous'} readers`, async ({
