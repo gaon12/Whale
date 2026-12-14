@@ -2,7 +2,9 @@
 
 Whale shows the text of a footnote when a reader clicks its number. On desktop,
 hovering over the number or focusing it with the keyboard also opens the popup.
-At viewport widths below 1024px, a click opens a centered dialog instead.
+At viewport widths below 1024px, a click opens a dialog whose center is one
+third of the viewport height from the top. It fades in briefly at its final
+position without sliding down. The same position is used when it closes.
 
 ## Appearance
 
@@ -13,6 +15,10 @@ note. Keep the theme colors, readable links, and keyboard focus indicators.
 
 The popup is a short reading aid. Its border separates the note from the
 article without making it look like a raised card.
+
+Long mobile notes scroll inside the dialog. Its maximum height leaves space
+above and below the upper-third position and keeps the close button visible,
+including on short landscape screens. Reduced-motion settings still apply.
 
 ## Editor support
 

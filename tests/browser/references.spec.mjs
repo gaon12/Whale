@@ -60,6 +60,47 @@ const fixture = async (page, width = 1440, dark = false, enhanced = true) => {
 	}
 };
 
+for (const height of [844, 360]) {
+	for (const reducedMotion of ['no-preference', 'reduce']) {
+		test(`mobile footnotes stay still and long notes scroll at ${height}px with ${reducedMotion}`, async ({
+			page,
+		}) => {
+			await fixture(page, 390);
+			await page.setViewportSize({ width: 390, height });
+			await page.emulateMedia({ reducedMotion });
+			await page.locator('#original-note').evaluate((note) => {
+				note.append(document.createTextNode(' Long note.'.repeat(500)));
+			});
+			await page.locator('#cite_ref-first a').click();
+			const modal = page.locator('#whale-reference-modal');
+			const dialog = modal.locator('.whale-reference-modal-dialog');
+			await expect(dialog).toHaveCSS('transform', 'none');
+			await expect(dialog).toHaveCSS('transition-property', 'none');
+			const box = await dialog.boundingBox();
+			expect(Math.abs(box.y + box.height / 2 - height / 3)).toBeLessThan(2);
+			expect(box.y).toBeGreaterThanOrEqual(15);
+			expect(box.y + box.height).toBeLessThan(height);
+			const content = modal.locator('.whale-reference-content');
+			const dimensions = await content.evaluate((element) => ({
+				height: element.clientHeight,
+				scrollHeight: element.scrollHeight,
+			}));
+			expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.height);
+			await content.evaluate((element) => {
+				element.scrollTop = 100;
+			});
+			expect(
+				await content.evaluate((element) => element.scrollTop),
+			).toBeGreaterThan(0);
+			await modal.getByRole('button', { name: '닫기', exact: true }).click();
+			const closing = await dialog.boundingBox();
+			expect(Math.abs(closing.y - box.y)).toBeLessThan(1);
+			await expect(modal).toBeHidden();
+			await expect(page.locator('#cite_ref-first a')).toBeFocused();
+		});
+	}
+}
+
 for (const width of [320, 390, 768, 1440]) {
 	for (const dark of [false, true]) {
 		test(`each reference opens its own readable preview at ${width}px in ${dark ? 'dark' : 'light'}`, async ({
@@ -95,7 +136,7 @@ for (const width of [320, 390, 768, 1440]) {
 						const box = await preview
 							.locator('.whale-reference-modal-content')
 							.boundingBox();
-						return Math.abs(box.y + box.height / 2 - 422);
+						return Math.abs(box.y + box.height / 2 - 844 / 3);
 					})
 					.toBeLessThan(2);
 			}
@@ -115,7 +156,9 @@ for (const width of [320, 390, 768, 1440]) {
 					preview.getByRole('button', { name: '닫기', exact: true }),
 				).toBeVisible();
 				await expect(preview.locator('.whale-modal-header')).toHaveCount(0);
-				expect(Math.abs(bounds.y + bounds.height / 2 - 422)).toBeLessThan(2);
+				expect(Math.abs(bounds.y + bounds.height / 2 - 844 / 3)).toBeLessThan(
+					2,
+				);
 				await preview
 					.getByRole('button', { name: '닫기', exact: true })
 					.click();

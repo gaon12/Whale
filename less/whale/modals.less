@@ -167,7 +167,12 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 	box-shadow: none;
 }
 
-.Whale .whale-reference-modal.is-open {
+.Whale .whale-reference-modal {
+	padding: 1rem 0 calc(33.333dvh + 1rem);
+	transition: opacity 0.12s ease-out;
+}
+
+.Whale .whale-reference-modal:is(.is-open, [data-whale-modal-state]) {
 	display: flex !important;
 	align-items: center;
 	justify-content: center;
@@ -176,17 +181,25 @@ body.whale-modal-open .Whale .whale-nav-wrapper.whale-navbar-fixed {
 
 .Whale .whale-reference-modal-dialog {
 	width: ~"min(28rem, calc(100% - 1.25rem))";
-	margin: auto;
+	margin: 0;
+}
+
+/* Footnotes fade in at their final position without sliding down. */
+.Whale .whale-reference-modal.whale-modal-fade .whale-reference-modal-dialog {
+	transform: none;
+	transition: none;
 }
 
 .Whale .whale-reference-modal-content {
-	max-height: ~"calc(100dvh - 2rem)";
+	max-height: ~"calc(66.667dvh - 2rem)";
 	overflow: hidden;
 	border-radius: 0;
 	box-shadow: none;
 }
 
 .Whale .whale-reference-body {
+	display: flex;
+	flex-direction: column;
 	min-height: 0;
 	padding: 0;
 	overflow: hidden;
