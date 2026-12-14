@@ -97,6 +97,16 @@ Run format and lint checks, `npm test`, PHP style checks,
 The tests check the loaded style modules, actual font requests, readable default
 text, and the opt-in font files in the browser.
 
+## Footer badges
+
+Footer badges use their image width instead of the old 88px limit. Links do
+not clip the image or force it into a 31px-high box with padding. Images keep
+a maximum height of 31px and fit within the footer on narrow screens. Badge
+links wrap onto another line when needed. This also applies to site badges
+with the `whale-footer-brand-img` class.
+Run `npm run test:browser -- tests/browser/footer.spec.mjs` to check 135px-wide
+badges in light and dark mode at mobile and desktop widths.
+
 ## Mobile navigation icons
 
 `$wgWhaleMobileAutoIcons` defaults to `true`. On screens below 1024px, Whale
