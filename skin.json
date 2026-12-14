@@ -104,6 +104,7 @@
 		"WhaleEnableImageLazyLoad": true,
 		"WhaleEnableContentSkeleton": false,
 		"WhaleMobileUserToolsPosition": "right",
+		"WhaleMobileAutoIcons": true,
 		"WhaleNavbarParentLinks": false
 	},
 	"AvailableRights": [

@@ -7,6 +7,7 @@ const fixture = async (
 	registered = false,
 	enhanced = true,
 	clientJs = enhanced,
+	inline = false,
 ) => {
 	await page.setViewportSize({ width, height: 844 });
 	const markup = await renderSkin({
@@ -14,6 +15,7 @@ const fixture = async (
 		'html-title': '문서',
 		'html-body-content': '<div id="mw-content-text"><p>본문</p></div>',
 		'data-whale-nav': {
+			'auto-mobile-icons': inline,
 			'brand-logo':
 				'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="140" height="32"%3E%3Crect width="140" height="32" fill="white"/%3E%3C/svg%3E',
 			'brand-alt': '가온 위키',
@@ -22,12 +24,12 @@ const fixture = async (
 			items: [
 				...['최근 바뀜', '랜덤 문서', '도구·도움말'].map((label) => ({
 					classes: 'whale-navbar-item',
-					'html-link': `<a class="whale-navbar-link" href="#content"><span class="hide-title">${label}</span></a>`,
+					'html-link': `<a class="whale-navbar-link" href="#content"><span class="whale-icon" aria-hidden="true">●</span><span class="hide-title">${label}</span></a>`,
 				})),
 				{
 					classes: 'whale-navbar-item whale-dropdown',
 					'html-link':
-						'<button class="whale-navbar-link" data-whale-toggle="dropdown" aria-expanded="false"><span class="hide-title">커뮤니티</span></button>',
+						'<button class="whale-navbar-link" data-whale-toggle="dropdown" aria-expanded="false"><span class="whale-icon" aria-hidden="true">●</span><span class="hide-title">커뮤니티</span></button>',
 					'has-children': true,
 					children: [
 						{
@@ -82,6 +84,31 @@ const fixture = async (
 		await page.addScriptTag({ path: 'js/layout.js' });
 	}
 };
+
+test('automatic mobile icons use available space and keep dropdowns usable', async ({
+	page,
+}) => {
+	await fixture(page, 768, true, true, true, true);
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeHidden();
+	const link = page.getByRole('link', { name: '최근 바뀜', exact: true });
+	await expect(link).toBeVisible();
+	expect((await link.boundingBox()).width).toBe(44);
+	await page.getByRole('button', { name: '커뮤니티', exact: true }).click();
+	await expect(
+		page.getByRole('link', { name: '위키방', exact: true }),
+	).toBeVisible();
+	await page.keyboard.press('Escape');
+	await page.setViewportSize({ width: 320, height: 844 });
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeVisible();
+	await expect(page.locator('.whale-navbar-menu')).toBeHidden();
+	await page.setViewportSize({ width: 768, height: 844 });
+	await expect(link).toBeVisible();
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeHidden();
+	await link.evaluate((element) =>
+		element.querySelector('.whale-icon').remove(),
+	);
+	await expect(page.locator('.whale-mobile-nav-toggle')).toBeVisible();
+});
 
 for (const width of [320, 375, 390, 414, 430, 768, 1023]) {
 	for (const registered of [false, true]) {

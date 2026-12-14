@@ -97,6 +97,18 @@ Run format and lint checks, `npm test`, PHP style checks,
 The tests check the loaded style modules, actual font requests, readable default
 text, and the opt-in font files in the browser.
 
+## Mobile navigation icons
+
+`$wgWhaleMobileAutoIcons` defaults to `true`. On screens below 1024px, Whale
+shows navigation icons directly when all items fit beside the logo and account
+tools. It checks the available width again after resizing, logo changes, or menu
+updates. If there is not enough room, or an item has no icon, it uses the menu
+button. Labels remain available to screen readers. Dropdowns still open on click.
+Set `$wgWhaleMobileAutoIcons = false;` in `LocalSettings.php` to always use the
+menu button on these screens. Without JavaScript, the normal links stay visible.
+Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
+and the disabled setting.
+
 ## Mobile search focus
 
 The compact mobile bar uses MediaWiki's early `client-js` class, so its initial

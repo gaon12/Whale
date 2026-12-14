@@ -1096,6 +1096,7 @@ Deployment stops when the pin is absent, invalid, or does not match the server.
 | `$wgWhaleEnableImageLazyLoad` | Enable lazy loading and skeleton placeholders for article images | `true` | `true` |
 | `$wgWhaleEnableContentSkeleton` | Expose the article content skeleton preference | `true` | `false` |
 | `$wgWhaleMobileUserToolsPosition` | Mobile login/profile position | `'right'` | `'right'` |
+| `$wgWhaleMobileAutoIcons` | Show mobile navigation icons when all items fit; set to `false` to always use the menu button | `true` | `true` |
 
 ### 14. Maintained Languages
 

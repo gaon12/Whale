@@ -89,6 +89,55 @@
 			return;
 		}
 		const mobile = window.matchMedia('(max-width: 1023px)');
+		const menu = navigation.querySelector('.whale-navbar-menu');
+		const updateIcons = () => {
+			if (!nav.hasAttribute('data-whale-auto-mobile-icons') || !menu) {
+				return;
+			}
+			const wasInline = navigation.classList.contains('is-inline');
+			const items = [...menu.children];
+			let fits =
+				mobile.matches &&
+				items.length > 0 &&
+				items.every((item) =>
+					item.querySelector('.whale-navbar-link > .whale-icon'),
+				);
+			if (fits) {
+				navigation.classList.add('is-inline');
+				const style = getComputedStyle(nav);
+				const row = [...nav.children].filter(
+					(child) =>
+						!child.matches('.whale-search-form') &&
+						child.getBoundingClientRect().width > 0,
+				);
+				const usedWidth = row.reduce((total, child) => {
+					const childStyle = getComputedStyle(child);
+					return (
+						total +
+						child.getBoundingClientRect().width +
+						Number.parseFloat(childStyle.marginLeft) +
+						Number.parseFloat(childStyle.marginRight)
+					);
+				}, 0);
+				fits =
+					usedWidth +
+						(row.length - 1) * (Number.parseFloat(style.columnGap) || 0) <=
+					nav.clientWidth -
+						Number.parseFloat(style.paddingLeft) -
+						Number.parseFloat(style.paddingRight);
+			}
+			navigation.classList.toggle('is-inline', fits);
+			if (wasInline !== fits) {
+				setMenu(false);
+				closeAllDropdowns();
+				if (navigation.contains(document.activeElement)) {
+					(fits
+						? menu.querySelector('.whale-navbar-link')
+						: menuToggle
+					)?.focus();
+				}
+			}
+		};
 		const setMenu = (open, restoreFocus = false) => {
 			navigation.classList.toggle('is-open', open);
 			menuToggle.setAttribute('aria-expanded', String(open));
@@ -145,7 +194,27 @@
 				setSearch(false);
 				setMenu(false);
 			}
+			updateIcons();
 		});
+		updateIcons();
+		window.addEventListener('resize', whale.rafThrottle(updateIcons));
+		if (window.ResizeObserver) {
+			const observer = new ResizeObserver(updateIcons);
+			[nav, ...nav.children]
+				.filter(
+					(child) =>
+						child !== navigation && !child.matches('.whale-search-form'),
+				)
+				.forEach((child) => {
+					observer.observe(child);
+				});
+		}
+		if (menu && window.MutationObserver) {
+			new MutationObserver(updateIcons).observe(menu, {
+				childList: true,
+				subtree: true,
+			});
+		}
 	};
 
 	const initReadingProgress = () => {

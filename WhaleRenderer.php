@@ -28,7 +28,7 @@ class WhaleRenderer {
 	 * @return array<string,mixed>
 	 */
 	public function getNavData(): array {
-		global $wgSitename;
+		global $wgSitename, $wgWhaleMobileAutoIcons;
 
 		$notifications = $this->getNotificationItems();
 
@@ -37,6 +37,7 @@ class WhaleRenderer {
 			'brand-logo' => $this->getNavBarLogoUrl(),
 			'brand-alt' => is_string( $wgSitename ?? null ) ? $wgSitename : 'Whale',
 			'navigation-label' => $this->skin->msg( 'whale-navigation-menu' )->text(),
+			'auto-mobile-icons' => $wgWhaleMobileAutoIcons ?? true,
 			'html-navigation-icon' => $this->renderIcon( 'list' ),
 			'items' => array_merge( $this->getDefaultNavItems(), $this->getPortalItems( $this->parseNavbar() ) ),
 			'theme-toggle' => $this->getThemeToggleData(),
