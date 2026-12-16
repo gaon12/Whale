@@ -897,6 +897,9 @@ check the menu structure.
           link: Help:Syntax
 ```
 
+A `link` can use a normal page name with spaces, a subpage, or a section. For
+example: `Main Page`, `Help:First steps/Editing`, or `Help:Contents#Editing`.
+
 Supported fields:
 
 | Field | Meaning |

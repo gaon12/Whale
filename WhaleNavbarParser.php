@@ -212,9 +212,21 @@ class WhaleNavbarParser {
 			return $link;
 		}
 
-		$encoded = str_replace( '%3A', ':', urlencode( $link ) );
+		// Use MediaWiki's URL style: spaces are underscores, and colons and
+		// slashes stay readable. A "#" starts the name of a page section.
+		[ $page, $section ] = array_pad( explode( '#', $link, 2 ), 2, '' );
+		$fragment = $section === '' ? '' : '#' . self::encodePageName( $section );
+		if ( $page === '' ) {
+			return $fragment === '' ? '#' : $fragment;
+		}
+
 		$articlePath = is_string( $wgArticlePath ) ? $wgArticlePath : '/index.php?title=$1';
-		return str_replace( '$1', $encoded, $articlePath );
+		return str_replace( '$1', self::encodePageName( $page ), $articlePath ) . $fragment;
+	}
+
+	private static function encodePageName( string $name ): string {
+		$encoded = rawurlencode( str_replace( ' ', '_', trim( $name ) ) );
+		return str_replace( [ '%3A', '%2F' ], [ ':', '/' ], $encoded );
 	}
 
 	private function isSafeExternalNavbarHref( string $link ): bool {

@@ -133,9 +133,29 @@ if (
 }
 
 if (
-	$external[2]['href'] !== '/wiki/https:%2F%2Fexample.org%2Fhas+space' ||
+	$external[2]['href'] !== '/wiki/https://example.org/has_space' ||
 	$external[3]['href'] !== '/wiki/javascript:alert%281%29'
 ) {
 	fwrite( STDERR, "Unsafe navbar URLs should fall back to local page links.\n" );
+	exit( 1 );
+}
+
+$pageLinks = $renderer->parseForTest( <<<NAV
+- Main page -> Main Page
+- Subpage -> Help:First steps/Editing
+- Section -> Help:Contents#Getting started
+- Same page -> #Getting started
+- Korean -> 도움말:문법
+- Plus sign -> C++
+NAV );
+if ( array_column( $pageLinks, 'href' ) !== [
+	'/wiki/Main_Page',
+	'/wiki/Help:First_steps/Editing',
+	'/wiki/Help:Contents#Getting_started',
+	'#Getting_started',
+	'/wiki/' . rawurlencode( '도움말' ) . ':' . rawurlencode( '문법' ),
+	'/wiki/C%2B%2B',
+] ) {
+	fwrite( STDERR, "Navbar page links must support spaces, subpages, and sections.\n" );
 	exit( 1 );
 }
