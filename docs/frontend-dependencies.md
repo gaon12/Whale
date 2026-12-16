@@ -223,6 +223,15 @@ from 1024px and stack at smaller widths.
 Run `npm run test:browser -- tests/browser/short-url-modal.spec.mjs` to measure
 both layouts at 320px, 768px, and 1440px.
 
+## Desktop navbar layout
+
+From 1024px, the navbar shows the logo, menu, search, notifications, and login
+controls in that order. The bar uses the site's main color without a border or
+gradient. Menu links are `2.5rem` high.
+Run `npm run test:browser -- tests/browser/navbar.spec.mjs` to measure the order,
+spacing, colors, and control sizes. Logo scaling and mobile icons have their own
+tests in `logo.spec.mjs` and `mobile-nav.spec.mjs`.
+
 ## Reading progress bar
 
 The `4px` reading progress bar stays at the bottom of the screen. It grows

@@ -129,5 +129,9 @@ for (const width of [390, 1440]) {
 		const image = await page.locator('.whale-navbar-brand-logo').boundingBox();
 		expect(image.width / image.height).toBeCloseTo(2);
 		expect(brand.width).toBeCloseTo(image.width);
+		// A very wide image must shrink inside its box without stretching.
+		const logo = page.locator('.whale-navbar-brand-logo');
+		await expect(logo).toHaveCSS('object-fit', 'contain');
+		await expect(logo).toHaveCSS('object-position', '0% 50%');
 	});
 }

@@ -710,17 +710,6 @@ assertIncludes(
 	"'input, textarea, select, [contenteditable]'",
 	'Search shortcut',
 );
-const searchActionBlock = getRuleBlock(
-	styles,
-	'.Whale .whale-nav-wrapper .whale-navbar .whale-search-form .whale-btn',
-	'In-field search actions',
-);
-assertIncludes(
-	searchActionBlock,
-	'background-color: transparent',
-	'In-field search actions',
-);
-assertIncludes(searchActionBlock, 'border: 0', 'Borderless search actions');
 assertIncludes(
 	buttonStyles,
 	'color: var(--whale-main-contrast-color)',
@@ -760,91 +749,13 @@ assertIncludes(
 
 const navTemplate = read('templates/Nav.mustache');
 assertNotIncludes(navTemplate, 'width="258" height="64"', 'Navbar logo ratio');
-const navbarWrapperBlock = getRuleBlock(
-	styles,
-	'.Whale .whale-nav-wrapper',
-	'Navbar surface',
-);
-assertIncludes(
-	navbarWrapperBlock,
-	'background-color: var(--whale-main-color)',
-	'Liberty navbar surface',
-);
-assertIncludes(
-	navbarWrapperBlock,
-	'border-bottom: 0',
-	'Navbar meets the canvas without a divider',
-);
-const navbarLogoBlock = getRuleBlock(
-	styles,
-	'.Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand-logo',
-	'Navbar logo',
-);
-const navbarBrandBlock = getRuleBlock(
-	styles,
-	'.Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand',
-	'Navbar brand',
-);
-assertIncludes(
-	navbarBrandBlock,
-	'margin-inline-end: 0.65rem',
-	'Navbar logo and menu spacing',
-);
-assertIncludes(
-	navbarLogoBlock,
-	'max-height: var(--whale-logo-target-height)',
-	'Navbar logo size',
-);
-assertIncludes(
-	navbarLogoBlock,
-	'height: var(--whale-logo-target-height)',
-	'Navbar logo scaling',
-);
-assertIncludes(
-	navbarLogoBlock,
-	'object-fit: contain',
-	'Navbar logo containment',
-);
-assertIncludes(
-	navbarLogoBlock,
-	'object-position: left center',
-	'Navbar logo alignment',
-);
+// Navbar rendering is measured in navbar.spec.mjs, logo.spec.mjs, and
+// mobile-nav.spec.mjs.
 assertNotIncludes(
 	layout,
 	'getImageData',
 	'Logo sizing must not depend on asynchronous pixel reads',
 );
-assertIncludes(
-	navTemplate,
-	'whale-navbar-notifications',
-	'Navbar notification placement',
-);
-assertIncludes(
-	navTemplate,
-	'{{>SearchBox}}',
-	'Navbar search should precede right-side tools',
-);
-assertIncludes(
-	styles,
-	'.whale-navbar-notifications',
-	'Navbar notification placement',
-);
-assertIncludes(styles, 'order: 29', 'Navbar notification placement');
-const navbarLinkBlock = getRuleBlock(
-	styles,
-	'.Whale .whale-nav-wrapper .whale-navbar .whale-navbar-menu .whale-navbar-item .whale-navbar-link',
-	'Navbar link',
-);
-assertIncludes(
-	navbarLinkBlock,
-	'height: 2.5rem',
-	'Rounded navbar link hit area',
-);
-assertIncludes(navbarLinkBlock, 'color: #fff', 'Liberty navbar link contrast');
-assertIncludes(navbarLinkBlock, 'font-weight: 500', 'Navbar menu weight');
-assertIncludes(styles, '.whale-icon-random', 'Navbar random icon sizing');
-assertIncludes(styles, 'width: 2.75rem', 'Mobile navbar icon target sizing');
 assertIncludes(
 	mediaWikiStyles,
 	'background-color: var(--whale-surface-muted-color)',
@@ -990,11 +901,6 @@ if (gradientCount !== 0) {
 	);
 }
 assertIncludes(
-	getRuleBlock(styles, '.Whale .whale-nav-wrapper', 'Navbar surface'),
-	'background-image: none',
-	'Solid navbar surface',
-);
-assertIncludes(
 	styles,
 	'background-color: var(--whale-canvas-color)',
 	'Document canvas color',
@@ -1009,9 +915,6 @@ assertIncludes(
 	'box-shadow: var(--whale-shadow-md)',
 	'Floating layer elevation',
 );
-if (/box-shadow:/.test(navbarLinkBlock)) {
-	throw new Error('Navbar links should not use decorative bottom shadows.');
-}
 const scrollButtonBlock = styles.match(
 	/#whale-bottombtn \.scroll-button\s*\{(?<block>[\s\S]*?)\n\}/,
 )?.groups?.block;
