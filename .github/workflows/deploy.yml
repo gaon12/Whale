@@ -18,6 +18,11 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  # Run on every main push, even when deployment is disabled.
+  quality:
+    name: Quality gates
+    uses: ./.github/workflows/lint.yml
+
   preflight:
     name: Report beta deploy readiness
     runs-on: ubuntu-24.04
@@ -29,6 +34,8 @@ jobs:
 
   deploy:
     name: Sync skin to beta host
+    # A failed, cancelled, or skipped check stops the deployment.
+    needs: quality
     runs-on: ubuntu-24.04
     if: vars.WHALE_ENABLE_DEPLOY == 'true' || github.event_name == 'workflow_dispatch'
     timeout-minutes: 15

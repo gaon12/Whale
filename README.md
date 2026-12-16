@@ -434,6 +434,11 @@ composer analyse
 
 beta 배포 workflow는 저장소 변수 `WHALE_ENABLE_DEPLOY`가 `true`일 때 `main` push에서 동작합니다. 변수가 꺼져 있으면 preflight job이 배포 비활성 notice를 남기고, 수동 실행은 변수와 관계없이 배포를 시도합니다. 다음 secrets를 GitHub 저장소에 등록해야 하며, 누락되면 실제 배포 job이 명확한 오류와 함께 실패합니다.
 
+The deploy workflow first runs every quality gate, including the browser and
+MediaWiki tests. The server is updated only when all checks pass. This also
+applies to manual dispatches. Checks still run on `main` pushes when deployment
+is disabled.
+
 | Secret | 의미 |
 | --- | --- |
 | `WHALE_DEPLOY_KEY` | rsync/SSH에 사용할 private key |
@@ -1030,6 +1035,11 @@ composer analyse
 
 The beta deploy workflow runs on `main` pushes when the repository variable `WHALE_ENABLE_DEPLOY` is set to `true`. When the variable is off, a preflight job leaves a deploy-disabled notice; manual dispatches attempt deployment regardless of the variable. Configure these GitHub secrets first; missing secrets make the actual deploy job fail with an explicit error.
 
+The deploy workflow first runs every quality gate, including the browser and
+MediaWiki tests. The server is updated only when all checks pass. This also
+applies to manual dispatches. Checks still run on `main` pushes when deployment
+is disabled.
+
 | Secret | Meaning |
 | --- | --- |
 | `WHALE_DEPLOY_KEY` | Private key used by rsync/SSH |
@@ -1042,7 +1052,8 @@ The beta deploy workflow runs on `main` pushes when the repository variable `WHA
 Verify the host key through the server console or another trusted channel before
 setting `WHALE_DEPLOY_KNOWN_HOSTS`. Use `[host]:port` for a non-default SSH port.
 Deployment stops when the pin is absent, invalid, or does not match the server.
-`npm test` checks the workflow's host-key pinning without contacting the host.
+`npm test` checks the host-key pinning and the required quality gate without
+contacting the host.
 
 ### 13. Configuration Reference
 

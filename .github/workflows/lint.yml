@@ -3,9 +3,9 @@ name: Quality gates
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
+  # deploy.yml calls this workflow on main pushes, so a push trigger here
+  # would run every check twice.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
