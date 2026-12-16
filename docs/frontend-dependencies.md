@@ -131,6 +131,10 @@ The overflow button sits at the right edge of the navigation space, just before
 account tools. This also applies when automatic icons are disabled. Its panel
 fills the navbar width with a 0.5rem inset on each side. Long menus scroll
 within the space below the complete header, including its search row.
+On desktop, a third-level menu arrow stays at the right end of its full-width
+parent item. Only top-level navbar arrows use a fixed gap after their label.
+Run `navbar-submenus.spec.mjs` to check short and long parent labels and keyboard
+access to the third-level links.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
 the disabled setting, and the first layout with delayed skin scripts. The wide
 logo cases at 320px, 360px, and 375px also check that compact controls use the
