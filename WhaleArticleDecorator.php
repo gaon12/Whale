@@ -243,21 +243,26 @@ class WhaleArticleDecorator {
 	 * @param DOMElement[] $headings
 	 */
 	private static function decorateHeadingNumbers( DOMDocument $dom, array $headings ): void {
-		if ( count( $headings ) === 0 ) {
-			return;
-		}
-
-		$baseLevel = min( array_map( static function ( DOMElement $heading ): int {
-			return self::getHeadingLevel( $heading ) ?? 2;
-		}, $headings ) );
+		// Both lists describe the path from the top section to the current one.
+		$levels = [];
 		$counters = [];
 
 		foreach ( $headings as $heading ) {
-			$level = ( self::getHeadingLevel( $heading ) ?? $baseLevel ) - $baseLevel + 1;
-			$level = max( 1, min( 6, $level ) );
-			$counters[$level - 1] = ( $counters[$level - 1] ?? 0 ) + 1;
-			$counters = array_slice( $counters, 0, $level );
-			$number = self::formatHeadingNumber( implode( '.', array_map( 'strval', $counters ) ) );
+			$level = self::getHeadingLevel( $heading ) ?? 2;
+			// Leave a section when its parent is not above the new heading.
+			while ( count( $levels ) > 1 && $levels[count( $levels ) - 2] >= $level ) {
+				array_pop( $levels );
+				array_pop( $counters );
+			}
+			// A deeper heading starts a child list, even when it skips levels.
+			if ( $levels === [] || $level > $levels[count( $levels ) - 1] ) {
+				$levels[] = $level;
+				$counters[] = 0;
+			}
+			$current = count( $levels ) - 1;
+			$levels[$current] = $level;
+			$counters[$current]++;
+			$number = self::formatHeadingNumber( implode( '.', $counters ) );
 			$label = self::getHeadingLabelNode( $heading );
 
 			if ( self::firstElementByClass( $label, 'whale-heading-number' ) ) {

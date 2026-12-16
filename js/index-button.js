@@ -130,18 +130,39 @@
 			.filter((item) => item.target && item.text);
 	};
 
-	const getFloatingTocItemsFromHeadings = () => {
+	// Use the same numbering rules as WhaleArticleDecorator.php.
+	const getSectionNumbers = (headingLevels) => {
+		// Both lists describe the path from the top section to the current one.
+		const levels = [];
 		const counters = [];
+
+		return headingLevels.map((level) => {
+			// Leave a section when its parent is not above the new heading.
+			while (levels.length > 1 && levels[levels.length - 2] >= level) {
+				levels.pop();
+				counters.pop();
+			}
+			// A deeper heading starts a child list, even when it skips levels.
+			if (levels.length === 0 || level > levels[levels.length - 1]) {
+				levels.push(level);
+				counters.push(0);
+			}
+			const current = levels.length - 1;
+			levels[current] = level;
+			counters[current]++;
+			return counters.join('.');
+		});
+	};
+
+	const getFloatingTocItemsFromHeadings = () => {
 		const headings = getContentHeadings();
+		const numbers = getSectionNumbers(headings.map(getRawHeadingLevel));
 		const baseLevel = getHeadingBaseLevel(headings);
 
 		return headings
-			.map((heading) => {
+			.map((heading, index) => {
 				const level = getHeadingLevel(heading, baseLevel);
-				counters[level - 1] = (counters[level - 1] || 0) + 1;
-				counters.length = level;
-
-				const number = whale.tocUtils.formatTocNumber(counters.join('.'));
+				const number = whale.tocUtils.formatTocNumber(numbers[index]);
 				const label = whale.tocUtils.getTargetText(heading);
 
 				return {

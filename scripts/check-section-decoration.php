@@ -228,3 +228,22 @@ if ( !$classes->invoke( null, $element, 'target' ) || !$classes->invoke( null, $
 ) {
 	throw new RuntimeException( 'Class checks must support HTML whitespace and match complete tokens.' );
 }
+
+// Skipped levels must count like MediaWiki's own table of contents.
+foreach ( [
+	'2,4,4' => '1.|1.1.|1.2.',
+	'2,4,4,3' => '1.|1.1.|1.2.|1.3.',
+	'2,5,6,3,2' => '1.|1.1.|1.1.1.|1.2.|2.',
+	'3,2,3' => '1.|2.|2.1.',
+] as $levels => $expected ) {
+	$html = '';
+	foreach ( explode( ',', $levels ) as $index => $level ) {
+		$html .= "<h$level id=\"skipped-$index\">Title</h$level>";
+	}
+	$output = WhaleArticleDecorator::decorateArticleHtml( $html, 'off', 'default', false );
+	preg_match_all( '/class="whale-heading-number"[^>]*>([^<]*) </', $output, $matches );
+	if ( implode( '|', $matches[1] ) !== $expected ) {
+		fwrite( STDERR, "Wrong numbers for heading levels $levels: " . implode( '|', $matches[1] ) . "\n" );
+		exit( 1 );
+	}
+}

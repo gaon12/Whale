@@ -56,6 +56,12 @@ inserting the collapse button and moved it ahead of the number. Keep the number
 and collapse button inline with the title so wrapping does not change this order.
 Edit links stay at the right end or wrap below when space is limited.
 
+Section numbers follow the same rules as MediaWiki's table of contents. When a
+page skips a heading level, sibling sections still count up. For example, one
+`h2` followed by two `h4` headings becomes `1.`, `1.1.`, and `1.2.`. The PHP
+code and the JavaScript fallback use the same steps. `composer test:sections`
+and `node scripts/check-floating-toc-behavior.mjs` check both.
+
 Main-page portal detection also looks inside Parsoid's direct lead section
 (`section[data-mw-section-id="0"]`). It keeps that wrapper, fallback IDs, and
 page metadata. Recognized portal panels lose their old inline white backgrounds

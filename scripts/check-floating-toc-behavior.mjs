@@ -616,3 +616,27 @@ if (
 			.join('|')}`,
 	);
 }
+
+for (const [tagNames, expected] of [
+	[['h2', 'h4', 'h4'], '1. |1.1. |1.2. '],
+	[['h2', 'h4', 'h4', 'h3'], '1. |1.1. |1.2. |1.3. '],
+	[['h2', 'h5', 'h6', 'h3', 'h2'], '1. |1.1. |1.1.1. |1.2. |2. '],
+	[['h3', 'h2', 'h3'], '1. |2. |2.1. '],
+]) {
+	const skippedLevelRun = runFloatingToc({
+		desktop: true,
+		headings: tagNames.map((tagName, index) => ({
+			tagName,
+			title: `Title ${index}`,
+			top: index * 100,
+			key: `title${index}`,
+		})),
+	});
+	const numbers = skippedLevelRun.document
+		.querySelectorAll('.whale-heading-number')
+		.map((node) => node.textContent)
+		.join('|');
+	if (numbers !== expected) {
+		throw new Error(`Wrong numbers for ${tagNames.join(', ')}: ${numbers}`);
+	}
+}
