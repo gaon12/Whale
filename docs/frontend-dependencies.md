@@ -245,6 +245,11 @@ Click a section title or its arrow button to open or close the section. The
 button also works with the keyboard. The arrow changes direction to show the
 current state, and a collapsed title keeps `1.25rem` of space below it. Section
 numbers use the same link color when open and closed, so they stay easy to read.
+
+Links also work when their target is inside a closed section or folding block.
+Whale first opens every closed part around the target and then scrolls to it.
+This covers contents links, normal page links, footnote links, and addresses
+that end with a section name.
 Run `npm run test:browser -- tests/browser/section-toggle.spec.mjs` to check
 the controls at 390px and 1440px. The test uses the real PHP section markup.
 

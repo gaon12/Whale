@@ -233,6 +233,24 @@
 		container?.classList.toggle('is-collapsed', !expanded);
 	};
 
+	const revealTarget = (target) => {
+		const hiddenBodySelector =
+			'.whale-section-body[hidden], .whale-folding-body[hidden]';
+		let body = target?.closest(hiddenBodySelector);
+
+		// A closed section can contain another closed section.
+		while (body) {
+			const toggle = document.querySelector(
+				`[aria-controls="${CSS.escape(body.id)}"]`,
+			);
+			if (!toggle) {
+				return;
+			}
+			setToggleState(toggle, true);
+			body = body.parentElement.closest(hiddenBodySelector);
+		}
+	};
+
 	const toggleCollapsibleContent = (toggle) => {
 		if (toggle.hasAttribute('disabled')) {
 			return;
@@ -658,6 +676,10 @@
 				event.preventDefault();
 				toggleCollapsibleContent(event.target);
 			}
+		});
+
+		document.addEventListener('whale:revealTarget', (event) => {
+			revealTarget(event.detail?.target);
 		});
 
 		document.addEventListener('whale:openModal', (event) => {

@@ -26,6 +26,7 @@ const openArticle = async (page, width) => {
 		delete window.whale;
 	});
 	await page.addScriptTag({ path: 'js/common.js' });
+	await page.addScriptTag({ path: 'js/delay-scrolling.js' });
 	await page.addScriptTag({ path: 'js/layout.js' });
 };
 
@@ -161,3 +162,51 @@ for (const theme of ['light', 'dark']) {
 		expect(contrast).toBeGreaterThanOrEqual(4.5);
 	});
 }
+
+for (const [name, className] of [
+	['contents', 'toc'],
+	['article', ''],
+]) {
+	test(`an ${name} link opens the closed section around its target`, async ({
+		page,
+	}) => {
+		await openArticle(page, 1440);
+		await page.evaluate((linkClass) => {
+			const body = document
+				.querySelector('[id="closed"]')
+				.closest('.mw-heading').nextElementSibling;
+			body.insertAdjacentHTML(
+				'beforeend',
+				'<div style="height: 2000px"></div><p id="deep">Deep text</p><div style="height: 2000px"></div>',
+			);
+			document
+				.querySelector('.mw-parser-output')
+				.insertAdjacentHTML(
+					'afterbegin',
+					`<div class="${linkClass}"><ul><li><a href="#deep">Go deep</a></li></ul></div>`,
+				);
+		}, className);
+		await expect(page.locator('#deep')).toBeHidden();
+
+		await page.getByText('Go deep').click();
+		await expect(page.locator('#deep')).toBeInViewport();
+		await expect(page.locator('#closed .whale-section-toggle')).toHaveAttribute(
+			'aria-expanded',
+			'true',
+		);
+	});
+}
+
+test('an address with a section name opens that closed section', async ({
+	page,
+}) => {
+	await openArticle(page, 1440);
+	const secondBody = page.getByText('Second body');
+	await secondBody.evaluate((text) => {
+		text.id = 'second-body';
+	});
+	await page.evaluate(() => {
+		location.hash = '#second-body';
+	});
+	await expect(secondBody).toBeInViewport();
+});

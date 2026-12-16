@@ -69,9 +69,23 @@
 	const getNavHeight = () =>
 		document.querySelector('.whale-nav-wrapper')?.offsetHeight || 0;
 
+	const isHidden = (element) => element.getClientRects().length === 0;
+
+	// Ask layout.js to open closed sections and folding blocks around a target.
+	const revealTarget = (target) => {
+		document.dispatchEvent(
+			new CustomEvent('whale:revealTarget', { detail: { target } }),
+		);
+	};
+
 	const scrollToTarget = (target, options = {}) => {
 		if (!target) {
 			return;
+		}
+
+		// Hidden content has no position, so it must be opened before scrolling.
+		if (isHidden(target)) {
+			revealTarget(target);
 		}
 
 		window.scrollTo({
@@ -150,6 +164,8 @@
 		rafThrottle,
 		getAnchorTarget,
 		getNavHeight,
+		isHidden,
+		revealTarget,
 		scrollToTarget,
 		copyText,
 		onMediaChange,

@@ -7,9 +7,25 @@
 		'#preftoc li > a[href^="#"]',
 	].join(',');
 
-	window.addEventListener('load', () => {
-		whale.scrollToTarget(whale.getAnchorTarget(window.location.hash));
-	});
+	const getPageTarget = () => whale.getAnchorTarget(window.location.hash);
+
+	// The browser cannot scroll to closed content. Open it, then scroll.
+	const showHiddenPageTarget = () => {
+		const target = getPageTarget();
+		if (target && whale.isHidden(target)) {
+			whale.scrollToTarget(target);
+		}
+	};
+
+	if (document.readyState === 'complete') {
+		// The page loaded first. Wait until layout.js can open closed content.
+		window.setTimeout(showHiddenPageTarget);
+	} else {
+		window.addEventListener('load', () => {
+			whale.scrollToTarget(getPageTarget());
+		});
+	}
+	window.addEventListener('hashchange', showHiddenPageTarget);
 
 	document.addEventListener('click', (event) => {
 		const headlineNumber = whale.closest(event.target, '.mw-headline-number');
@@ -23,6 +39,12 @@
 		const target = whale.getAnchorTarget(link?.getAttribute('href'));
 
 		if (!target) {
+			// Open closed content first. The browser then follows the link itself.
+			const pageLink = whale.closest(event.target, 'a[href^="#"]');
+			const pageTarget = whale.getAnchorTarget(pageLink?.getAttribute('href'));
+			if (pageTarget && whale.isHidden(pageTarget)) {
+				whale.revealTarget(pageTarget);
+			}
 			return;
 		}
 
