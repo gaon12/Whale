@@ -25,6 +25,7 @@ for (const width of [320, 390, 768, 1440]) {
 					'error-message': '로그인 정보를 확인해 주세요.',
 					'forgot-html': '<a href="#forgot">비밀번호 찾기</a>',
 					'join-html': '<a href="#join">계정 만들기</a>',
+					'alternate-html': '<a href="#alternate">다른 방법으로 로그인</a>',
 				},
 			});
 			await page.setContent(
@@ -80,6 +81,33 @@ for (const width of [320, 390, 768, 1440]) {
 			await expect(
 				dialog.getByRole('button', { name: '로그인', exact: true }),
 			).toBeEnabled();
+			// Measure the rendered controls instead of matching stylesheet text.
+			for (const selector of [
+				'#wpName1',
+				'#wpPassword1',
+				'.whale-login-submit',
+			]) {
+				const control = await dialog.locator(selector).boundingBox();
+				expect(control.height).toBeCloseTo(48, 0);
+			}
+			const links = dialog.locator('.whale-login-links');
+			await expect(links).toHaveCSS('display', 'flex');
+			const linksBox = await links.boundingBox();
+			const linkBoxes = await links
+				.locator('a')
+				.evaluateAll((items) =>
+					items.map((item) => item.getBoundingClientRect().toJSON()),
+				);
+			expect(linkBoxes).toHaveLength(2);
+			for (const link of linkBoxes) {
+				expect(link.left).toBeGreaterThanOrEqual(linksBox.x);
+				expect(link.right).toBeLessThanOrEqual(linksBox.x + linksBox.width);
+			}
+			// Links may share a row or wrap, but they must never overlap.
+			const [first, second] = linkBoxes;
+			expect(first.right <= second.left || first.bottom <= second.top).toBe(
+				true,
+			);
 			const bounds = await dialog.locator('.whale-modal-content').boundingBox();
 			expect(bounds.x).toBeGreaterThanOrEqual(0);
 			expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);

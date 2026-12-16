@@ -632,13 +632,7 @@ if (multiPositionGradientStop) {
 }
 assertIncludes(styles, '~"min(88vw, 24rem)"', 'Mobile TOC CSS min escape');
 assertIncludes(styles, 'gap: 0', 'Attached short URL input group');
-assertIncludes(
-	styles,
-	'.Whale .whale-login-modal .whale-login-links',
-	'Login modal link alignment',
-);
-assertIncludes(styles, 'display: flex', 'Login modal link alignment');
-assertIncludes(styles, 'height: 2.75rem', 'Login modal control sizing');
+// Login control sizes and link layout are measured in login-modal.spec.mjs.
 const sharedButtonBlock = getRuleBlock(
 	buttonStyles,
 	'.whale-btn',

@@ -208,6 +208,14 @@ check all six heading levels with and without wrappers and folding controls
 in light and dark mode at desktop and mobile widths. Each heading row must
 have exactly one divider, spanning the row's full width.
 
+## Login dialog layout
+
+The login fields and submit button are `3rem` high. The links below the form
+share a row when they fit and can wrap without overlapping.
+Run `npm run test:browser -- tests/browser/login-modal.spec.mjs` to measure
+the rendered controls from 320px to 1440px in light and dark mode. This test
+replaces text searches in the LESS files, which could match an unrelated rule.
+
 ## Validation
 
 ```bash
