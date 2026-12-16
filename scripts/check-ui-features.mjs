@@ -453,42 +453,7 @@ if (
 // Readability and navigation behavior are verified against rendered CSS in Playwright.
 // Section buttons and headings are measured in section-toggle.spec.mjs,
 // heading-dividers.spec.mjs, and section-edit-links.spec.mjs.
-assertIncludes(
-	mediaWikiStyles,
-	'min-width: 12rem',
-	'Article TOC content-width document box',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'border: 1px solid var(--whale-border-color)',
-	'Article TOC compact document box',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'.toc .toctogglelabel::before',
-	'Article TOC collapse chevron',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'border-right: 1.5px solid currentColor',
-	'Article TOC collapse chevron',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'.toc .toctogglecheckbox:checked ~ ul',
-	'Article TOC collapse state',
-);
-assertIncludes(mediaWikiStyles, 'display: none', 'Article TOC collapse state');
-const tocLinkBlock = getRuleBlock(
-	mediaWikiStyles,
-	'.Whale .content-wrapper .whale-content .whale-content-main .toc a',
-	'Article TOC link',
-);
-assertIncludes(
-	tocLinkBlock,
-	'color: var(--whale-link-color)',
-	'Article TOC link color token',
-);
+// The article contents box is measured in article-toc.spec.mjs.
 assertIncludes(
 	styles,
 	'whale-content-skeleton-loading',

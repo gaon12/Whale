@@ -231,6 +231,14 @@ current state, and a collapsed title keeps `1.25rem` of space below it.
 Run `npm run test:browser -- tests/browser/section-toggle.spec.mjs` to check
 the controls at 390px and 1440px. The test uses the real PHP section markup.
 
+## Article contents box
+
+The contents box is at least `12rem` wide and grows to fit its section names.
+Long names wrap inside the article. The arrow hides or shows the list. Borders
+and links use the light or dark theme colors.
+Run `npm run test:browser -- tests/browser/article-toc.spec.mjs` to check these
+rules. The floating contents list has separate tests in `toc.spec.mjs`.
+
 ## Desktop navbar layout
 
 From 1024px, the navbar shows the logo, menu, search, notifications, and login
