@@ -22,6 +22,13 @@ copy buttons still load for edit previews through their existing module rules.
 Other skins keep the compatibility step that makes old cached folding blocks
 readable.
 
+## Folding blocks without a title
+
+A folding block without a title uses a default label. This label is saved in
+HTML that all readers share, so it uses the wiki's language instead of the
+current reader's language. `composer test:folding` checks this rule. Old pages
+show the corrected label after MediaWiki parses them again.
+
 ## DOM work and parser formats
 
 Plain HTML without headings, tables, folding blocks, or main-page theming returns

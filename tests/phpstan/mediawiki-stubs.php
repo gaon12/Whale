@@ -30,6 +30,10 @@ function wfMessage( string $key, mixed ...$params ): Message {
 }
 
 class Message {
+	public function inContentLanguage(): static {
+		return $this;
+	}
+
 	public function text(): string {
 		return '';
 	}

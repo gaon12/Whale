@@ -10,14 +10,20 @@ if ( !function_exists( 'wfMessage' ) ) {
 	function wfMessage( string $key ) {
 		return new class( $key ) {
 			private string $key;
+			private bool $useContentLanguage = false;
 
 			public function __construct( string $key ) {
 				$this->key = $key;
 			}
 
+			public function inContentLanguage(): static {
+				$this->useContentLanguage = true;
+				return $this;
+			}
+
 			public function text(): string {
 				$messages = [
-					'whale-folding-default-title' => '접기',
+					'whale-folding-default-title' => $this->useContentLanguage ? '접기' : 'Reader language',
 					'whale-folding-toggle-label' => '펼치기 · 접기',
 				];
 
@@ -148,4 +154,10 @@ if ( str_contains( $escapedOutput, '<script>' ) ) {
 if ( !str_contains( $escapedOutput, '&lt;script&gt;alert(1)&lt;/script&gt;' ) ) {
 	fwrite( STDERR, "Escaped folding title was not preserved.\n" );
 	exit( 1 );
+}
+
+// Parser output is shared, so one reader's language must not be saved in it.
+$untitled = WhaleFoldingParser::convert( "{{{#!folding\nText\n}}}" );
+if ( !str_contains( $untitled, '>접기</span>' ) ) {
+	throw new RuntimeException( 'A folding block without a title must use the wiki language.' );
 }

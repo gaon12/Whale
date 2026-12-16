@@ -40,7 +40,8 @@ class WhaleFoldingParser {
 			if ( preg_match( '/^\{\{\{#!folding(?:[ \t]+(.*))?$/u', $line, $matches ) ) {
 				$title = trim( $matches[1] ?? '' );
 				if ( $title === '' ) {
-					$title = wfMessage( 'whale-folding-default-title' )->text();
+					// Every reader shares this cached HTML, so use the wiki's language.
+					$title = wfMessage( 'whale-folding-default-title' )->inContentLanguage()->text();
 				}
 				$title = strtr( $title, $protected );
 				$output[] = '<div class="whale-folding">' . "\n" .
