@@ -216,6 +216,10 @@ Run `npm run test:browser -- tests/browser/login-modal.spec.mjs` to measure
 the rendered controls from 320px to 1440px in light and dark mode. This test
 replaces text searches in the LESS files, which could match an unrelated rule.
 
+The dialog sends the "remember me" field only when the reader selects the box.
+MediaWiki treats every sent checkbox value as selected, even `0`. Run
+`node scripts/check-login-behavior.mjs` to check both choices.
+
 ## Short URL dialog layout
 
 The short URL field and copy button share one border. They sit side by side

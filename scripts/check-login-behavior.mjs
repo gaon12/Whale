@@ -10,6 +10,7 @@ const run = async ({
 	status = 'PASS',
 	missingToken = false,
 	networkFailure = false,
+	remember = true,
 } = {}) => {
 	const requests = [];
 	const redirects = [];
@@ -26,7 +27,7 @@ const run = async ({
 			this.elements = {
 				wpName: { value: 'Example' },
 				wpPassword: { value: 'secret' },
-				wpRemember: { checked: true },
+				wpRemember: { checked: remember },
 			};
 			this.handlers = new Map();
 		}
@@ -90,6 +91,13 @@ assert.equal(
 );
 assert.equal(passed.requests[1].logintoken, 'TOKEN');
 assert(Object.isFrozen(passed.requests[1]));
+assert.equal(passed.requests[1].rememberMe, 1);
+const notRemembered = await run({ remember: false });
+assert.equal(
+	'rememberMe' in notRemembered.requests[1],
+	false,
+	'An unchecked box must not be sent. MediaWiki reads even 0 as checked.',
+);
 assert.equal(passed.submit.disabled, false);
 
 for (const status of ['UI', 'CONTINUE', 'REDIRECT', 'RESTART']) {

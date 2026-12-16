@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import less from 'less';
 import { expect, test } from '@playwright/test';
+import less from 'less';
 import { skinStyles } from './helpers.mjs';
 
 for (const webFonts of [false, true]) {

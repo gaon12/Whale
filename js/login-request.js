@@ -79,13 +79,18 @@
 					throw new TypeError('Missing login token.');
 				}
 
+				// MediaWiki treats any sent checkbox value as checked, even 0.
+				// Leave the field out when the reader did not select it.
+				const rememberMe = form.elements.wpRemember.checked
+					? { rememberMe: 1 }
+					: {};
 				const result = await api.post(
 					Object.freeze({
 						action: 'clientlogin',
 						loginreturnurl: location.href,
 						username: form.elements.wpName.value,
 						password: form.elements.wpPassword.value,
-						rememberMe: form.elements.wpRemember.checked ? 1 : 0,
+						...rememberMe,
 						logintoken: loginToken,
 					}),
 				);
