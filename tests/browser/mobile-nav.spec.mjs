@@ -18,7 +18,7 @@ const fixture = async (
 		'data-whale-nav': {
 			'auto-mobile-icons': inline,
 			'brand-logo':
-				'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="140" height="32"%3E%3Crect width="140" height="32" fill="white"/%3E%3C/svg%3E',
+				'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="64"%3E%3Crect width="128" height="64" fill="white"/%3E%3C/svg%3E',
 			'brand-alt': '가온 위키',
 			'navigation-label': '탐색 메뉴',
 			'html-navigation-icon': '<span aria-hidden="true">☰</span>',

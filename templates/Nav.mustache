@@ -1,7 +1,14 @@
 {{#data-whale-nav}}
 <nav class="whale-navbar"{{#auto-mobile-icons}} data-whale-auto-mobile-icons{{/auto-mobile-icons}}>
 	<a class="whale-navbar-brand" href="{{brand-href}}">
+		{{#brand-image}}
+		<svg class="whale-navbar-brand-logo" width="{{width}}" height="{{height}}" viewBox="{{view-box}}" role="img" aria-label="{{brand-alt}}" xmlns="http://www.w3.org/2000/svg">
+			<image href="{{src}}" width="{{source-width}}" height="{{source-height}}" />
+		</svg>
+		{{/brand-image}}
+		{{^brand-image}}
 		<img class="whale-navbar-brand-logo" src="{{brand-logo}}" alt="{{brand-alt}}" decoding="async" fetchpriority="high">
+		{{/brand-image}}
 	</a>
 	<div class="whale-navbar-navigation">
 		<details class="whale-nav-disclosure">

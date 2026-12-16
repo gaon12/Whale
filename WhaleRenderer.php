@@ -31,10 +31,12 @@ class WhaleRenderer {
 		global $wgSitename, $wgWhaleMobileAutoIcons;
 
 		$notifications = $this->getNotificationItems();
+		$logo = $this->getNavBarLogoUrl();
 
 		return [
 			'brand-href' => Title::newMainPage()->getLocalURL(),
-			'brand-logo' => $this->getNavBarLogoUrl(),
+			'brand-logo' => $logo,
+			'brand-image' => WhaleLogo::getData( $logo, $this->skin->getConfig() ),
 			'brand-alt' => is_string( $wgSitename ?? null ) ? $wgSitename : 'Whale',
 			'navigation-label' => $this->skin->msg( 'whale-navigation-menu' )->text(),
 			'auto-mobile-icons' => $wgWhaleMobileAutoIcons ?? true,

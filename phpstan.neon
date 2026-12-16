@@ -20,6 +20,7 @@ parameters:
 		- WhaleHooks.php
 		- WhaleNavbarParser.php
 		- WhaleRenderer.php
+		- WhaleLogo.php
 		- WhaleAccountRenderer.php
 		- WhalePersonalTools.php
 		- WhaleExternalLinkPolicy.php

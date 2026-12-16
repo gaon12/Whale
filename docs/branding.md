@@ -8,24 +8,28 @@ raster logo. The skin does not fetch remote images on the server or rewrite
 original files. Use small variants in MediaWiki's standard logo settings when
 available.
 
-CSS contains the whole image from the first render. JavaScript does not crop
-transparent padding or enlarge the image after decoding it. This keeps the logo
-and nearby navigation at the same size before and after skin scripts load,
-including on a slow connection. Transparent padding belongs to the source image.
-Use a tightly cropped wordmark in the logo settings when a larger visible mark
-is needed. The skin does not inspect image pixels in the browser.
+Whale measures local raster images before it renders the navbar. For local PNG
+images, PHP GD finds the visible artwork and removes only fully transparent outer
+padding from the displayed view. This result is cached by file path, modification
+time, and file size. The source image is never changed. Images above 16 megapixels
+or 8 MiB keep their full bounds. If GD is unavailable, the full image is used.
 
-The logo image box is 44 CSS pixels high on desktop and mobile. This gives
-padded artwork more room than the previous 24px mobile height. The brand link
-reserves 96px on mobile and 128px on desktop before the image downloads, so
-loading the image cannot move nearby controls. Wide or tall artwork is contained
-inside this box. These values do not change when site scripts adjust
-the root text size. Browser page zoom still scales the whole page normally.
-Mobile sizing also applies while the root still has `client-nojs`, before
-MediaWiki startup changes it to `client-js`. Both startup states use the same
-logo size, so a slow startup cannot switch from desktop sizing to mobile sizing.
+The template includes the measured width, height, and viewBox. This reserves the
+correct artwork ratio before the image downloads. JavaScript does not resize or
+crop the logo, so loading skin scripts cannot enlarge it or move nearby controls.
+No image is fetched over the network by PHP. Local paths must stay inside the
+configured wiki or upload directory. For an external SVG wordmark, provide
+`Logos.wordmark.width` and `Logos.wordmark.height` so its ratio is also known before
+loading. An image without available dimensions uses the normal image fallback.
 
-After formatting and lint checks, run `composer test:renderers`, `composer analyse`,
+PC and mobile use the same rule: artwork fills the navbar height with 8 CSS pixels
+of space above and below. Width follows the artwork ratio. There are no separate
+96px or 128px brand boxes and no mobile-specific logo height. Very wide logos can
+use up to 40% of the row, leaving room for account tools and the navigation menu.
+If the larger artwork leaves too little space for all navigation icons, the menu
+button appears during the first CSS layout.
+
+After formatting and lint checks, run `composer test:logo`, `composer test:renderers`, `composer analyse`,
 `npm test`, and the `logo.spec.mjs`, `mobile-nav.spec.mjs`, and `chrome.spec.mjs`
 browser tests. PHP checks cover wordmark, vector, raster, legacy, missing, and
 explicit logo settings using unrelated example sites. Browser checks cover square,
@@ -33,4 +37,7 @@ wide, tall, and padded artwork at mobile and desktop widths, with and without
 JavaScript. They also compare the image and link bounds before and after scripts
 load to catch late size changes. A delayed image response also checks that
 navigation stays in the same place while the logo downloads.
-They also change the root text size and check that the logo dimensions stay fixed.
+They also check that changing text size keeps the logo within its navbar row.
+Run `php -d extension=gd scripts/check-logo.php` on this Windows machine to check
+transparent padding with its installed GD extension. The normal PHP checks also
+cover the fallback when GD is disabled.

@@ -36,14 +36,14 @@
 }
 
 .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand {
-	--whale-logo-target-height: 44px;
+	--whale-logo-target-height: calc(var(--whale-nav-height) - 16px);
 	display: inline-flex;
 	align-items: center;
 	position: relative;
-	flex: 0 0 128px;
+	flex: 0 1 auto;
 	height: var(--whale-nav-height);
-	width: 128px;
-	max-width: 224px;
+	width: auto;
+	max-width: 40%;
 	padding: 0;
 	margin: 0;
 	margin-inline-end: 0.65rem;
@@ -52,7 +52,7 @@
 
 .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-brand-logo {
 	display: block;
-	width: 100%;
+	width: auto;
 	height: var(--whale-logo-target-height);
 	min-width: 0;
 	min-height: 0;

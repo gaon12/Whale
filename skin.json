@@ -280,6 +280,7 @@
 	"AutoloadClasses": {
 		"SkinWhale": "SkinWhale.php",
 		"WhaleRenderer": "WhaleRenderer.php",
+		"WhaleLogo": "WhaleLogo.php",
 		"WhaleAccountRenderer": "WhaleAccountRenderer.php",
 		"WhalePersonalTools": "WhalePersonalTools.php",
 		"WhaleExternalLinkPolicy": "WhaleExternalLinkPolicy.php",

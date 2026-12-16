@@ -25,6 +25,7 @@
 			"@test:avatar",
 			"@test:navbar",
 			"@test:renderers",
+			"@test:logo",
 			"@test:external-links",
 			"@test:theme-contrast"
 		],
@@ -70,6 +71,9 @@
 		],
 		"test:renderers": [
 			"php scripts/check-renderer-behavior.php"
+		],
+		"test:logo": [
+			"php scripts/check-logo.php"
 		],
 		"test:external-links": [
 			"php scripts/check-external-link-policy.php"
