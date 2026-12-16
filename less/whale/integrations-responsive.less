@@ -376,9 +376,11 @@
 	}
 	html:root .Whale .whale-nav-wrapper .whale-navbar-navigation {
 		position: static;
+		flex: 1 1 0;
+		min-width: 2.5rem;
 		margin-left: 0;
 	}
-	html:root .Whale .whale-nav-wrapper .whale-nav-disclosure { display: block; }
+	html:root .Whale .whale-nav-wrapper .whale-nav-disclosure { display: block; width: 2.5rem; margin-inline-start: auto; }
 	html:root .Whale .whale-nav-wrapper .whale-mobile-nav-toggle {
 		list-style: none;
 		appearance: none;
@@ -412,12 +414,14 @@
 		position: absolute;
 		top: 100%;
 		right: 0.5rem;
-		left: 0.5rem;
+		left: auto;
+		box-sizing: border-box;
+		width: ~"min(20rem, calc(100% - 1rem))";
 		display: none;
 		align-items: stretch;
 		flex-direction: column;
 		gap: 0;
-		max-height: calc(100dvh - var(--whale-nav-height) - 1rem);
+		max-height: calc(100dvh - var(--whale-nav-clearance, calc(var(--whale-nav-height) + 2.5rem + 1px)) - 1rem);
 		overflow: auto;
 		padding: 0.35rem;
 		border: 1px solid var(--whale-border-color);
@@ -455,8 +459,6 @@
 	/* The navigation receives only the space left by the logo and account tools.
 	   Container queries choose its mode in the first styled layout. */
 	html:root .Whale .whale-nav-wrapper .whale-navbar[data-whale-auto-mobile-icons] .whale-navbar-navigation {
-		flex: 1 1 0;
-		min-width: 2.5rem;
 		container: whale-navigation / inline-size;
 	}
 
@@ -499,7 +501,7 @@
 					right: 0.5rem;
 					left: 0.5rem;
 					margin: 0;
-					max-height: calc(100dvh - var(--whale-nav-height) - 1rem);
+					max-height: calc(100dvh - var(--whale-nav-clearance, calc(var(--whale-nav-height) + 2.5rem + 1px)) - 1rem);
 					overflow: auto;
 				}
 			}
