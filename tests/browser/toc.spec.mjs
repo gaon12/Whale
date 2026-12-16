@@ -157,3 +157,61 @@ test('pages without a sidebar retain document-position navigation', async ({
 	await expect(page.locator('body > .whale-floating-toc')).toBeVisible();
 	await expect(page.locator('.whale-floating-toc a')).toHaveCount(24);
 });
+
+test('a height change keeps the open mobile list and its focus', async ({
+	page,
+}) => {
+	await setupToc(page, { mobile: true, count: 24 });
+	await page.evaluate(() =>
+		document.dispatchEvent(new CustomEvent('whale:toggleFloatingToc')),
+	);
+	const toc = page.locator('.whale-floating-toc');
+	await toc.evaluate((element) => {
+		element.dataset.original = 'yes';
+	});
+	// Mobile browsers do this when their address bar appears.
+	await page.setViewportSize({ width: 390, height: 780 });
+	await expect.poll(() => page.evaluate(() => innerHeight)).toBe(780);
+	await page.waitForTimeout(100);
+	await expect(toc).toHaveAttribute('data-original', 'yes');
+	await expect(toc).toHaveAttribute('aria-hidden', 'false');
+	await expect(page.locator('.whale-floating-toc-close')).toBeFocused();
+});
+
+test('crossing the desktop width still changes the list type', async ({
+	page,
+}) => {
+	await setupToc(page, { mobile: true, count: 24 });
+	const toc = page.locator('.whale-floating-toc');
+	await expect(toc).toHaveClass(/is-mobile/);
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await expect(toc).not.toHaveClass(/is-mobile/);
+	await expect(page.locator('.whale-floating-toc-marker')).toHaveCount(24);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(toc).toHaveClass(/is-mobile/);
+});
+
+test('headings inside closed content use the closed heading position', async ({
+	page,
+}) => {
+	await setupToc(page, { count: 24 });
+	await page.evaluate(() => {
+		const body = document.createElement('div');
+		const inside = document.getElementById('section_20');
+		inside.before(body);
+		body.append(inside);
+		body.hidden = true;
+		window.dispatchEvent(new Event('resize'));
+	});
+	const markers = page.locator('.whale-floating-toc-marker');
+	const getTop = (index) =>
+		markers.nth(index).evaluate((item) => item.style.top);
+	// The text before the closed part belongs to section 19.
+	await expect
+		.poll(async () => Number.parseFloat(await getTop(19)))
+		.toBeGreaterThan(Number.parseFloat(await getTop(18)));
+	expect(Number.parseFloat(await getTop(19))).toBeLessThan(
+		Number.parseFloat(await getTop(20)),
+	);
+	await expect(markers.nth(19)).not.toHaveClass(/is-active/);
+});

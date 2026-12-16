@@ -261,6 +261,11 @@ and links use the light or dark theme colors.
 Run `npm run test:browser -- tests/browser/article-toc.spec.mjs` to check these
 rules. The floating contents list has separate tests in `toc.spec.mjs`.
 
+The floating list is rebuilt only when article content changes or the page
+crosses the `1024px` desktop width. Other size changes only update positions,
+so an open mobile list stays open when the browser's address bar moves.
+A heading inside closed content uses the position of the part that opens it.
+
 ## Desktop navbar layout
 
 From 1024px, the navbar shows the logo, menu, search, notifications, and login

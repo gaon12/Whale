@@ -16,6 +16,8 @@
 	const DESKTOP_LABEL_SPACING_PX = 24;
 	const HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
 	let activeScrollUpdate = null;
+	let builtForDesktop = null;
+	let refreshPositions = null;
 	let edgePointerMove = null;
 	let contentObserver = null;
 	let mobileGestureStart = null;
@@ -58,6 +60,18 @@
 
 	const getMaxScrollY = () =>
 		Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+	// Closed content has no position. Use the heading or button that opens it.
+	const getVisibleElement = (target) => {
+		let element = target;
+		let closedParent = element.closest('[hidden]');
+		while (closedParent) {
+			element =
+				closedParent.previousElementSibling || closedParent.parentElement;
+			closedParent = element.closest('[hidden]');
+		}
+		return element;
+	};
 
 	const getTargetScrollY = (target) => {
 		const rawScrollY =
@@ -202,6 +216,7 @@
 	};
 
 	const removeFloatingToc = () => {
+		refreshPositions = null;
 		contentObserver?.disconnect();
 		contentObserver = null;
 		document.querySelector('.whale-floating-toc')?.remove();
@@ -351,6 +366,7 @@
 
 	const buildFloatingToc = () => {
 		const desktop = isDesktop();
+		builtForDesktop = desktop;
 		const desktopEnabled = document.body.classList.contains(
 			'whale-floating-toc-enabled',
 		);
@@ -590,9 +606,11 @@
 		const updatePositions = () => {
 			const documentHeight = Math.max(1, document.documentElement.scrollHeight);
 			links.forEach((item, index) => {
-				item.scrollY = getTargetScrollY(item.target);
+				const element = getVisibleElement(item.target);
+				item.isClosed = element !== item.target;
+				item.scrollY = getTargetScrollY(element);
 				if (shouldRenderDesktop) {
-					const top = item.target.getBoundingClientRect().top + window.scrollY;
+					const top = element.getBoundingClientRect().top + window.scrollY;
 					// Use actual document coordinates: never spread or truncate markers.
 					item.positionRatio = Math.max(0, Math.min(1, top / documentHeight));
 					markers[index].style.top = `${item.positionRatio * 100}%`;
@@ -606,8 +624,8 @@
 			const scrollY = Math.min(getMaxScrollY(), window.scrollY);
 			let activeIndex = 0;
 
-			links.forEach(({ scrollY: targetScrollY }, index) => {
-				if (targetScrollY <= scrollY + 1) {
+			links.forEach(({ scrollY: targetScrollY, isClosed }, index) => {
+				if (!isClosed && targetScrollY <= scrollY + 1) {
 					activeIndex = index;
 				}
 			});
@@ -629,15 +647,13 @@
 			updateCrowding();
 		});
 
-		updatePositions();
-		updateActive();
+		refreshPositions = () => {
+			updatePositions();
+			updateActive();
+		};
+		refreshPositions();
 		if (typeof ResizeObserver === 'function') {
-			contentObserver = new ResizeObserver(
-				whale.rafThrottle(() => {
-					updatePositions();
-					updateActive();
-				}),
-			);
+			contentObserver = new ResizeObserver(whale.rafThrottle(refreshPositions));
 			const content = document.querySelector('.whale-content-main');
 			if (content) {
 				contentObserver.observe(content);
@@ -647,12 +663,23 @@
 		window.addEventListener('scroll', activeScrollUpdate, { passive: true });
 	};
 
+	// Rebuild only when the page changes between the desktop and mobile lists.
+	// Mobile browsers also resize the page when their address bar moves. A
+	// rebuild at that moment would close the list while it is being read.
+	const updateFloatingToc = () => {
+		if (builtForDesktop !== isDesktop()) {
+			buildFloatingToc();
+			return;
+		}
+		refreshPositions?.();
+	};
+
 	whale.ready(() => {
-		window.requestAnimationFrame(buildFloatingToc);
-		window.addEventListener('load', buildFloatingToc, { once: true });
-		mw.hook('wikipage.content').add(() => {
-			window.requestAnimationFrame(buildFloatingToc);
-		});
-		window.addEventListener('resize', whale.rafThrottle(buildFloatingToc));
+		const scheduleBuild = whale.rafThrottle(buildFloatingToc);
+		scheduleBuild();
+		mw.hook('wikipage.content').add(scheduleBuild);
+		const scheduleUpdate = whale.rafThrottle(updateFloatingToc);
+		window.addEventListener('load', scheduleUpdate, { once: true });
+		window.addEventListener('resize', scheduleUpdate);
 	});
 })();
