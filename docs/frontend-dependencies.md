@@ -216,6 +216,13 @@ Run `npm run test:browser -- tests/browser/login-modal.spec.mjs` to measure
 the rendered controls from 320px to 1440px in light and dark mode. This test
 replaces text searches in the LESS files, which could match an unrelated rule.
 
+## Short URL dialog layout
+
+The short URL field and copy button share one border. They sit side by side
+from 1024px and stack at smaller widths.
+Run `npm run test:browser -- tests/browser/short-url-modal.spec.mjs` to measure
+both layouts at 320px, 768px, and 1440px.
+
 ## Validation
 
 ```bash

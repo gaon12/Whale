@@ -631,7 +631,7 @@ if (multiPositionGradientStop) {
 	);
 }
 assertIncludes(styles, '~"min(88vw, 24rem)"', 'Mobile TOC CSS min escape');
-assertIncludes(styles, 'gap: 0', 'Attached short URL input group');
+// The joined short URL controls are measured in short-url-modal.spec.mjs.
 // Login control sizes and link layout are measured in login-modal.spec.mjs.
 const sharedButtonBlock = getRuleBlock(
 	buttonStyles,
