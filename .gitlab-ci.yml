@@ -1,15 +1,13 @@
 stages:
   - lint
 
-eslint:
-  image: node:latest
+biome:
+  image: node:20
   stage: lint
   script:
-    - npm install -g eslint eslint-config-wikimedia eslint-plugin-json
-    - eslint js --ignore-pattern 'lib/'
-  cache:
-    paths:
-      - node_modules/
+    - npm ci
+    - npm run format:check
+    - npm run lint
 
 phpcs:
   image: php:8.3
