@@ -223,6 +223,15 @@ from 1024px and stack at smaller widths.
 Run `npm run test:browser -- tests/browser/short-url-modal.spec.mjs` to measure
 both layouts at 320px, 768px, and 1440px.
 
+## Reading progress bar
+
+The `4px` reading progress bar stays at the bottom of the screen. It grows
+from the left in left-to-right pages and from the right in right-to-left pages.
+It does not block clicks and is hidden when the page is printed.
+Run `npm run test:browser -- tests/browser/reading-progress.spec.mjs` to check
+scrolling, both text directions, clicks, and print output. `npm test` checks the
+phone safe-area rules in the LESS source because the browser test has no notch.
+
 ## Validation
 
 ```bash

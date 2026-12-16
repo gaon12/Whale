@@ -167,7 +167,7 @@ Whale이 제공하는 기능은 다음과 같습니다.
 | 검색 영역 | 상단 바에서 바로 문서를 검색할 수 있으며, 입력창과 버튼이 하나의 그룹으로 표시됩니다. |
 | 로그인 모달 | 비로그인 사용자에게 로그인 창을 보여줍니다. |
 | 오른쪽 사이드바 | 최근 변경과 최근 토론을 보여줍니다. |
-| 읽기 진행 표시줄 | 문서를 얼마나 읽었는지 상단에 표시합니다. |
+| 읽기 진행 표시줄 | 문서를 얼마나 읽었는지 하단에 표시합니다. |
 | 문단 번호 | 문서 목차 번호를 본문 문단명과 오른쪽 문단 목차에 함께 표시합니다. |
 | 문단 접기 | 문단 제목 왼쪽의 `>` 토글로 하위 문단과 본문을 접거나 펼칩니다. 기본값은 모든 문단에 토글을 붙이며, 사용자 옵션으로 `#` 표식 문단만 접거나 끌 수 있습니다. |
 | 접기 블록 | `{{{#!folding 제목 ... }}}` 형식의 접기/펼치기 블록을 제공합니다. |
@@ -657,7 +657,7 @@ Advanced site-wide color variables are available through `$wgWhalePrimaryColor`,
 | Search area | Search directly from the top bar with the input and action buttons rendered as one connected control. |
 | Login modal | Shows a login dialog for anonymous users. |
 | Right sidebar | Shows live recent changes and recent discussions. |
-| Reading progress | Displays article reading progress at the top. |
+| Reading progress | Displays article reading progress at the bottom. |
 | Section numbering | Renders section numbers on the server for content headings and reuses them in the right-side section index. |
 | Section folding | Adds a `>` toggle to section headings so readers can collapse or expand the section body and nested subsections. By default all sections receive a toggle; users can limit folding to `#`-marked headings or disable it. |
 | Folding blocks | Supports `{{{#!folding title ... }}}` folding blocks. |

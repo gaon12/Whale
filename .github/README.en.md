@@ -94,7 +94,7 @@ Advanced site-wide color override variables still exist for compatibility: `$wgW
 | Search area | Search directly from the top bar. |
 | Login modal | Shows a login dialog for anonymous users. |
 | Right sidebar | Shows live recent changes and recent discussions. |
-| Reading progress | Displays article reading progress at the top. |
+| Reading progress | Displays article reading progress at the bottom. |
 | Dark mode | Follows the system setting or a user-selected mode. |
 | Ad slots | Supports header, right, below-article, and bottom slots. |
 | Localization | Maintains Korean, English, Japanese, Simplified Chinese, and Traditional Chinese messages. |
