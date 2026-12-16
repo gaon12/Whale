@@ -223,6 +223,14 @@ from 1024px and stack at smaller widths.
 Run `npm run test:browser -- tests/browser/short-url-modal.spec.mjs` to measure
 both layouts at 320px, 768px, and 1440px.
 
+## Section collapse controls
+
+Click a section title or its arrow button to open or close the section. The
+button also works with the keyboard. The arrow changes direction to show the
+current state, and a collapsed title keeps `1.25rem` of space below it.
+Run `npm run test:browser -- tests/browser/section-toggle.spec.mjs` to check
+the controls at 390px and 1440px. The test uses the real PHP section markup.
+
 ## Desktop navbar layout
 
 From 1024px, the navbar shows the logo, menu, search, notifications, and login

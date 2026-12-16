@@ -451,56 +451,8 @@ if (
 	throw new Error('Bottom utility menu should remain available on desktop.');
 }
 // Readability and navigation behavior are verified against rendered CSS in Playwright.
-assertIncludes(
-	styles,
-	'border-right: 1.5px solid currentColor',
-	'Section collapse toggle style',
-);
-assertIncludes(
-	styles,
-	'.whale-section-heading .mw-editsection',
-	'Section edit link alignment',
-);
-assertIncludes(
-	styles,
-	'border-bottom: 1px solid var(--whale-border-color)',
-	'Section heading divider',
-);
-assertIncludes(
-	styles,
-	'box-shadow: none',
-	'Section heading should avoid double divider lines',
-);
-assertIncludes(styles, 'margin-bottom: 1.25rem', 'Collapsed section spacing');
-assertIncludes(
-	styles,
-	'background-color: transparent',
-	'Section toggle should read as a heading affordance',
-);
-const sectionHeadingBlock = getRuleBlock(
-	styles,
-	'.Whale .content-wrapper .whale-content .whale-content-main .whale-section-heading',
-	'Section heading',
-);
-assertIncludes(
-	sectionHeadingBlock,
-	'cursor: default',
-	'Section heading pointer restraint',
-);
-const sectionToggleBlock = styles.match(
-	/\.whale-section-toggle\s*\{(?<block>[\s\S]*?)\n\}/,
-)?.groups?.block;
-if (!sectionToggleBlock) {
-	throw new Error('Section toggle block should exist.');
-}
-if (/border-radius:\s*999px;/.test(sectionToggleBlock)) {
-	throw new Error('Section toggles should not render as legacy round pills.');
-}
-assertIncludes(
-	sectionToggleBlock,
-	'cursor: pointer',
-	'Clickable section toggle',
-);
+// Section buttons and headings are measured in section-toggle.spec.mjs,
+// heading-dividers.spec.mjs, and section-edit-links.spec.mjs.
 assertIncludes(
 	mediaWikiStyles,
 	'min-width: 12rem',
@@ -536,21 +488,6 @@ assertIncludes(
 	tocLinkBlock,
 	'color: var(--whale-link-color)',
 	'Article TOC link color token',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'.mw-heading h2.whale-section-heading',
-	'MediaWiki heading rule should not override section toggles',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'display: flex',
-	'MediaWiki heading rule should preserve section toggle layout',
-);
-assertIncludes(
-	mediaWikiStyles,
-	'box-shadow: none',
-	'MediaWiki heading rule should avoid decorative double dividers',
 );
 assertIncludes(
 	styles,
