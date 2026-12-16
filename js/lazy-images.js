@@ -46,7 +46,9 @@
 			image.setAttribute('decoding', 'async');
 		}
 
-		if (image.complete && image.naturalWidth > 0) {
+		// A finished image sends no more load or error events. This includes
+		// broken images, which would otherwise show a placeholder forever.
+		if (image.complete && image.currentSrc) {
 			image.classList.add('whale-lazy-image');
 			return;
 		}

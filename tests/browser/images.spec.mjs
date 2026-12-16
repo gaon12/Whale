@@ -32,6 +32,18 @@ test('direct images, nested images and content-hook roots receive identical prep
 	);
 });
 
+test('an image that already failed does not get an endless placeholder', async ({
+	page,
+}) => {
+	await page.setContent(
+		'<main id="mw-content-text"><img id="broken" width="100" height="80" src="data:image/png;base64,AAAA"></main>',
+	);
+	await page.waitForFunction(() => document.getElementById('broken').complete);
+	await runtime(page);
+	await page.addScriptTag({ path: 'js/lazy-images.js' });
+	await expect(page.locator('.whale-lazy-image-shell')).toHaveCount(0);
+});
+
 test('explicit eager loading survives repeated content preparation', async ({
 	page,
 }) => {

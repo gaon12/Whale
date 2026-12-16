@@ -220,6 +220,12 @@ The dialog sends the "remember me" field only when the reader selects the box.
 MediaWiki treats every sent checkbox value as selected, even `0`. Run
 `node scripts/check-login-behavior.mjs` to check both choices.
 
+## Image placeholders
+
+Images get a placeholder only while they are loading. An image that already
+loaded or failed does not get one, because the browser will not report its
+result again. Run `npm run test:browser -- tests/browser/images.spec.mjs`.
+
 ## Share button
 
 After copying a page address, the share button shows a short message and then
