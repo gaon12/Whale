@@ -7,7 +7,11 @@ class TestElement {
 		this.className = className;
 		this.dataset = {};
 		this.parentElement = null;
-		this.textContent = 'Share';
+		this.label = { textContent: 'Share' };
+	}
+
+	querySelector(selector) {
+		return selector === '.tools-share-label' ? this.label : null;
 	}
 
 	closest(selector) {
@@ -98,13 +102,13 @@ if (!(await dispatchClick(copyRun.listeners, copyButton))) {
 
 if (
 	copyRun.copied.join('|') !== 'https://wiki.example/w/index.php?curid=42' ||
-	copyButton.textContent !== 'whale-share-copied'
+	copyButton.label.textContent !== 'whale-share-copied'
 ) {
 	throw new Error('Share fallback should copy the page URL and show feedback.');
 }
 
 copyRun.context.pendingTimeout();
-if (copyButton.textContent !== 'Share') {
+if (copyButton.label.textContent !== 'Share') {
 	throw new Error('Share feedback should restore the original button label.');
 }
 

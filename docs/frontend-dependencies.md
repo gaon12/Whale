@@ -220,6 +220,12 @@ The dialog sends the "remember me" field only when the reader selects the box.
 MediaWiki treats every sent checkbox value as selected, even `0`. Run
 `node scripts/check-login-behavior.mjs` to check both choices.
 
+## Share button
+
+After copying a page address, the share button shows a short message and then
+its normal label. Only the text changes, so the icon always stays visible.
+Run `npm run test:browser -- tests/browser/share-button.spec.mjs` to check it.
+
 ## Short URL dialog layout
 
 The short URL field and copy button share one border. They sit side by side

@@ -1,10 +1,15 @@
 (() => {
-	const setButtonState = (button, label) => {
-		const original = button.dataset.originalLabel || button.textContent;
+	// Change only the words. Replacing the whole button would remove its icon.
+	const showButtonMessage = (button, message) => {
+		const label = button.querySelector('.tools-share-label');
+		if (!label) {
+			return;
+		}
+		const original = button.dataset.originalLabel || label.textContent;
 		button.dataset.originalLabel = original;
-		button.textContent = label;
+		label.textContent = message;
 		window.setTimeout(() => {
-			button.textContent = original;
+			label.textContent = original;
 		}, 1600);
 	};
 
@@ -49,7 +54,7 @@
 
 			try {
 				if (await whale.copyText(shareData.url)) {
-					setButtonState(button, mw.msg('whale-share-copied'));
+					showButtonMessage(button, mw.msg('whale-share-copied'));
 				}
 			} catch (error) {
 				console.error('Clipboard API error: ', error);
