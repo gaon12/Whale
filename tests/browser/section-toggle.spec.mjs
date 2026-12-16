@@ -113,3 +113,51 @@ for (const width of [390, 1440]) {
 		}
 	});
 }
+
+for (const theme of ['light', 'dark']) {
+	test(`closed section numbers stay easy to read in ${theme} mode`, async ({
+		page,
+	}) => {
+		await openArticle(page, 1440);
+		await page
+			.locator('body')
+			.evaluate(
+				(body, dark) => body.classList.toggle('whale-dark', dark),
+				theme === 'dark',
+			);
+		const closedNumber = page.locator('#closed .whale-heading-number');
+		const openColor = await page
+			.locator('#open .whale-heading-number')
+			.evaluate((number) => getComputedStyle(number).color);
+		await expect(closedNumber).toHaveCSS('color', openColor);
+
+		// Normal text needs a contrast of at least 4.5 to 1.
+		const contrast = await closedNumber.evaluate((number) => {
+			const getBrightness = (color) => {
+				const [red, green, blue] = color
+					.match(/[\d.]+/g)
+					.slice(0, 3)
+					.map((part) => {
+						const value = Number(part) / 255;
+						return value <= 0.04045
+							? value / 12.92
+							: ((value + 0.055) / 1.055) ** 2.4;
+					});
+				return red * 0.2126 + green * 0.7152 + blue * 0.0722;
+			};
+			// Find the first parent that paints a background.
+			let surface = number;
+			while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') {
+				surface = surface.parentElement;
+			}
+			const text = getBrightness(getComputedStyle(number).color);
+			const background = getBrightness(
+				getComputedStyle(surface).backgroundColor,
+			);
+			const lighter = Math.max(text, background);
+			const darker = Math.min(text, background);
+			return (lighter + 0.05) / (darker + 0.05);
+		});
+		expect(contrast).toBeGreaterThanOrEqual(4.5);
+	});
+}

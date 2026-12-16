@@ -227,7 +227,8 @@ both layouts at 320px, 768px, and 1440px.
 
 Click a section title or its arrow button to open or close the section. The
 button also works with the keyboard. The arrow changes direction to show the
-current state, and a collapsed title keeps `1.25rem` of space below it.
+current state, and a collapsed title keeps `1.25rem` of space below it. Section
+numbers use the same link color when open and closed, so they stay easy to read.
 Run `npm run test:browser -- tests/browser/section-toggle.spec.mjs` to check
 the controls at 390px and 1440px. The test uses the real PHP section markup.
 
