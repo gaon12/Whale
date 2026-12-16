@@ -111,3 +111,60 @@ for (const [width, label] of [
 		).toBeVisible();
 	});
 }
+
+for (const width of [320, 390, 768]) {
+	for (const inline of [false, true]) {
+		test(`mobile nested menus use the available width at ${width}px with automatic icons ${inline}`, async ({
+			page,
+		}) => {
+			const errors = [];
+			page.on('pageerror', (error) => errors.push(error.message));
+			await fixture(page, width, inline);
+			const menuToggle = page.locator('.whale-mobile-nav-toggle');
+			if (await menuToggle.isVisible()) await menuToggle.click();
+			await page
+				.getByRole('button', { name: '도구·도움말', exact: true })
+				.click();
+			const panel = page.locator('.whale-navbar-item > .whale-dropdown-menu');
+			await expect(panel).toBeVisible();
+			const second = await panel.boundingBox();
+			const nav = await page.locator('.whale-navbar').boundingBox();
+			const root = await page.locator('.whale-navbar-menu').boundingBox();
+			if (inline) {
+				expect(second.width).toBeCloseTo(nav.width - 16);
+				expect(second.x).toBeCloseTo(nav.x + 8);
+			} else {
+				expect(second.width).toBeGreaterThanOrEqual(root.width - 32);
+			}
+			await page
+				.getByRole('button', { name: '파일 올리기', exact: true })
+				.click();
+			const submenu = page.locator('.whale-dropdown-submenu');
+			await expect(submenu).toBeVisible();
+			const third = await submenu.boundingBox();
+			expect(third.width).toBeGreaterThanOrEqual(second.width - 32);
+			expect(third.x).toBeGreaterThanOrEqual(second.x);
+			expect(third.x + third.width).toBeLessThanOrEqual(
+				second.x + second.width,
+			);
+			const leaf = page.getByRole('link', {
+				name: '업로드 마법사',
+				exact: true,
+			});
+			await expect(leaf).toBeVisible();
+			expect((await leaf.boundingBox()).width).toBeGreaterThanOrEqual(
+				third.width - 16,
+			);
+			expect(
+				await page.evaluate(
+					() =>
+						document.body.scrollWidth > document.documentElement.clientWidth,
+				),
+			).toBe(false);
+			await page.keyboard.press('Escape');
+			await expect(panel).toBeHidden();
+			await expect(submenu).toBeHidden();
+			expect(errors).toEqual([]);
+		});
+	}
+}

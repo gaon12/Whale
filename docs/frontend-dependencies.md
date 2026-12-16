@@ -135,6 +135,11 @@ On desktop, a third-level menu arrow stays at the right end of its full-width
 parent item. Only top-level navbar arrows use a fixed gap after their label.
 Run `navbar-submenus.spec.mjs` to check short and long parent labels and keyboard
 access to the third-level links.
+On mobile, inline icon items do not position their dropdown panels. The navbar
+is the containing block, so second-level panels use its full width instead of
+the 32–44px icon width. Third-level menus fill the available space inside that
+panel. The same submenu tests check both inline icons and the overflow menu
+at 320px, 390px, and 768px.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
 the disabled setting, and the first layout with delayed skin scripts. The wide
 logo cases at 320px, 360px, and 375px also check that compact controls use the
