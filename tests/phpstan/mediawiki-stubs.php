@@ -310,10 +310,14 @@ class SkinComponent {
 }
 
 class SpecialPage {
+	/** @var list<array{string,?string}> Pages requested by the current test. */
+	public static array $testRequests = [];
+
 	public function __construct( string $name = '' ) {
 	}
 
 	public static function getTitleFor( string $name, ?string $subPage = null ): MediaWiki\Title\Title {
+		self::$testRequests[] = [ $name, $subPage ];
 		return new MediaWiki\Title\Title();
 	}
 
@@ -692,6 +696,10 @@ namespace MediaWiki\Title {
 		}
 
 		public function getText(): string {
+			return '';
+		}
+
+		public function getRootText(): string {
 			return '';
 		}
 

@@ -201,8 +201,9 @@ class WhaleRenderer {
 		if ( $title->inNamespaces( NS_USER, NS_USER_TALK ) ) {
 			$dropdownItems[] = [
 				'html' => $linkRenderer->makeKnownLink(
-					SpecialPage::getTitleFor( 'Contributions', $title->getText() ),
-					$skin->msg( 'contributions' )->escaped(),
+					// User:Example/Notes is a subpage. Its owner is still "Example".
+					SpecialPage::getTitleFor( 'Contributions', $title->getRootText() ),
+					$skin->msg( 'contributions' )->text(),
 					[
 						'class' => 'whale-dropdown-item',
 						'title' => Linker::titleAttrib( 't-contributions', 'withaccess' ),

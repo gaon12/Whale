@@ -19,6 +19,10 @@ viewport and uses the day cell as its anchor. The date label is plain text;
 it is never inserted as HTML. The native title remains as a fallback when
 JavaScript is unavailable.
 
+The "Contributions" item in the page menu always opens the owner's edits. On a
+subpage such as `User:Example/Notes`, it opens the edits of `Example`.
+`composer test:renderers` checks this link.
+
 Run formatting and lint checks first, then run the focused browser checks:
 
 ```powershell

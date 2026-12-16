@@ -397,3 +397,26 @@ $multipleRedirects = WhaleArticleDecorator::splitSubtitleHtml( $redirect . $redi
 if ( $multipleRedirects['subtitle'] !== '' || substr_count( $multipleRedirects['redirect'], 'mw-redirectedfrom' ) !== 2 ) {
 	throw new RuntimeException( 'Every native redirect notice must survive extraction once.' );
 }
+
+$userPageSkin = new class extends SkinWhale {
+	public function getTitle(): ?MediaWiki\Title\Title {
+		return new class extends MediaWiki\Title\Title {
+			public function getText(): string {
+				return 'Example/Notes';
+			}
+
+			public function getRootText(): string {
+				return 'Example';
+			}
+
+			public function inNamespaces( int ...$namespaces ): bool {
+				return in_array( NS_USER, $namespaces, true );
+			}
+		};
+	}
+};
+SpecialPage::$testRequests = [];
+( new WhaleRenderer( $userPageSkin ) )->getContentToolsData();
+if ( !in_array( [ 'Contributions', 'Example' ], SpecialPage::$testRequests, true ) ) {
+	throw new RuntimeException( 'A user subpage must link to the contributions of its owner.' );
+}
