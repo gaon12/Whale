@@ -7,6 +7,10 @@ use MediaWiki\Title\Title;
 
 /** Build login, avatar and personal-menu presentation data. */
 class WhaleAccountRenderer {
+	// Bump this version when the bundled avatar library or its output changes.
+	private const AVATAR_VERSION = 1;
+	private const AVATAR_TTL = 86400;
+
 	public function __construct( private SkinWhale $skin ) {
 	}
 
@@ -38,7 +42,7 @@ class WhaleAccountRenderer {
 		], $this->renderIcon( 'user' ) );
 		if ( class_exists( WhaleAvatar::class ) ) {
 			$avatarStyle = is_string( $wgWhaleAvatarStyle ?? null ) ? $wgWhaleAvatarStyle : 'identicon';
-			$avatarSrc = WhaleAvatar::createDataUri(
+			$avatarSrc = self::getAvatarSrc(
 				WhaleAvatar::getSeedForUser( $user ),
 				$avatarStyle,
 				$this->getAvatarOptions( $wgWhaleAvatarOptions ?? [] )
@@ -154,6 +158,35 @@ class WhaleAccountRenderer {
 		];
 
 		return $data;
+	}
+
+	/**
+	 * Drawing an avatar is slow, but the same user and settings always give the
+	 * same picture. Save it so other page views can reuse it.
+	 *
+	 * @param string $seed
+	 * @param string $style
+	 * @param array<string,mixed> $options
+	 * @return string|null
+	 */
+	private static function getAvatarSrc( string $seed, string $style, array $options ): ?string {
+		$cache = MediaWikiServices::getInstance()->getMainWANObjectCache();
+		$key = $cache->makeKey(
+			'whale', 'avatar', self::AVATAR_VERSION, $seed,
+			hash( 'sha256', serialize( [ $style, $options ] ) )
+		);
+		return $cache->getWithSetCallback(
+			$key,
+			self::AVATAR_TTL,
+			static function ( mixed $oldValue, int &$ttl ) use ( $cache, $seed, $style, $options ): ?string {
+				$avatar = WhaleAvatar::createDataUri( $seed, $style, $options );
+				if ( $avatar === null ) {
+					// Try again on the next page view after a failure.
+					$ttl = $cache::TTL_UNCACHEABLE;
+				}
+				return $avatar;
+			}
+		);
 	}
 
 	/**

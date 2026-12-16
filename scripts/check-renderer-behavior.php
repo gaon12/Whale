@@ -420,3 +420,31 @@ SpecialPage::$testRequests = [];
 if ( !in_array( [ 'Contributions', 'Example' ], SpecialPage::$testRequests, true ) ) {
 	throw new RuntimeException( 'A user subpage must link to the contributions of its owner.' );
 }
+
+$avatarCache = new class extends MediaWiki\WANObjectCache {
+	public array $values = [];
+	public int $misses = 0;
+
+	public function getWithSetCallback( string $key, int $ttl, callable $callback ): mixed {
+		if ( !array_key_exists( $key, $this->values ) ) {
+			$this->misses++;
+			$this->values[$key] = $callback( false, $ttl );
+		}
+		return $this->values[$key];
+	}
+};
+MediaWiki\MediaWikiServices::$testCache = $avatarCache;
+$getAvatar = new ReflectionMethod( WhaleAccountRenderer::class, 'getAvatarSrc' );
+$firstAvatar = $getAvatar->invoke( null, 'reader', 'identicon', [] );
+if ( !str_starts_with( (string)$firstAvatar, 'data:image/svg+xml' ) ||
+	$getAvatar->invoke( null, 'reader', 'identicon', [] ) !== $firstAvatar || $avatarCache->misses !== 1
+) {
+	throw new RuntimeException( 'The same user and settings must reuse one saved avatar.' );
+}
+foreach ( [ [ 'other', 'identicon', [] ], [ 'reader', 'rings', [] ], [ 'reader', 'identicon', [ 'size' => 32 ] ] ] as $change ) {
+	$getAvatar->invoke( null, ...$change );
+}
+if ( $avatarCache->misses !== 4 ) {
+	throw new RuntimeException( 'A different user, style, or option must create another avatar.' );
+}
+MediaWiki\MediaWikiServices::$testCache = null;

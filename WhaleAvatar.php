@@ -5,8 +5,6 @@ use DiceBear\Avatar;
 use DiceBear\OptionsDescriptor;
 use DiceBear\Style;
 
-require_once __DIR__ . '/resources/avatar/vendor/autoload.php';
-
 class WhaleAvatar {
 	private const DEFAULT_STYLE = 'identicon';
 	private const DEFAULT_SIZE = 64;
@@ -33,6 +31,8 @@ class WhaleAvatar {
 		?string $styleName = null,
 		array $options = []
 	): ?string {
+		// Load the library only when an avatar is not cached yet.
+		require_once __DIR__ . '/resources/avatar/vendor/autoload.php';
 		if (
 			!class_exists( InstalledVersions::class ) ||
 			!class_exists( Style::class ) ||
