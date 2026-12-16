@@ -113,11 +113,13 @@ badges in light and dark mode at mobile and desktop widths.
 shows navigation icons directly when all items fit beside the logo and account
 tools. Navigation starts beside the logo with a small gap. Account tools stay
 on the right. CSS gives navigation the width left by those controls. Container
-queries compare that width with the number of 2.75rem icon controls during the
-first styled layout, before skin JavaScript loads. There is no startup switch
+queries compare that width with the number of 2rem minimum-width controls
+during the first styled layout, before skin JavaScript loads. There is no startup switch
 from the menu button to icons. CSS updates the mode after resizing or menu
-changes. Menus with 24 or more items always use the button; these cannot fit
-in the mobile header at the supported root text size. Browsers without container
+changes. Icon controls prefer 2.75rem, then share the available row width down
+to 2rem before switching to the menu button. Their height stays 2.5rem and the
+icon artwork keeps its size. Menus with 32 or more items always use the button;
+these cannot fit in the mobile header at the supported root text size. Browsers without container
 queries keep the menu button. If there is not enough room, or an item has no
 icon, it uses the menu button. Labels remain available to screen readers. Dropdowns still open on click.
 Set `$wgWhaleMobileAutoIcons = false;` in `LocalSettings.php` to always use the
@@ -126,7 +128,9 @@ even before JavaScript loads or when it is disabled. The first layout also works
 while MediaWiki still has the `client-nojs` class, including when an optimizer
 delays its head scripts.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
-the disabled setting, and the first layout with delayed skin scripts.
+the disabled setting, and the first layout with delayed skin scripts. The wide
+logo cases at 320px, 360px, and 375px also check that compact controls use the
+remaining space without overlapping account tools.
 The icon check uses separate `:has()` conditions because Wikimedia LESS does not
 parse a comma-separated relative selector list here, even though Node LESS does.
 Query widths are calculated in a LESS variable before the container query, so

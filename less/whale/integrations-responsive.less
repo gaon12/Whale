@@ -465,6 +465,7 @@
 		> .whale-navbar-menu {
 			position: static;
 			display: flex;
+			width: 100%;
 			flex-direction: row;
 			gap: 0;
 			max-height: none;
@@ -473,10 +474,11 @@
 			border: 0;
 			background: transparent;
 			> .whale-navbar-item {
-				flex: 0 0 2.75rem;
+				flex: 0 1 2.75rem;
+				min-width: 2rem;
 				> .whale-navbar-link {
 					justify-content: center;
-					width: 2.75rem;
+					width: 100%;
 					padding: 0;
 					color: #fff;
 					&:hover, &:focus { background-color: rgba(255, 255, 255, 0.14); color: #fff; }
@@ -504,10 +506,10 @@
 		}
 	}
 
-	// At the 1023px mobile limit, 24 controls of 2.75rem cannot fit at
-	// the supported 16px root size. Larger menus always use the button.
-	.mobile-icon-count(@count) when (@count <= 23) {
-		@required-width: (@count * 2.75rem);
+	// Controls keep their 2.75rem width when possible and share smaller
+	// spaces down to 2rem. At 1023px, 32 minimum-width controls cannot fit.
+	.mobile-icon-count(@count) when (@count <= 31) {
+		@required-width: (@count * 2rem);
 		@container whale-navigation (min-width: @required-width) {
 			html:root .Whale .whale-nav-wrapper .whale-navbar[data-whale-auto-mobile-icons] .whale-navbar-navigation:has(> .whale-navbar-menu > :nth-child(@{count}):last-child):not(:has(> .whale-navbar-menu > * > .whale-navbar-link > :first-child:not(.whale-icon))):not(:has(> .whale-navbar-menu > * > .whale-navbar-link:empty)) {
 				.mobile-inline-icons();

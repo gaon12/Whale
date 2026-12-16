@@ -9,6 +9,7 @@ const fixture = async (
 	clientJs = enhanced,
 	inline = false,
 	itemCount = 4,
+	brandImage = null,
 ) => {
 	await page.setViewportSize({ width, height: 844 });
 	const markup = await renderSkin({
@@ -17,6 +18,7 @@ const fixture = async (
 		'html-body-content': '<div id="mw-content-text"><p>본문</p></div>',
 		'data-whale-nav': {
 			'auto-mobile-icons': inline,
+			'brand-image': brandImage,
 			'brand-logo':
 				'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="128" height="64"%3E%3Crect width="128" height="64" fill="white"/%3E%3C/svg%3E',
 			'brand-alt': '가온 위키',
@@ -43,7 +45,7 @@ const fixture = async (
 			],
 			'has-notifications': registered,
 			notifications: ['알림', '메시지'].map((label) => ({
-				html: `<li><a href="#content" aria-label="${label}">●</a></li>`,
+				html: `<li><a href="#content" aria-label="${label}" style="display: inline-flex">●</a></li>`,
 			})),
 			'data-login': {
 				'is-registered': registered,
@@ -405,8 +407,8 @@ for (const [width, registered, count, inline, clientJs] of [
 	[768, true, 4, true, false],
 	[320, true, 4, false, true],
 	[320, true, 4, false, false],
-	[768, false, 20, false, true],
-	[768, false, 20, false, false],
+	[768, false, 24, false, true],
+	[768, false, 24, false, false],
 ]) {
 	test(`first layout chooses ${inline ? 'icons' : 'the menu button'} at ${width}px with ${count} items and registered ${registered} before client-js ${!clientJs}`, async ({
 		page,
@@ -437,5 +439,47 @@ for (const [width, registered, count, inline, clientJs] of [
 		expect(
 			await page.locator('.whale-navbar-navigation').boundingBox(),
 		).toEqual(before);
+	});
+}
+
+for (const width of [320, 360, 375]) {
+	test(`mobile icons use the space beside a wide logo before scripts at ${width}px`, async ({
+		page,
+	}) => {
+		const brandImage = {
+			src:
+				'data:image/svg+xml,' +
+				encodeURIComponent(
+					'<svg xmlns="http://www.w3.org/2000/svg" width="4025" height="972"><rect width="100%" height="100%" fill="white"/></svg>',
+				),
+			width: 4025,
+			height: 972,
+			'view-box': '0 0 4025 972',
+			'source-width': 4025,
+			'source-height': 972,
+		};
+		await fixture(page, width, false, false, false, true, 4, brandImage);
+		await expect(page.locator('.whale-mobile-nav-toggle')).toBeHidden();
+		const links = page.locator('.whale-navbar-menu > li > .whale-navbar-link');
+		const before = await links.evaluateAll((elements) =>
+			elements.map((element) => element.getBoundingClientRect().toJSON()),
+		);
+		const profile = await page.locator('.whale-navbar-login').boundingBox();
+		for (const box of before) {
+			expect(box.width).toBeGreaterThanOrEqual(32);
+			expect(box.width).toBeLessThanOrEqual(44);
+			expect(box.right).toBeLessThanOrEqual(profile.x);
+		}
+		await page.addScriptTag({ path: 'js/common.js' });
+		await page.addScriptTag({ path: 'js/layout.js' });
+		expect(
+			await links.evaluateAll((elements) =>
+				elements.map((element) => element.getBoundingClientRect().toJSON()),
+			),
+		).toEqual(before);
+		await page.getByRole('button', { name: '커뮤니티', exact: true }).click();
+		await expect(
+			page.getByRole('link', { name: '위키방', exact: true }),
+		).toBeVisible();
 	});
 }
