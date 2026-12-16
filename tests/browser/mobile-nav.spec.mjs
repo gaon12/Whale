@@ -508,7 +508,8 @@ for (const width of [320, 390, 768]) {
 				const panel = await menu.boundingBox();
 				const nav = await page.locator('.whale-navbar').boundingBox();
 				expect(panel.x + panel.width).toBeCloseTo(nav.x + nav.width - 8);
-				expect(panel.width).toBeLessThanOrEqual(Math.min(320, nav.width - 16));
+				expect(panel.width).toBeCloseTo(nav.width - 16);
+				expect(panel.x).toBeCloseTo(nav.x + 8);
 				expect(panel.y + panel.height).toBeLessThanOrEqual(844);
 				await toggle.click();
 				await expect(menu).toBeHidden();

@@ -129,7 +129,7 @@ while MediaWiki still has the `client-nojs` class, including when an optimizer
 delays its head scripts.
 The overflow button sits at the right edge of the navigation space, just before
 account tools. This also applies when automatic icons are disabled. Its panel
-opens from the right edge of the navbar, up to 20rem wide. Long menus scroll
+fills the navbar width with a 0.5rem inset on each side. Long menus scroll
 within the space below the complete header, including its search row.
 Run the mobile navigation browser tests to check fitting, overflow, dropdowns,
 the disabled setting, and the first layout with delayed skin scripts. The wide
