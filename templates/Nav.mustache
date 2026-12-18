@@ -46,6 +46,11 @@
 			{{#notifications}}
 				{{{ html }}}
 			{{/notifications}}
+			{{#mobile-notification}}
+				<li class="whale-navbar-mobile-notification">
+					<a href="{{url}}" aria-label="{{label}}">{{{ html-icon }}}<span class="whale-navbar-notification-count" aria-hidden="true">{{count}}</span></a>
+				</li>
+			{{/mobile-notification}}
 		</ul>
 	{{/has-notifications}}
 	{{>LoginMenu}}

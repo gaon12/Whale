@@ -30,7 +30,6 @@ class WhaleRenderer {
 	public function getNavData(): array {
 		global $wgSitename, $wgWhaleMobileAutoIcons;
 
-		$notifications = $this->getNotificationItems();
 		$logo = $this->getNavBarLogoUrl();
 
 		return [
@@ -44,8 +43,7 @@ class WhaleRenderer {
 			'items' => array_merge( $this->getDefaultNavItems(), $this->getPortalItems( $this->parseNavbar() ) ),
 			'theme-toggle' => $this->getThemeToggleData(),
 			'data-login' => $this->getLoginData(),
-			'has-notifications' => count( $notifications ) > 0,
-			'notifications' => $notifications,
+			...$this->getNotificationData(),
 			'data-search' => $this->getSearchData(),
 		];
 	}
@@ -901,21 +899,32 @@ class WhaleRenderer {
 	}
 
 	/**
-	 * @return array<int,array<string,string>>
+	 * @return array<string,mixed>
 	 */
-	private function getNotificationItems(): array {
+	private function getNotificationData(): array {
 		$personalTools = $this->skin->getWhalePersonalTools();
 		$items = [];
+		$total = 0;
 		foreach ( [ 'notifications-alert', 'notifications-notice' ] as $key ) {
-			if (
-				isset( $personalTools[$key] ) &&
-				WhalePersonalTools::getFirstLinkCounter( $personalTools[$key] ) > 0
-			) {
+			$count = WhalePersonalTools::getFirstLinkCounter( $personalTools[$key] ?? null );
+			if ( $count > 0 ) {
 				$items[] = [ 'html' => $this->skin->makeWhaleListItem( $key, $personalTools[$key] ) ];
+				$total += $count;
 			}
 		}
 
-		return $items;
+		$data = [ 'has-notifications' => $total > 0, 'notifications' => $items ];
+		if ( $total > 0 ) {
+			$countLabel = $this->skin->getLanguage()->formatNum( min( $total, 99 ) ) . ( $total > 99 ? '+' : '' );
+			$data['mobile-notification'] = [
+				'url' => SpecialPage::getTitleFor( 'Notifications' )->getLocalURL(),
+				'label' => $this->skin->msg( 'notifications' )->text() . " ($countLabel)",
+				'count' => $countLabel,
+				'html-icon' => $this->renderIcon( 'bell' ),
+			];
+		}
+
+		return $data;
 	}
 
 	/**

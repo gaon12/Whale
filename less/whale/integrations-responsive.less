@@ -455,6 +455,36 @@
 	html:root .Whale .whale-nav-wrapper .whale-navbar-login .view-logout { display: flex; }
 	html:root .Whale .whale-nav-wrapper .whale-navbar .whale-navbar-notifications { gap: 0; margin: 0; margin-inline-start: auto; margin-inline-end: 0.75rem; }
 	html:root .Whale .whale-nav-wrapper .whale-navbar-notifications > li > a { width: 2rem; min-height: 2.5rem; padding: 0; }
+	.whale-navbar-notifications > li:not(.whale-navbar-mobile-notification) {
+		display: none;
+	}
+	.whale-navbar-mobile-notification {
+		display: block;
+	}
+	.Whale .whale-navbar-mobile-notification > a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: #fff;
+		border-radius: var(--whale-radius-control);
+	}
+	.Whale .whale-navbar-mobile-notification > a:focus-visible {
+		outline: 2px solid currentColor;
+	}
+	.whale-navbar-notification-count {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: -0.25rem;
+		min-width: 1rem;
+		padding-inline: 0.15rem;
+		border-radius: 0.25rem;
+		background: #b32424;
+		color: #fff;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		text-align: center;
+	}
 
 	/* The navigation receives only the space left by the logo and account tools.
 	   Container queries choose its mode in the first styled layout. */

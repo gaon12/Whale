@@ -47,6 +47,12 @@ const fixture = async (
 			notifications: ['알림', '메시지'].map((label) => ({
 				html: `<li><a href="#content" aria-label="${label}" style="display: inline-flex">●</a></li>`,
 			})),
+			'mobile-notification': {
+				url: '/wiki/Special:Notifications',
+				label: '알림 (99+)',
+				count: '99+',
+				'html-icon': '<span aria-hidden="true">●</span>',
+			},
 			'data-login': {
 				'is-registered': registered,
 				'user-name': '사용자',
@@ -92,6 +98,22 @@ const fixture = async (
 		await page.addScriptTag({ path: 'js/layout.js' });
 	}
 };
+
+test('mobile groups unread Echo notifications into one link', async ({
+	page,
+}) => {
+	await fixture(page, 1023, true, false);
+	const notifications = page.locator('.whale-navbar-notifications');
+	const mobileLink = notifications.getByRole('link', { name: '알림 (99+)' });
+	await expect(notifications.getByRole('link')).toHaveCount(1);
+	await expect(mobileLink).toHaveText('●99+');
+	await page.setViewportSize({ width: 1024, height: 844 });
+	await expect(notifications.getByRole('link')).toHaveCount(2);
+	await expect(mobileLink).toBeHidden();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await mobileLink.click();
+	await expect(page).toHaveURL('https://whale.test/wiki/Special:Notifications');
+});
 
 test('automatic mobile icons use available space and keep dropdowns usable', async ({
 	page,
@@ -161,20 +183,23 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 			page,
 		}) => {
 			await fixture(page, width, true, true, true, inline);
-			await page.addStyleTag({
-				content:
-					'.whale-navbar-notifications > li > a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2.5rem; } .test-notification-count { position: absolute; right: -0.25rem; top: 0; min-width: 1.5rem; background: #c00; color: white; font-size: 0.75rem; }',
-			});
-			await page
-				.locator('.whale-navbar-notifications > li:last-child > a')
-				.evaluate((link) => {
-					const badge = document.createElement('span');
-					badge.className = 'test-notification-count';
-					badge.textContent = '99+';
-					link.append(badge);
+			if (width >= 1024) {
+				await page.addStyleTag({
+					content:
+						'.whale-navbar-notifications > li > a { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2.5rem; } .test-notification-count { position: absolute; right: -0.25rem; top: 0; min-width: 1.5rem; background: #c00; color: white; font-size: 0.75rem; }',
 				});
+				await page
+					.getByRole('link', { name: '메시지', exact: true })
+					.evaluate((link) => {
+						const badge = document.createElement('span');
+						badge.className = 'test-notification-count';
+						badge.textContent = '99+';
+						link.append(badge);
+					});
+			}
 			const badge = await page
-				.locator('.test-notification-count')
+				.locator('.test-notification-count, .whale-navbar-notification-count')
+				.filter({ visible: true })
 				.boundingBox();
 			const profile = await page.locator('#login-menu').boundingBox();
 			expect(profile.x - badge.x - badge.width).toBeGreaterThanOrEqual(8);

@@ -344,6 +344,48 @@ if ( WhalePersonalTools::getFirstLinkField( $tool, 'href' ) !== '/logout' ||
 ) {
 	throw new RuntimeException( 'Structured core personal tools must retain their link and notification count.' );
 }
+$notificationSkin = new class extends SkinWhale {
+	public array $tools = [];
+
+	public function getWhalePersonalTools(): array {
+		return $this->tools;
+	}
+
+	public function makeWhaleListItem( string $key, array $item ): string {
+		return $key;
+	}
+
+	public function getLanguage(): Language {
+		return new class extends Language {
+			public function formatNum( mixed $number ): string {
+				return (string)$number;
+			}
+		};
+	}
+};
+$notificationRenderer = new WhaleRenderer( $notificationSkin );
+$notificationData = new ReflectionMethod( WhaleRenderer::class, 'getNotificationData' );
+foreach ( [
+	[ [], [], null ],
+	[ [ 0, 0 ], [], null ],
+	[ [ 2, 0 ], [ 'notifications-alert' ], '2' ],
+	[ [ 0, 3 ], [ 'notifications-notice' ], '3' ],
+	[ [ 2, 3 ], [ 'notifications-alert', 'notifications-notice' ], '5' ],
+	[ [ 60, 40 ], [ 'notifications-alert', 'notifications-notice' ], '99+' ],
+] as [ $counts, $desktopKeys, $mobileCount ] ) {
+	$notificationSkin->tools = [];
+	foreach ( $counts as $index => $count ) {
+		$key = [ 'notifications-alert', 'notifications-notice' ][$index];
+		$notificationSkin->tools[$key] = [ 'links' => [ [ 'data' => [ 'counter-num' => $count ] ] ] ];
+	}
+	$data = $notificationData->invoke( $notificationRenderer );
+	if ( $data['has-notifications'] !== ( $mobileCount !== null ) ||
+		array_column( $data['notifications'], 'html' ) !== $desktopKeys ||
+		( $data['mobile-notification']['count'] ?? null ) !== $mobileCount
+	) {
+		throw new RuntimeException( 'Show both unread Echo categories on desktop and their total on mobile.' );
+	}
+}
 if ( WhaleIcon::render( 'invalid"><script>' ) !== '' || WhaleIcon::render( 'unknown-icon' ) !== '' ) {
 	throw new RuntimeException( 'Only names from the icon allowlist may render SVG.' );
 }

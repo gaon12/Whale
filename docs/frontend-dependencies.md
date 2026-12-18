@@ -156,6 +156,10 @@ worked: ResourceLoader can put a LESS exception inside a CSS comment.
 
 ## Notification and profile spacing
 
+Below 1024px, one bell links to `Special:Notifications` when Echo reports unread
+alerts or notices. Its badge shows the combined count, capped at `99+`.
+Desktop keeps the separate Echo controls and their popups.
+
 The notification group reserves `0.75rem` after its last control, before the
 profile button. The mobile layout keeps this space instead of resetting all
 notification margins to zero. Count badges can extend beyond their icon without
