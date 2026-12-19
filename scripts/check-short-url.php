@@ -6,7 +6,7 @@
  * @license GPL-3.0-or-later
  */
 
-require_once __DIR__ . '/../WhaleShortUrl.php';
+require_once __DIR__ . '/../src/WhaleShortUrl.php';
 
 $roundTrips = [
 	1,

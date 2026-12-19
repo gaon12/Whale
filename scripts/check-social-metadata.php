@@ -2,8 +2,8 @@
 
 /** Check sharing metadata without parsing HTML or starting MediaWiki. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleHooks.php';
-require_once __DIR__ . '/../WhaleSocialMetadata.php';
+require_once __DIR__ . '/../src/WhaleHooks.php';
+require_once __DIR__ . '/../src/WhaleSocialMetadata.php';
 
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Registration\ExtensionRegistry;

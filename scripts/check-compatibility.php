@@ -1,7 +1,7 @@
 <?php
 
 /** Validate the legacy footer boundary independently of core internals. */
-require_once __DIR__ . '/../WhaleCompatibility.php';
+require_once __DIR__ . '/../src/WhaleCompatibility.php';
 $manifest = json_decode( file_get_contents( __DIR__ . '/../skin.json' ), true, 512, JSON_THROW_ON_ERROR );
 $menus = $manifest['ValidSkinNames']['whale']['args'][0]['menus'] ?? [];
 foreach ( [ 'associated-pages', 'views', 'actions', 'variants', 'user-page',

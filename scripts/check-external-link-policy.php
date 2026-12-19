@@ -2,9 +2,9 @@
 
 /** Check site defaults, personal overrides and trusted domain input. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleExternalLinkPolicy.php';
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
-require_once __DIR__ . '/../WhaleHooks.php';
+require_once __DIR__ . '/../src/WhaleExternalLinkPolicy.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleHooks.php';
 
 $user = new User();
 $defaults = WhaleExternalLinkPolicy::forUser( $user );

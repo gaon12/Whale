@@ -11,7 +11,7 @@ const openArticle = async (page, width) => {
 	// Text wrapped in # marks starts collapsed. Use the real PHP output.
 	const { stdout } = await run('php', [
 		'-r',
-		'require "tests/phpstan/mediawiki-stubs.php"; require "WhaleArticleDecorator.php"; echo WhaleArticleDecorator::decorateArticleHtml($argv[1], "all", "default");',
+		'require "tests/phpstan/mediawiki-stubs.php"; require "src/WhaleArticleDecorator.php"; echo WhaleArticleDecorator::decorateArticleHtml($argv[1], "all", "default");',
 		'<div class="mw-parser-output"><div class="mw-heading mw-heading2"><h2 id="open">Open section</h2></div><p>First body</p><div class="mw-heading mw-heading2"><h2 id="closed"># Closed section #</h2></div><p>Second body</p></div>',
 	]);
 	const markup = await renderSkin({

@@ -2,7 +2,7 @@
 
 /** Check local logo dimensions, transparent padding, and local file boundaries. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleLogo.php';
+require_once __DIR__ . '/../src/WhaleLogo.php';
 
 $directory = sys_get_temp_dir() . '/whale-logo-' . bin2hex( random_bytes( 6 ) );
 mkdir( $directory );

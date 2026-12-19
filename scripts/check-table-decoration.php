@@ -1,7 +1,7 @@
 <?php
 
 /** Validate compact cells without changing authored table contents. */
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
 
 $input = '<table class="wikitable"><tr><td id="empty" style="background:green">' . " \n\t" .
 	'</td></tr><tr><td id="space">&nbsp;<!-- separator --></td></tr>' .

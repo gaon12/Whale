@@ -113,7 +113,7 @@ optimized DOM path. Without a persistent main cache, repeated requests still
 need DOM work. The cache does not remove work on misses or promise a production
 CPU reduction without measurement.
 
-Bump `ARTICLE_DECORATION_VERSION` in `WhaleHooks.php` whenever decoration behavior
+Bump `ARTICLE_DECORATION_VERSION` in `src/WhaleHooks.php` whenever decoration behavior
 changes. No parser purge is needed for this version change. Tests in
 `composer test:article-output` check cache hits, content and option changes,
 translated labels, main-page variants, and size limits with an in-memory cache.

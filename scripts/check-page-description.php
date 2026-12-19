@@ -2,8 +2,8 @@
 
 /** Check the TextExtracts metadata bridge without starting MediaWiki. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleHooks.php';
-require_once __DIR__ . '/../WhalePageDescription.php';
+require_once __DIR__ . '/../src/WhaleHooks.php';
+require_once __DIR__ . '/../src/WhalePageDescription.php';
 
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Context\IContextSource;

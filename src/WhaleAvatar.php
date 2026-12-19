@@ -32,7 +32,7 @@ class WhaleAvatar {
 		array $options = []
 	): ?string {
 		// Load the library only when an avatar is not cached yet.
-		require_once __DIR__ . '/resources/avatar/vendor/autoload.php';
+		require_once dirname( __DIR__ ) . '/resources/avatar/vendor/autoload.php';
 		if (
 			!class_exists( InstalledVersions::class ) ||
 			!class_exists( Style::class ) ||

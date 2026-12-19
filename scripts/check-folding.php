@@ -33,9 +33,9 @@ if ( !function_exists( 'wfMessage' ) ) {
 	}
 }
 
-require_once __DIR__ . '/../WhaleFoldingParser.php';
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
-require_once __DIR__ . '/../WhaleHooks.php';
+require_once __DIR__ . '/../src/WhaleFoldingParser.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleHooks.php';
 
 $manifest = json_decode( file_get_contents( __DIR__ . '/../skin.json' ), true, 512, JSON_THROW_ON_ERROR );
 if ( ( $manifest['Hooks']['ParserBeforeInternalParse'] ?? null ) !== 'WhaleHooks::onParserBeforeInternalParse' ||

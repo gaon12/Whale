@@ -1,8 +1,8 @@
 <?php
 
 /** Exercise the semantic contract and the legacy portal using the real DOM. */
-require_once __DIR__ . '/../WhaleMainPage.php';
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleMainPage.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
 
 $parser = in_array( '--parsoid', $argv, true ) ? 'parsoid' : 'legacy';
 $fixture = file_get_contents( __DIR__ . "/../tests/fixtures/mainpage-$parser.html" );

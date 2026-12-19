@@ -2,9 +2,9 @@
 
 /** Check article output boundaries without starting MediaWiki. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleHooks.php';
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
-require_once __DIR__ . '/../WhaleMainPage.php';
+require_once __DIR__ . '/../src/WhaleHooks.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleMainPage.php';
 
 $title = new MediaWiki\Title\Title();
 foreach ( [

@@ -17,7 +17,7 @@ for (const parser of ['legacy', 'parsoid']) {
 			);
 			const { stdout } = await run('php', [
 				'-r',
-				'require "tests/phpstan/mediawiki-stubs.php"; require "WhaleArticleDecorator.php"; echo WhaleArticleDecorator::decorateArticleHtml($argv[1], "all", "default");',
+				'require "tests/phpstan/mediawiki-stubs.php"; require "src/WhaleArticleDecorator.php"; echo WhaleArticleDecorator::decorateArticleHtml($argv[1], "all", "default");',
 				source,
 			]);
 			const errors = [];

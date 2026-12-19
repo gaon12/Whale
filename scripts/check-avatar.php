@@ -6,7 +6,7 @@
  * @license GPL-3.0-or-later
  */
 
-require_once __DIR__ . '/../WhaleAvatar.php';
+require_once __DIR__ . '/../src/WhaleAvatar.php';
 
 $avatar = WhaleAvatar::createDataUri( 'whale-test-user', 'identicon' );
 if ( !is_string( $avatar ) || !str_starts_with( $avatar, 'data:image/svg+xml;charset=utf-8,' ) ) {

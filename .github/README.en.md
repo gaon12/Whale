@@ -31,8 +31,8 @@ mediawiki/
   skins/
     Whale/
       skin.json
-      SkinWhale.php
-      WhaleRenderer.php
+      src/SkinWhale.php
+      src/WhaleRenderer.php
 ```
 
 ## 3. Enable the Skin
@@ -271,3 +271,12 @@ This repository intentionally maintains these message files:
 | `i18n/zh-hant.json` | Traditional Chinese |
 
 Other languages can fall back through MediaWiki's normal language fallback chain.
+
+## PHP source files
+
+Keep the skin entry point `Whale.php` and `skin.json` in the root.
+Each class lives in `src/` in a file named after the class. Add its path
+to `AutoloadClasses` in `skin.json`. Deploy the manifest and the source
+directory together so MediaWiki can find every class. Run `npm test`
+to check the file names and paths. Run `composer test` and
+`composer analyse` to check the PHP code.

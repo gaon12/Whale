@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 const read = (path) =>
@@ -93,10 +93,16 @@ if (removedAvatarConfigKeys.some((key) => key in skin.config)) {
 	throw new Error('Avatar config should not depend on external avatar APIs.');
 }
 
-if (skin.AutoloadClasses.WhaleAvatar !== 'WhaleAvatar.php') {
-	throw new Error(
-		'WhaleAvatar should be registered for MediaWiki autoloading.',
-	);
+const classes = new Set(
+	readdirSync('src').filter((file) => file.endsWith('.php')),
+);
+for (const [name, path] of Object.entries(skin.AutoloadClasses)) {
+	if (path !== `src/${name}.php` || !classes.delete(`${name}.php`)) {
+		throw new Error(`Check the autoload path for ${name}: ${path}`);
+	}
+}
+if (classes.size) {
+	throw new Error(`Missing autoload entries: ${[...classes].join(', ')}`);
 }
 
 for (const locale of ['en', 'ja', 'ko', 'zh-hans', 'zh-hant']) {
@@ -118,7 +124,7 @@ for (const locale of ['en', 'ja', 'ko', 'zh-hans', 'zh-hant']) {
 }
 
 const indexButton = read('js/index-button.js');
-const articleDecorator = read('WhaleArticleDecorator.php');
+const articleDecorator = read('src/WhaleArticleDecorator.php');
 assertIncludes(indexButton, 'whale:toggleFloatingToc', 'Floating TOC script');
 assertIncludes(indexButton, 'MOBILE_SWIPE_DISTANCE_PX', 'Floating TOC script');
 assertIncludes(indexButton, 'MOBILE_EDGE_SWIPE_PX = 64', 'Floating TOC script');
@@ -230,7 +236,7 @@ assertIncludes(
 	'Bounded live recent skeleton height',
 );
 
-const skinPhp = read('SkinWhale.php');
+const skinPhp = read('src/SkinWhale.php');
 assertIncludes(
 	skinPhp,
 	'LEGACY_DEFAULT_THEME_COLORS',
@@ -356,9 +362,9 @@ assertIncludes(
 	'Each sidebar feed card is labelled by its heading',
 );
 assertNotIncludes(
-	read('WhaleRenderer.php').slice(
-		read('WhaleRenderer.php').indexOf("'html-more-link'"),
-		read('WhaleRenderer.php').indexOf("'html-more-link'") + 500,
+	read('src/WhaleRenderer.php').slice(
+		read('src/WhaleRenderer.php').indexOf("'html-more-link'"),
+		read('src/WhaleRenderer.php').indexOf("'html-more-link'") + 500,
 	),
 	'whale-sr-only',
 	'Visible live recent more label',
@@ -890,10 +896,10 @@ assertIncludes(
 );
 
 const rendererPhp =
-	read('WhaleRenderer.php') +
-	read('WhaleAccountRenderer.php') +
-	read('WhaleIcon.php');
-const navbarParserPhp = read('WhaleNavbarParser.php');
+	read('src/WhaleRenderer.php') +
+	read('src/WhaleAccountRenderer.php') +
+	read('src/WhaleIcon.php');
+const navbarParserPhp = read('src/WhaleNavbarParser.php');
 assertIncludes(rendererPhp, 'img/whale_footer_img.png', 'Footer badge image');
 assertIncludes(rendererPhp, 'whale-footer-brand-img', 'Footer badge image');
 assertIncludes(rendererPhp, "'width' => '78'", 'Footer badge image');
@@ -992,7 +998,7 @@ if (skinPhp.includes(removedAdsenseLoader)) {
 	);
 }
 
-const avatarPhp = read('WhaleAvatar.php');
+const avatarPhp = read('src/WhaleAvatar.php');
 assertIncludes(
 	avatarPhp,
 	"private const DEFAULT_STYLE = 'identicon'",
@@ -1164,7 +1170,7 @@ assertIncludes(
 	'Share action should live in the overflow menu',
 );
 
-const hooksPhp = read('WhaleHooks.php');
+const hooksPhp = read('src/WhaleHooks.php');
 assertIncludes(
 	hooksPhp,
 	'public static function onBeforePageDisplay',
@@ -1223,7 +1229,7 @@ if (skin.DefaultUserOptions['whale-content-skeleton'] !== false) {
 	throw new Error('Content skeleton user option should default to off.');
 }
 
-const shortUrlPhp = read('SpecialWhaleShortUrl.php');
+const shortUrlPhp = read('src/SpecialWhaleShortUrl.php');
 assertIncludes(
 	shortUrlPhp,
 	"quickUserCan( 'read'",

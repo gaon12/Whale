@@ -25,8 +25,8 @@ if ( !function_exists( 'wfMessage' ) ) {
 	}
 }
 
-require_once __DIR__ . '/../WhaleArticleDecorator.php';
-require_once __DIR__ . '/../WhaleMainPage.php';
+require_once __DIR__ . '/../src/WhaleArticleDecorator.php';
+require_once __DIR__ . '/../src/WhaleMainPage.php';
 
 $method = new ReflectionMethod( WhaleArticleDecorator::class, 'decorateArticleHtml' );
 $method->setAccessible( true );

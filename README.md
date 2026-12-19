@@ -57,8 +57,8 @@ mediawiki/
   skins/
     Whale/
       skin.json
-      SkinWhale.php
-      WhaleRenderer.php
+      src/SkinWhale.php
+      src/WhaleRenderer.php
 ```
 
 ### 3. LocalSettings.php에 추가하기
@@ -560,8 +560,8 @@ mediawiki/
   skins/
     Whale/
       skin.json
-      SkinWhale.php
-      WhaleRenderer.php
+      src/SkinWhale.php
+      src/WhaleRenderer.php
 ```
 
 ### 3. Enable the Skin

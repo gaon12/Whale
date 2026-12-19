@@ -5,7 +5,7 @@ Whale includes the DiceBear PHP runtime and its dependencies under
 files. The wiki server does not need Composer, Node.js, a build step, or access
 to an avatar API. MediaWiki and Whale require PHP 8.3 or later.
 
-`WhaleAvatar.php` loads this bundled autoloader when the registered user's
+`src/WhaleAvatar.php` loads this bundled autoloader when the registered user's
 menu needs an avatar. The default style is `identicon`. The existing
 `$wgWhaleAvatarStyle` and `$wgWhaleAvatarOptions` settings still work. The
 style definitions and their license information are included in the bundle.
@@ -52,7 +52,7 @@ composer --working-dir=resources/avatar audit --locked
 php scripts/check-avatar.php
 ```
 
-Increase `AVATAR_VERSION` in `WhaleAccountRenderer.php` when the new library
+Increase `AVATAR_VERSION` in `src/WhaleAccountRenderer.php` when the new library
 draws avatars differently. This stops Whale from reusing old pictures.
 
 Commit the updated lock file and all changed runtime files together. Keep the

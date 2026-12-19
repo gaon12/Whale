@@ -38,7 +38,7 @@ also return focus to the original link.
 
 ## How the code works
 
-- `SkinWhale.php` loads `skins.whale.references` for the `view`, `edit`, and
+- `src/SkinWhale.php` loads `skins.whale.references` for the `view`, `edit`, and
   `submit` actions. Page history does not load the footnote script.
 - `skin.json` defines the footnote module separately from view-only article
   tools. The article module depends on it, so article tools are ready only

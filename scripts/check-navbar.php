@@ -32,8 +32,8 @@ if ( !class_exists( 'SkinWhale' ) ) {
 	}
 }
 
-require_once __DIR__ . '/../WhaleRenderer.php';
-require_once __DIR__ . '/../WhaleNavbarParser.php';
+require_once __DIR__ . '/../src/WhaleRenderer.php';
+require_once __DIR__ . '/../src/WhaleNavbarParser.php';
 
 $wgArticlePath = '/wiki/$1';
 

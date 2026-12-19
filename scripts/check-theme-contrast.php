@@ -7,7 +7,7 @@
  */
 
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../SkinWhale.php';
+require_once __DIR__ . '/../src/SkinWhale.php';
 
 $reflection = new ReflectionClass( SkinWhale::class );
 $skin = $reflection->newInstanceWithoutConstructor();

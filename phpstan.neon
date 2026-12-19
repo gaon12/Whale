@@ -5,27 +5,8 @@ parameters:
 		- tests/phpstan/mediawiki-stubs.php
 		- tests/phpstan/parsoid-stubs.php
 	paths:
-		- SkinWhale.php
-		- SpecialWhaleShortUrl.php
 		- Whale.php
-		- WhaleAvatar.php
-		- WhaleArticleDecorator.php
-		- WhalePageDescription.php
-		- WhaleSocialMetadata.php
-		- WhaleMainPage.php
-		- WhaleCompatibility.php
-		- WhaleFoldingParser.php
-		- WhaleParsoidFolding.php
-		- WhaleContributionGraph.php
-		- WhaleHooks.php
-		- WhaleNavbarParser.php
-		- WhaleRenderer.php
-		- WhaleLogo.php
-		- WhaleAccountRenderer.php
-		- WhalePersonalTools.php
-		- WhaleExternalLinkPolicy.php
-		- WhaleIcon.php
-		- WhaleShortUrl.php
+		- src
 	excludePaths:
 		analyseAndScan:
 			- vendor (?)

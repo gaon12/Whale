@@ -2,8 +2,8 @@
 
 /** Check automatic TextExtracts setup after extension defaults have merged. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
-require_once __DIR__ . '/../WhaleCompatibility.php';
-require_once __DIR__ . '/../WhalePageDescription.php';
+require_once __DIR__ . '/../src/WhaleCompatibility.php';
+require_once __DIR__ . '/../src/WhalePageDescription.php';
 
 use MediaWiki\Registration\ExtensionRegistry;
 

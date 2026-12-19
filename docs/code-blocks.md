@@ -90,7 +90,7 @@ returns the original source, including tabs and line breaks.
 ## Copy controls in editor previews
 
 The article viewer, full-page edit preview, and split editor preview use the
-same copy toolbar. `SkinWhale.php` loads the separate `skins.whale.codeCopy`
+same copy toolbar. `src/SkinWhale.php` loads the separate `skins.whale.codeCopy`
 module for `view`, `edit`, and `submit`. The view-only article module depends
 on it, so the viewer still waits for copy controls before it reports ready.
 
@@ -155,5 +155,5 @@ check keyboard toggling, original copy text, line anchors, restored scrolling,
 and highlight coverage in both text directions and themes.
 
 CSS-only changes do not need the PHP test suite. If module selection in
-`SkinWhale.php` also changes, run PHP code style checks first, then
+`src/SkinWhale.php` also changes, run PHP code style checks first, then
 `composer test:renderers` and `composer analyse`.
