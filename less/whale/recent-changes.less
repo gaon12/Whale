@@ -1,0 +1,68 @@
+// MediaWiki can place the filter menu outside the filter form.
+.recent-changes-dark() {
+	.mw-changeslist-legend,
+	.mw-rcfilters-container,
+	.mw-rcfilters-ui-menuSelectWidget,
+	.mw-rcfilters-ui-overlay,
+	.cloptions {
+		--background-color-base: var(--whale-surface-color);
+		--background-color-neutral-subtle: var(--whale-surface-muted-color);
+		--background-color-interactive-subtle: var(--whale-surface-muted-color);
+		--background-color-interactive: var(--whale-hover-color);
+		--background-color-progressive-subtle: var(--whale-accent-soft-color);
+		--color-base: var(--whale-text-color);
+		--color-emphasized: var(--whale-text-color);
+		--color-subtle: var(--whale-content-muted-color);
+		--border-color-base: var(--whale-border-strong-color);
+		--border-color-subtle: var(--whale-border-color);
+		color: var(--whale-text-color);
+	}
+
+	.mw-changeslist-legend,
+	.cloptions,
+	.mw-rcfilters-ui-menuSelectWidget,
+	.mw-rcfilters-container .oo-ui-textInputWidget input,
+	.mw-rcfilters-container .oo-ui-popupWidget-popup {
+		background-color: var(--whale-surface-color);
+		border-color: var(--whale-border-strong-color);
+		color: var(--whale-text-color);
+	}
+
+	.mw-changeslist-legend legend,
+	.mw-rcfilters-ui-filterTagMultiselectWidget-wrapper-title,
+	.mw-rcfilters-ui-itemMenuOptionWidget-label-desc {
+		color: var(--whale-content-muted-color);
+	}
+
+	.mw-rcfilters-container .mw-rcfilters-ui-filterTagMultiselectWidget.oo-ui-widget-enabled .oo-ui-tagMultiselectWidget-handle,
+	.mw-rcfilters-container .oo-ui-tagItemWidget.oo-ui-widget-enabled,
+	.mw-rcfilters-container .oo-ui-buttonElement-framed.oo-ui-widget-enabled:not(.oo-ui-flaggedElement-primary):not(.oo-ui-toggleWidget-on) > .oo-ui-buttonElement-button,
+	.mw-rcfilters-ui-filterMenuHeaderWidget-header,
+	.mw-rcfilters-ui-menuSelectWidget-footer,
+	.mw-rcfilters-ui-filterMenuSectionOptionWidget {
+		background-color: var(--whale-surface-muted-color);
+		border-color: var(--whale-border-strong-color);
+		color: var(--whale-text-color);
+	}
+
+	.mw-rcfilters-ui-menuSelectWidget .oo-ui-optionWidget-selected {
+		background-color: var(--whale-accent-soft-color);
+		color: var(--whale-link-color);
+	}
+
+	.mw-rcfilters-ui-menuSelectWidget .oo-ui-optionWidget-highlighted,
+	.mw-rcfilters-container .oo-ui-buttonElement-framed.oo-ui-widget-enabled:not(.oo-ui-flaggedElement-primary):not(.oo-ui-toggleWidget-on) > .oo-ui-buttonElement-button:hover {
+		background-color: var(--whale-hover-color);
+		color: var(--whale-text-color);
+	}
+}
+
+body.whale-dark {
+	.recent-changes-dark();
+}
+
+@media (prefers-color-scheme: dark) {
+	body.whale-auto-dark {
+		.recent-changes-dark();
+	}
+}

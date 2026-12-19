@@ -308,3 +308,11 @@ and [module dependencies](https://github.com/wikimedia/mediawiki/blob/REL1_47/re
 
 For deprecated module dependencies, non-Git extension installations, and
 Cloudflare beacon errors, see [MediaWiki 1.47 script warnings](mediawiki-147-troubleshooting.md).
+
+## Recent changes
+
+The filters, open menu and abbreviation key share Whale's dark colors.
+The menu can appear outside the form. Keep its styles scoped to the menu
+so other dialogs keep their own colors. Run
+`npm run test:browser -- tests/browser/recent-changes.spec.mjs` to check
+manual dark mode and both system color settings.
