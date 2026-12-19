@@ -152,8 +152,7 @@
 			"styles": "less/web-fonts.less"
 		},
 		"skins.whale.common": {
-			"scripts": "js/common.js",
-			"dependencies": "mediawiki.api"
+			"scripts": "js/common.js"
 		},
 		"skins.whale.ads": {
 			"scripts": "js/ads.js",
@@ -177,8 +176,6 @@
 			],
 			"messages": ["whale-share-copied", "close"],
 			"dependencies": [
-				"mediawiki.util",
-				"mediawiki.cookie",
 				"skins.whale.common",
 				"skins.whale.layoutjs",
 				"skins.whale.references",

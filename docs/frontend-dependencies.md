@@ -316,3 +316,10 @@ The menu can appear outside the form. Keep its styles scoped to the menu
 so other dialogs keep their own colors. Run
 `npm run test:browser -- tests/browser/recent-changes.spec.mjs` to check
 manual dark mode and both system color settings.
+
+## Loading the API
+
+The common module loads `mediawiki.api` only when a feature calls
+`whale.getApi()`. Concurrent calls share one API client. The article scripts
+leave cookie and URL helpers to the modules that use them. Run
+`node scripts/check-runtime-contracts.mjs` to check loading and reuse.

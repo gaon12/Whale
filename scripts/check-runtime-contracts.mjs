@@ -50,3 +50,30 @@ try {
 if (!rejectedInvalidCopy) {
 	throw new Error('Public helpers must reject invalid runtime argument types.');
 }
+
+const { ResourceModules } = JSON.parse(readFileSync('skin.json', 'utf8'));
+if (
+	ResourceModules['skins.whale.common'].dependencies?.includes('mediawiki.api')
+) {
+	throw new Error('Common helpers must load the API only on demand.');
+}
+
+let requests = 0;
+context.mw = {
+	loader: {
+		async using(name) {
+			if (name !== 'mediawiki.api') {
+				throw new Error(`Unexpected module: ${name}`);
+			}
+			requests++;
+		},
+	},
+	Api: class {},
+};
+const [first, second] = await Promise.all([
+	context.window.whale.getApi(),
+	context.window.whale.getApi(),
+]);
+if (requests !== 1 || first !== second || !(first instanceof context.mw.Api)) {
+	throw new Error('Concurrent callers must share one MediaWiki API client.');
+}
