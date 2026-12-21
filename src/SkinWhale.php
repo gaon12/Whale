@@ -247,10 +247,10 @@ class SkinWhale extends SkinMustache {
 			$modules[] = 'skins.whale.externalLinkWarning';
 		}
 		$title = $this->getTitle();
-		$action = $this->getRequest()->getVal( 'action', 'view' );
-		if ( in_array( $action, [ 'view', 'edit', 'submit' ], true ) &&
-			$title && $title->getNamespace() !== NS_SPECIAL
-		) {
+		$request = $this->getRequest();
+		$action = $request->getVal( 'action', 'view' );
+		$isPage = $title && $title->getNamespace() !== NS_SPECIAL;
+		if ( $isPage && in_array( $action, [ 'view', 'edit', 'submit' ], true ) ) {
 			$modules[] = 'skins.whale.references';
 			$modules[] = 'skins.whale.codeCopy';
 		}
@@ -259,7 +259,11 @@ class SkinWhale extends SkinMustache {
 		if ( $isArticleView ) {
 			$modules[] = 'skins.whale.articlejs';
 		}
-		if ( !$this->getRequest()->getCheck( 'oldid' ) && ( $isArticleView || $this->isMissingPageView() ) ) {
+		$isEditor = in_array( $action, [ 'edit', 'submit' ], true ) ||
+			( $action === 'view' && $request->getCheck( 'veaction' ) );
+		if ( !$request->getCheck( 'oldid' ) && !$request->getCheck( 'diff' ) &&
+			( $isArticleView || ( $isEditor && $isPage && $title->exists() ) || $this->isMissingPageView() )
+		) {
 			$modules[] = 'skins.whale.revisionNotice';
 		}
 		if ( $this->getWhaleAdClient() !== '' ) {

@@ -197,8 +197,8 @@ foreach ( [ 'view', 'edit', 'submit' ] as $action ) {
 	if ( in_array( 'skins.whale.articlejs', $modules, true ) !== ( $action === 'view' ) ) {
 		throw new RuntimeException( 'Edit previews must not load unrelated view-only article behavior.' );
 	}
-	if ( in_array( 'skins.whale.revisionNotice', $modules, true ) !== ( $action === 'view' ) ) {
-		throw new RuntimeException( 'Only reading views must load revision checks.' );
+	if ( !in_array( 'skins.whale.revisionNotice', $modules, true ) ) {
+		throw new RuntimeException( 'Reading and editing must both load revision checks.' );
 	}
 }
 $moduleSkin->testAction = 'history';
@@ -209,7 +209,7 @@ foreach ( [ 'skins.whale.references', 'skins.whale.codeCopy' ] as $module ) {
 }
 $moduleSkin->testAction = 'view';
 $moduleSkin->testDiff = true;
-foreach ( [ 'skins.whale.articlejs', 'skins.whale.headingAnchors' ] as $module ) {
+foreach ( [ 'skins.whale.articlejs', 'skins.whale.headingAnchors', 'skins.whale.revisionNotice' ] as $module ) {
 	if ( in_array( $module, $moduleSkin->getWhaleClientModules(), true ) ) {
 		throw new RuntimeException( "Diff views must not load $module." );
 	}
@@ -308,6 +308,11 @@ foreach ( [
 	if ( !$present && in_array( 'skins.whale.revisionNotice', $missingSkin->getWhaleClientModules(), true ) ) {
 		throw new RuntimeException( 'Creation checks must skip system messages, errors, historical views, and editors.' );
 	}
+}
+$missingSkin->present = true;
+$missingSkin->params = [ 'veaction' => 'edit' ];
+if ( !in_array( 'skins.whale.revisionNotice', $missingSkin->getWhaleClientModules(), true ) ) {
+	throw new RuntimeException( 'VisualEditor must load revision checks for existing pages.' );
 }
 $renderer = new WhaleRenderer( $skin );
 $GLOBALS['wgWhaleEnableExternalLinkWarning'] = true;

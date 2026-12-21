@@ -3,28 +3,41 @@
 
 	whale.ready(() => {
 		const pageId = Number(mw.config.get('wgArticleId'));
-		const revisionId = Number(mw.config.get('wgRevisionId'));
+		const url = new URL(location.href);
+		const action = mw.config.get('wgAction');
+		const sourceEditor = action === 'edit' || action === 'submit';
+		const editing =
+			sourceEditor || (action === 'view' && url.searchParams.has('veaction'));
+		if (url.searchParams.has('oldid') || url.searchParams.has('diff')) return;
+		if (!editing && (action !== 'view' || !mw.config.get('wgIsArticle')))
+			return;
+
+		const currentRevision = Number(mw.config.get('wgCurRevisionId'));
+		const baseRevision = Number(
+			document.querySelector('input[name="wpBaseRevId"]')?.value,
+		);
+		// A preview can still be based on a revision older than the current page.
+		const displayedRevision = () => {
+			const revision = Number(mw.config.get('wgRevisionId'));
+			if (sourceEditor && baseRevision > 0) return baseRevision;
+			return editing && !revision ? currentRevision : revision;
+		};
+		const revisionId = displayedRevision();
 		const pageName = mw.config.get('wgPageName');
 		const missing =
+			!editing &&
 			pageId === 0 &&
 			revisionId === 0 &&
 			typeof pageName === 'string' &&
 			pageName.trim() !== '' &&
 			Boolean(document.querySelector('.whale-not-found'));
-		const url = new URL(location.href);
-		if (
-			mw.config.get('wgAction') !== 'view' ||
-			!mw.config.get('wgIsArticle') ||
-			(!missing && pageId <= 0) ||
-			!Number.isInteger(pageId) ||
-			(!missing && revisionId <= 0) ||
-			!Number.isInteger(revisionId) ||
-			revisionId !== Number(mw.config.get('wgCurRevisionId')) ||
-			url.searchParams.has('oldid') ||
-			url.searchParams.has('diff') ||
-			url.searchParams.has('veaction')
-		)
-			return;
+		const existing =
+			Number.isInteger(pageId) &&
+			pageId > 0 &&
+			Number.isInteger(revisionId) &&
+			revisionId > 0;
+		if (!existing && !missing) return;
+		if (!editing && revisionId !== currentRevision) return;
 
 		let timer = null;
 		let pending = false;
@@ -32,6 +45,7 @@
 		let suspended = false;
 		let lastAttempt = -Infinity;
 		const editorOpen = () =>
+			editing ||
 			Boolean(
 				document.querySelector(
 					'.ve-activated, .ve-activating, .ve-active, #wpTextbox1',
@@ -61,6 +75,10 @@
 				target.searchParams.set('useskin', url.searchParams.get('useskin'));
 			target.hash = location.hash;
 			latest.href = target.href;
+			if (editorOpen()) {
+				latest.target = '_blank';
+				latest.rel = 'noopener';
+			}
 			latest.textContent = mw
 				.message(
 					created
@@ -84,10 +102,6 @@
 		const check = async () => {
 			window.clearTimeout(timer);
 			if (notified || suspended || pending || document.hidden) return;
-			if (editorOpen()) {
-				schedule();
-				return;
-			}
 			const remaining = INTERVAL - (Date.now() - lastAttempt);
 			if (remaining > 0) {
 				schedule(remaining);
@@ -97,7 +111,7 @@
 			lastAttempt = Date.now();
 			try {
 				const api = await whale.getApi();
-				if (suspended || document.hidden || editorOpen()) return;
+				if (suspended || document.hidden) return;
 				const response = await api.get({
 					action: 'query',
 					prop: 'info',
@@ -115,18 +129,17 @@
 							: item.pageid === pageId),
 				);
 				// VisualEditor may save and replace the displayed revision in place.
-				const displayedRevision = Number(mw.config.get('wgRevisionId'));
+				const revision = displayedRevision();
 				if (
 					!suspended &&
-					!editorOpen() &&
 					typeof page?.title === 'string' &&
 					Number.isInteger(page.lastrevid) &&
-					Number.isInteger(displayedRevision) &&
-					(displayedRevision > 0 || (missing && displayedRevision === 0)) &&
-					page.lastrevid > displayedRevision
+					Number.isInteger(revision) &&
+					(revision > 0 || (missing && revision === 0)) &&
+					page.lastrevid > revision
 				) {
 					notified = true;
-					showNotice(page, displayedRevision === 0);
+					showNotice(page, revision === 0);
 				}
 			} catch {
 				// A failed check must not interrupt reading; try again on the next tick.

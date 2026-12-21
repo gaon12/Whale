@@ -787,10 +787,11 @@ Missing ordinary pages show Whale's create, search and main-page actions.
 System messages such as `MediaWiki:Sidebar` keep MediaWiki's default message
 content, and special pages keep their core error screens.
 
-While a reader views the current revision, Whale checks for a newer revision
-once a minute. A fixed notice offers **View latest version** when an edit is
-found; the reader chooses when to open it. The check uses the page ID, pauses
-in hidden tabs and during editing, and skips old revisions and diff views.
+Whale checks for a newer revision once a minute while you read, edit or
+preview an existing page. To check this, leave a draft open and save a change
+in another tab. The notice offers **View latest version**. In the source
+editor and VisualEditor, the link opens a new tab so your draft stays open.
+Checks pause in hidden tabs and skip old revisions and diff views.
 Closing the notice dismisses it for that page view. Network failures retry
 on the next interval without interrupting reading.
 On a missing page, the check uses its title and offers **View page** when the
