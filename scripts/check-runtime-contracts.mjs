@@ -66,14 +66,21 @@ context.mw = {
 				throw new Error(`Unexpected module: ${name}`);
 			}
 			requests++;
+			if (requests === 1) throw new Error('Module unavailable');
 		},
 	},
 	Api: class {},
 };
+await context.window.whale.getApi().then(
+	() => {
+		throw new Error('The first module load should fail.');
+	},
+	() => {},
+);
 const [first, second] = await Promise.all([
 	context.window.whale.getApi(),
 	context.window.whale.getApi(),
 ]);
-if (requests !== 1 || first !== second || !(first instanceof context.mw.Api)) {
+if (requests !== 2 || first !== second || !(first instanceof context.mw.Api)) {
 	throw new Error('Concurrent callers must share one MediaWiki API client.');
 }

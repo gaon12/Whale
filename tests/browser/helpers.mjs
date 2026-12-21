@@ -67,6 +67,7 @@ export const runtime = async (page) => {
 				text: () =>
 					({
 						'whale-live-recent-error': '최근 변경을 불러오지 못했습니다.',
+						'whale-live-recent-loading': '불러오는 중…',
 						'whale-live-recent-retry': '다시 시도',
 						'whale-live-recent-no-data': '표시할 내용이 없습니다',
 					})[key] || key,

@@ -150,7 +150,12 @@
 	};
 
 	const getApi = async () => {
-		apiPromise ??= mw.loader.using('mediawiki.api').then(() => new mw.Api());
+		apiPromise ??= Promise.resolve(mw.loader.using('mediawiki.api'))
+			.then(() => new mw.Api())
+			.catch((error) => {
+				apiPromise = null;
+				throw error;
+			});
 		return apiPromise;
 	};
 

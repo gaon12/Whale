@@ -93,8 +93,21 @@ test('failed refresh preserves data, backs off and allows an explicit retry', as
 	await expect.poll(() => page.evaluate(() => window.requests.length)).toBe(2);
 	await page.evaluate(() => {
 		window.failRequest = false;
+		window.slowRequest = true;
 	});
-	await page.getByRole('button', { name: '다시 시도' }).click();
+	const retry = page.getByRole('button', { name: '다시 시도' });
+	await retry.click();
+	await expect(retry).toBeDisabled();
+	await expect(page.locator('#articles .live-recent-status span')).toHaveText(
+		'불러오는 중…',
+	);
+	await expect(page.locator('#articles .live-recent-list')).toHaveAttribute(
+		'aria-busy',
+		'true',
+	);
+	await expect(page.locator('#articles .recent-item-title')).toBeVisible();
+	await page.evaluate(() => window.resolveRequest());
+	await page.clock.runFor(500);
 	await expect(page.locator('#articles .live-recent-status')).toBeHidden();
 	await expect.poll(() => page.evaluate(() => window.requests.length)).toBe(3);
 });
@@ -132,6 +145,14 @@ test('a truly empty response has a different state from an initial failure', asy
 	await expect(page.locator('#talk .live-recent-status')).toBeVisible();
 	await expect(page.locator('#talk')).not.toContainText(
 		'표시할 내용이 없습니다',
+	);
+	const retry = page.getByRole('button', { name: '다시 시도' });
+	await retry.click();
+	await expect(page.locator('#talk .live-recent-empty')).toHaveCount(3);
+	await page.clock.runFor(500);
+	await expect(retry).toBeEnabled();
+	await expect(page.locator('#talk .live-recent-status')).toContainText(
+		'불러오지 못했습니다',
 	);
 	await page.evaluate(() => {
 		window.failRequest = false;

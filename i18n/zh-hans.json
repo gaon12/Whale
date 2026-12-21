@@ -114,6 +114,7 @@
 	"whale-reading-progress": "阅读进度",
 	"whale-live-recent-no-data": "没有可显示的内容",
 	"whale-live-recent-error": "无法加载最近更改。",
+	"whale-live-recent-loading": "加载中…",
 	"whale-live-recent-retry": "重试",
 	"whale-scroll-up": "回到顶部",
 	"whale-scroll-down": "前往底部",

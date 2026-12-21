@@ -125,4 +125,17 @@
 	border: 1px solid var(--whale-border-color); border-radius: var(--whale-radius-sm);
 	background: var(--whale-surface-color); color: var(--whale-link-color); font: inherit;
 }
+@media (prefers-reduced-motion: no-preference) {
+	.Whale .live-recent-status button:disabled::before {
+		content: '';
+		display: inline-block;
+		width: 0.8em; height: 0.8em;
+		margin-inline-end: 0.4em;
+		border: 2px solid currentColor;
+		border-inline-end-color: transparent;
+		border-radius: 50%;
+		animation: whale-retry-spin 0.8s linear infinite;
+	}
+}
+@keyframes whale-retry-spin { to { transform: rotate(1turn); } }
 .Whale .content-wrapper .whale-sidebar .right-ads { width: 100%; margin-top: 1rem; }

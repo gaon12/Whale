@@ -253,6 +253,7 @@
 				"whale-feed-new",
 				"whale-live-recent-no-data",
 				"whale-live-recent-error",
+				"whale-live-recent-loading",
 				"whale-live-recent-retry"
 			],
 			"dependencies": ["mediawiki.util", "skins.whale.common"]

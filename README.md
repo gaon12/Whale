@@ -925,6 +925,11 @@ $wgWhaleNavbarParentLinks = true;
 
 ### 10. Live Recent Sidebar
 
+If a request fails, select **Retry** in either tab. The button shows a spinner
+and the message changes to **Loading…** while Whale tries again. The last
+result stays visible. If there is no previous result, placeholder rows appear.
+The feed then shows the new result or offers another retry.
+
 Live recent changes are enabled by default. To disable them:
 
 ```php

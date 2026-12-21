@@ -169,64 +169,63 @@
 		}
 		feed.list.setAttribute('aria-busy', 'false');
 		feed.failures++;
+		feed.text.textContent = mw.message('whale-live-recent-error').text();
 		feed.status.hidden = false;
 	};
 
-	const fetchFeed = async (
-		feed,
-		{ force = false, showLoading = false } = {},
-	) => {
-		const cached = feedCache.get(feed.cacheKey);
+	const requestChanges = async (feed) => {
+		const api = await whale.getApi();
+		const params = {
+			action: 'query',
+			list: 'recentchanges',
+			rcprop: 'title|timestamp',
+			rcshow: '!bot|!redirect',
+			rctype: 'edit|new',
+			rclimit: feed.limit,
+			format: 'json',
+			rcnamespace: feed.namespaces,
+			rctoponly: true,
+		};
+		const data = await api.get(params);
+		const changes = data.query?.recentchanges;
+		if (!Array.isArray(changes)) {
+			throw new Error('Invalid recent changes response.');
+		}
+		return changes;
+	};
 
+	const fetchFeed = async (feed, { force = false } = {}) => {
+		const cached = feedCache.get(feed.cacheKey);
 		if (
-			cached &&
 			!force &&
+			cached &&
 			Date.now() - cached.fetchedAt < feed.refreshInterval
 		) {
 			renderFeed(feed, cached.changes);
 			return;
 		}
 
-		const currentRequestId = ++feed.requestId;
-
-		if (showLoading && !feed.loaded) {
-			showSkeletonRows(feed);
+		if (!feed.loaded) showSkeletonRows(feed);
+		const retrying = !feed.status.hidden;
+		if (retrying) {
+			feed.list.setAttribute('aria-busy', 'true');
+			feed.text.textContent = mw.message('whale-live-recent-loading').text();
 		}
 
+		// Keep feedback visible even when the API fails immediately.
+		const feedback =
+			retrying && new Promise((resolve) => window.setTimeout(resolve, 400));
 		try {
-			const api = await whale.getApi();
-			const params = {
-				action: 'query',
-				list: 'recentchanges',
-				rcprop: 'title|timestamp',
-				rcshow: '!bot|!redirect',
-				rctype: 'edit|new',
-				rclimit: feed.limit,
-				format: 'json',
-				rcnamespace: feed.namespaces,
-				rctoponly: true,
-			};
-			const data = await api.get(params);
-
-			if (currentRequestId !== feed.requestId) {
-				return;
-			}
-
-			const changes = data.query?.recentchanges;
-			if (!Array.isArray(changes)) {
-				throw new Error('Invalid recent changes response.');
-			}
-			feedCache.set(feed.cacheKey, {
-				changes,
-				fetchedAt: Date.now(),
-			});
+			const changes = await requestChanges(feed);
+			await feedback;
+			feedCache.set(feed.cacheKey, { changes, fetchedAt: Date.now() });
 			renderFeed(feed, changes);
 		} catch {
-			if (currentRequestId === feed.requestId) {
-				showError(feed);
-			}
+			await feedback;
+			showError(feed);
 		}
 	};
+
 	const refreshFeed = (feed, options) => {
 		if (!feed.pendingRequest) {
 			feed.retry.disabled = true;
@@ -255,7 +254,6 @@
 		status.className = 'live-recent-status';
 		status.setAttribute('role', 'status');
 		status.hidden = true;
-		text.textContent = mw.message('whale-live-recent-error').text();
 		retry.type = 'button';
 		retry.textContent = mw.message('whale-live-recent-retry').text();
 		status.append(text, retry);
@@ -271,7 +269,7 @@
 				Number(root.dataset.refreshInterval) || DEFAULT_REFRESH_INTERVAL,
 			),
 			loaded: false,
-			requestId: 0,
+			text,
 			pendingRequest: null,
 			failures: 0,
 			status,
@@ -358,7 +356,7 @@
 			});
 
 			if (running) {
-				refreshActive({ showLoading: true });
+				refreshActive();
 			}
 		};
 
@@ -419,7 +417,7 @@
 				updateRelativeTimes(root);
 			}, RELATIVE_TIME_INTERVAL);
 
-			refreshActive({ showLoading: true });
+			refreshActive();
 		};
 
 		return { start, stop };
