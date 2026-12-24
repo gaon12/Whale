@@ -296,6 +296,17 @@
 	margin-bottom: 1rem;
 }
 
+/* Let long equations scroll inside the article. Inline flex keeps short
+   equations on the text baseline when the wrapper can scroll. */
+@media screen {
+	.Whale .whale-content-main .mw-parser-output .smj-container:has(> mjx-container) {
+		display: inline-flex;
+		max-width: 100%;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+}
+
 /* Inline footnote markers: 12px at the 15px article size. */
 .Whale .content-wrapper .whale-content .whale-content-main sup.reference {
 	font-size: 0.8em;

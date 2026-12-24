@@ -98,6 +98,18 @@ Do not replace them with a list below the sidebar. Mobile section navigation
 must include every section and support keyboard controls. Measure the actual
 fixed header height so it does not cover article content.
 
+## Long equations
+
+When SimpleMathJax renders a formula, keep it at its original size. A long
+formula can be wider than the space left after a list indent or beside the
+sidebar. Let readers scroll just that formula sideways. Short formulas should
+stay on the same baseline as the surrounding text. MathJax can leave extra
+space below its symbols. Keep that space from adding a vertical scrollbar.
+
+Run `npm run test:browser -- tests/browser/math-overflow.spec.mjs` to check
+the layout. The test adds the rendered equations after the article loads.
+It checks that readers can reach the last symbol without moving the page.
+
 ## Validation
 
 Check article and homepage layouts at widths of 320, 390, 768, 1024, and 1440px.
