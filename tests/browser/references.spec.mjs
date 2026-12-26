@@ -92,10 +92,24 @@ for (const height of [844, 360]) {
 			expect(
 				await content.evaluate((element) => element.scrollTop),
 			).toBeGreaterThan(0);
+			// The modal disappears 300ms after the click. Record its position in the
+			// page so a slow test runner cannot miss the closing state.
+			await dialog.evaluate((element) => {
+				window.closingPositions = [];
+				const record = () => {
+					if (!element.getClientRects().length) return;
+					window.closingPositions.push(element.getBoundingClientRect().y);
+					requestAnimationFrame(record);
+				};
+				element.addEventListener('click', record, { once: true });
+			});
 			await modal.getByRole('button', { name: '닫기', exact: true }).click();
-			const closing = await dialog.boundingBox();
-			expect(Math.abs(closing.y - box.y)).toBeLessThan(1);
 			await expect(modal).toBeHidden();
+			const positions = await page.evaluate(() => window.closingPositions);
+			expect(positions.length).toBeGreaterThan(0);
+			for (const y of positions) {
+				expect(Math.abs(y - box.y)).toBeLessThan(1);
+			}
 			await expect(page.locator('#cite_ref-first a')).toBeFocused();
 		});
 	}
