@@ -167,6 +167,8 @@ class WhaleRenderer {
 
 		if ( $action !== 'edit' ) {
 			$isTalk = $title->isTalkPage() && $action !== 'history';
+			// Most talk pages do not exist. Do not send crawlers to their 404 responses.
+			$companionAttributes = $companionTitle->exists() ? [] : [ 'rel' => 'nofollow' ];
 			$buttons[] = [
 				'html' => $linkRenderer->makeKnownLink(
 					$companionTitle,
@@ -175,7 +177,7 @@ class WhaleRenderer {
 						'class' => 'whale-btn whale-btn-secondary tools-btn',
 						'title' => Linker::titleAttrib( $isTalk ? 'ca-nstab-main' : 'ca-talk', 'withaccess' ),
 						'accesskey' => Linker::accesskey( $isTalk ? 'ca-nstab-main' : 'ca-talk' ),
-					]
+					] + $companionAttributes
 				),
 			];
 		}

@@ -490,11 +490,15 @@ namespace MediaWiki {
 	}
 
 	class LinkRenderer {
+		/** @var list<array<string,string>> */
+		public static array $testAttributes = [];
+
 		/**
 		 * @param array<string,string> $attrs
 		 * @param array<string,string> $query
 		 */
 		public function makeKnownLink( mixed $target, mixed $text = '', array $attrs = [], array $query = [] ): string {
+			self::$testAttributes[] = $attrs;
 			return '';
 		}
 	}

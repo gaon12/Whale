@@ -29,6 +29,9 @@ canonical URL from MediaWiki. No host name or site-specific include is needed.
 Core canonical generation, an existing link, and WikiSEO keep priority. Set
 `$wgWhaleEnableCanonicalLink = false` only to opt out of this skin fallback.
 
+The talk button uses `rel="nofollow"` while the talk page does not exist, so
+crawlers spend fewer requests on 404 responses. Readers can still open the link.
+
 ## Article landmarks and links
 
 The page has one native `main` landmark containing its title and article. Site

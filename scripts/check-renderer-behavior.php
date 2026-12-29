@@ -468,6 +468,41 @@ if ( !in_array( [ 'Contributions', 'Example' ], SpecialPage::$testRequests, true
 	throw new RuntimeException( 'A user subpage must link to the contributions of its owner.' );
 }
 
+foreach ( [ true, false ] as $talkExists ) {
+	$talkSkin = new class( $talkExists ) extends SkinWhale {
+		public function __construct( private bool $talkExists ) {
+		}
+
+		public function getTitle(): ?MediaWiki\Title\Title {
+			return new class( $this->talkExists ) extends MediaWiki\Title\Title {
+				public function __construct( private bool $talkExists ) {
+				}
+
+				public function getTalkPage(): MediaWiki\Title\Title {
+					return new class( $this->talkExists ) extends MediaWiki\Title\Title {
+						public function __construct( private bool $present ) {
+						}
+
+						public function exists(): bool {
+							return $this->present;
+						}
+					};
+				}
+			};
+		}
+	};
+	$linkRendererClass = get_class( MediaWiki\MediaWikiServices::getInstance()->getLinkRenderer() );
+	$linkRendererClass::$testAttributes = [];
+	( new WhaleRenderer( $talkSkin ) )->getContentToolsData();
+	$nofollow = array_filter(
+		$linkRendererClass::$testAttributes,
+		static fn ( array $attributes ): bool => ( $attributes['rel'] ?? '' ) === 'nofollow'
+	);
+	if ( count( $nofollow ) !== ( $talkExists ? 0 : 1 ) ) {
+		throw new RuntimeException( 'Only the link to a missing talk page must be marked nofollow.' );
+	}
+}
+
 $avatarCache = new class extends MediaWiki\WANObjectCache {
 	public array $values = [];
 	public int $misses = 0;
