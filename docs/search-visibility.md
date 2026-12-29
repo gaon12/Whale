@@ -2,7 +2,7 @@
 
 Whale's description can influence a search result snippet. Google may use the
 page body instead, and chooses the snippet length for the query and device.
-The 60-character description is a skin choice, not a universal SEO requirement.
+The 120-character description is a skin choice, not a universal SEO requirement.
 See [Google's snippet guidance](https://developers.google.com/search/docs/appearance/snippet)
 and [TextExtracts setup](page-description.md).
 

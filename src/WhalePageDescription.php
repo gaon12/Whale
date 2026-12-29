@@ -9,7 +9,9 @@ use MediaWiki\Request\DerivativeRequest;
 
 /** Describe a page with its first prose paragraph or its TextExtracts lead. */
 class WhalePageDescription {
-	private const MAX_LENGTH = 60;
+	private const MAX_LENGTH = 120;
+	/** Do not end at a sentence that leaves a very short summary. */
+	private const MIN_SENTENCE_LENGTH = 50;
 	/** @var WeakMap<OutputPage, true>|null */
 	private static ?WeakMap $attempts = null;
 
@@ -115,9 +117,30 @@ class WhalePageDescription {
 
 	private static function addDescription( OutputPage $out, string $source ): void {
 		$text = trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $source ) ?? '' );
-		$description = rtrim( mb_substr( $text, 0, self::MAX_LENGTH, 'UTF-8' ) );
+		$description = self::shorten( $text );
 		if ( $description !== '' ) {
 			$out->addMeta( 'description', $description );
 		}
+	}
+
+	/** End at a sentence when possible, then at a word, and only then inside a word. */
+	private static function shorten( string $text ): string {
+		if ( mb_strlen( $text, 'UTF-8' ) <= self::MAX_LENGTH ) {
+			return $text;
+		}
+		$head = mb_substr( $text, 0, self::MAX_LENGTH, 'UTF-8' );
+		$next = mb_substr( $text, self::MAX_LENGTH, 1, 'UTF-8' );
+		if ( preg_match( '/^.*[.!?。！？](?=\s)/us', $head . $next, $match ) &&
+			mb_strlen( $match[0], 'UTF-8' ) >= self::MIN_SENTENCE_LENGTH
+		) {
+			return $match[0];
+		}
+		// Leave one character for the ellipsis.
+		$head = mb_substr( $text, 0, self::MAX_LENGTH - 1, 'UTF-8' );
+		$space = mb_strrpos( $head, ' ', 0, 'UTF-8' );
+		if ( $space !== false && $space >= self::MIN_SENTENCE_LENGTH ) {
+			$head = mb_substr( $head, 0, $space, 'UTF-8' );
+		}
+		return rtrim( $head, ' ,;:' ) . '…';
 	}
 }

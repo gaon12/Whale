@@ -18,8 +18,10 @@ wfLoadExtension( 'TextExtracts' );
 ```
 
 TextExtracts provides the lead summary. Whale requests `exintro`, `explaintext`,
-`exchars=60`, and `exsectionformat=plain`, then normalizes whitespace and limits
-the result to 60 Unicode characters. The extension may return slightly more than
+`exchars=120`, and `exsectionformat=plain`, then normalizes whitespace and limits
+the result to 120 Unicode characters. Longer text ends at the last full sentence
+when that leaves at least 50 characters. Otherwise it ends at a word with an
+ellipsis. The extension may return slightly more than
 the requested length. Whale does not parse wikitext. The description is plain text, escaped by MediaWiki when it writes the
 meta tag.
 
@@ -29,7 +31,7 @@ cache. Whale does not read private extension cache keys or add another cache.
 The extension currently exposes extraction through its query module; the small
 bridge uses that module's parameters instead of copying its private methods.
 
-All internal request values use URL-style strings, including `exchars='60'` and
+All internal request values use URL-style strings, including `exchars='120'` and
 boolean flags encoded as `'1'`. MediaWiki may run Unicode normalization before
 casting a request value to a string. Passing an integer or boolean can therefore
 raise a `TypeError` in the UTF normalizer. A stack trace may point at a library
@@ -64,7 +66,7 @@ visible introductory paragraph before the first heading on the main page.
 `exintro` stops at that heading, so later paragraphs do not supply the lead.
 
 Check the public API with `action=query`, `prop=extracts`, the page `titles`,
-`exintro=1`, `explaintext=1`, and `exchars=60`. An empty `extract` explains an
+`exintro=1`, `explaintext=1`, and `exchars=120`. An empty `extract` explains an
 absent description even when the extension is enabled. After changing exclusions,
 purge the affected page and verify the API result and final HTML; check the
 installed extension's cache behavior if the old result remains. Do not use the

@@ -127,17 +127,24 @@ if ( $context?->getContext() !== $out->context || $context->getRequest()->base !
 		'titles' => '도움말:Example',
 		'exintro' => '1',
 		'explaintext' => '1',
-		'exchars' => '60',
+		'exchars' => '120',
 		'exsectionformat' => 'plain',
 	]
 ) {
-	throw new RuntimeException( 'The query must preserve the reader context and request a plain-text 60-character lead.' );
+	throw new RuntimeException( 'The query must preserve the reader context and request a plain-text 120-character lead.' );
 }
 
 foreach ( [
 	[ '짧은 본문입니다.', '짧은 본문입니다.' ],
 	[ '  첫째' . "\n\t\u{00A0}" . '둘째  ', '첫째 둘째' ],
-	[ str_repeat( '한글🙂', 30 ), mb_substr( str_repeat( '한글🙂', 30 ), 0, 60, 'UTF-8' ) ],
+	[ str_repeat( '한글🙂', 40 ), str_repeat( '한글🙂', 40 ) ],
+	[ str_repeat( '한글🙂', 50 ), mb_substr( str_repeat( '한글🙂', 50 ), 0, 119, 'UTF-8' ) . '…' ],
+	// Keep whole sentences when they give enough text.
+	[ str_repeat( '가', 58 ) . '다. ' . str_repeat( '나', 80 ), str_repeat( '가', 58 ) . '다.' ],
+	[ str_repeat( '가', 118 ) . '다. 나', str_repeat( '가', 118 ) . '다.' ],
+	// A short first sentence or a decimal point is not a good place to stop.
+	[ '짧다. ' . str_repeat( '가나다라 ', 30 ), rtrim( '짧다. ' . str_repeat( '가나다라 ', 23 ) ) . '…' ],
+	[ str_repeat( '가', 60 ) . ' 3.5' . str_repeat( '나', 80 ), str_repeat( '가', 60 ) . '…' ],
 	[ 'Quotes " & <text>', 'Quotes " & <text>' ],
 ] as [ $extract, $expected ] ) {
 	$out = clone $out;
@@ -145,7 +152,7 @@ foreach ( [
 	ApiMain::$testData = [ 'query' => [ 'pages' => [ 42 => [ 'extract' => $extract ] ] ] ];
 	WhalePageDescription::addToOutput( $out );
 	if ( $out->meta !== [ 'description' => [ $expected ] ] ) {
-		throw new RuntimeException( 'Extract text must normalize spaces and preserve Unicode within 60 characters.' );
+		throw new RuntimeException( 'Extract text must normalize spaces and preserve Unicode within 120 characters.' );
 	}
 }
 $prose = '이 문장은 문서의 첫 번째 본문 문단이며 설명문으로 쓰인다.';

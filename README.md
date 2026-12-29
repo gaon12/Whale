@@ -84,7 +84,7 @@ wfLoadSkin( 'Whale' );
 $wgDefaultSkin = 'whale';
 ```
 
-To generate the 60-character page description, also enable TextExtracts in
+To generate the 120-character page description, also enable TextExtracts in
 `LocalSettings.php`. Use the extension release that matches your MediaWiki version.
 
 ```php
@@ -578,7 +578,7 @@ Users can now choose Whale in their preferences. To make Whale the default skin 
 $wgDefaultSkin = 'whale';
 ```
 
-To generate the 60-character page description, also enable TextExtracts in
+To generate the 120-character page description, also enable TextExtracts in
 `LocalSettings.php`. Use the extension release that matches your MediaWiki version.
 
 ```php
@@ -738,7 +738,7 @@ Whale reuses decorated article HTML through the main object cache and skips
 decoration on diff and editor screens. See [Article HTML decoration](docs/article-decoration.md)
 for cache limits, parser formats, and focused checks.
 
-With TextExtracts enabled, the page description uses up to 60 characters of its
+With TextExtracts enabled, the page description uses up to 120 characters of its
 plain-text lead summary. See [Page descriptions](docs/page-description.md).
 See [Search and answer visibility](docs/search-visibility.md) for snippet boundaries,
 SEO extension ownership, and deployment checks for SEO, GEO, and AEO.
