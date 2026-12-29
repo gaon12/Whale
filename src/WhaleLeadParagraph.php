@@ -37,9 +37,15 @@ class WhaleLeadParagraph {
 
 	/** Paragraphs in tables, quotes, and navigation boxes have a different parent. */
 	private static function isArticleBlock( ?DOMNode $node ): bool {
-		return $node instanceof DOMElement && !$node->hasAttribute( 'about' ) &&
-			( ( $node->tagName === 'section' && $node->hasAttribute( 'data-mw-section-id' ) ) ||
-				self::hasClass( $node, [ 'mw-parser-output' ] ) );
+		if ( !$node instanceof DOMElement || $node->hasAttribute( 'about' ) ) {
+			return false;
+		}
+		// Whale wraps section content before the skin starts to build the page head.
+		if ( self::hasClass( $node, [ 'whale-section-body' ] ) ) {
+			return self::isArticleBlock( $node->parentNode );
+		}
+		return ( $node->tagName === 'section' && $node->hasAttribute( 'data-mw-section-id' ) ) ||
+			self::hasClass( $node, [ 'mw-parser-output' ] );
 	}
 
 	private static function readText( DOMNode $node ): string {

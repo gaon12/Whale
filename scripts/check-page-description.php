@@ -153,6 +153,9 @@ $section = static fn ( string $html ): string =>
 	'<div class="mw-parser-output"><section data-mw-section-id="0">' . $html . '</section></div>';
 foreach ( [
 	'heading' => $section( '<h2>개요</h2><p>' . $prose . '</p>' ),
+	'decorated section' => $section( '<h2>개요</h2><div class="whale-section-body"><p>' . $prose . '</p></div>' ),
+	'decorated template' => $section( '<div about="#mwt1"><div class="whale-section-body">' .
+		'<p>틀 안에서 만들어진 접기 상자의 문단은 설명문이 될 수 없다.</p></div></div><p>' . $prose . '</p>' ),
 	'template' => $section( '<div about="#mwt1"><p>펼치기 접기 단추가 들어 있는 둘러보기 상자의 긴 문장이다.</p></div>' .
 		'<p about="#mwt1">틀이 직접 만든 최상위 문단은 설명문이 될 수 없다.</p><p>' . $prose . '</p>' ),
 	'quote' => $section( '<blockquote><p>인용 상자 안에 들어 있는 문장은 설명문으로 고르지 않는다.</p></blockquote><p>' .

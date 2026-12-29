@@ -2,7 +2,7 @@
 
 Whale fills the `description` meta tag from the first prose paragraph of the
 rendered article. `WhaleLeadParagraph` accepts a paragraph only when it sits
-directly in an article section, was not produced by a template (Parsoid marks
+directly in an article section or its Whale folding body, was not produced by a template (Parsoid marks
 those nodes with `about`), and has at least 20 characters. It drops references,
 struck-out text, errors, styles, and links to missing templates, and skips raw
 TeX. Text in tables, quotes, and navigation boxes is not used. This works for
