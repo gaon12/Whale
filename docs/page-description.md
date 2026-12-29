@@ -1,6 +1,16 @@
 # Page descriptions
 
-Whale uses TextExtracts for the `description` meta tag. Enable the matching
+Whale fills the `description` meta tag from the first prose paragraph of the
+rendered article. `WhaleLeadParagraph` accepts a paragraph only when it sits
+directly in an article section, was not produced by a template (Parsoid marks
+those nodes with `about`), and has at least 20 characters. It drops references,
+struck-out text, errors, styles, and links to missing templates, and skips raw
+TeX. Text in tables, quotes, and navigation boxes is not used. This works for
+articles that start with a heading or a navigation box, where the lead extract is
+empty or holds only button labels. The HTML is already rendered for this reader,
+so no query or extra permission check is needed.
+
+When no such paragraph exists, Whale falls back to TextExtracts. Enable the matching
 MediaWiki release of the extension in `LocalSettings.php`:
 
 ```php
@@ -10,8 +20,7 @@ wfLoadExtension( 'TextExtracts' );
 TextExtracts provides the lead summary. Whale requests `exintro`, `explaintext`,
 `exchars=60`, and `exsectionformat=plain`, then normalizes whitespace and limits
 the result to 60 Unicode characters. The extension may return slightly more than
-the requested length. Whale does not parse wikitext or maintain its own HTML
-extractor. The description is plain text, escaped by MediaWiki when it writes the
+the requested length. Whale does not parse wikitext. The description is plain text, escaped by MediaWiki when it writes the
 meta tag.
 
 The query runs inside PHP with the current request context and reader permissions.
@@ -61,7 +70,8 @@ purge the affected page and verify the API result and final HTML; check the
 installed extension's cache behavior if the old result remains. Do not use the
 whole page's stripped HTML as a fallback, because that can include CSS or menus.
 
-Whale omits its description when TextExtracts is disabled or has no extract.
+Whale omits its description when there is no prose paragraph and TextExtracts is
+disabled or has no extract.
 It also skips missing and special pages, diffs, editor views, and old revision
 requests, because the query returns the current page. If ArticleMetaDescription,
 Description2, or WikiSEO is registered, that extension owns the description instead.

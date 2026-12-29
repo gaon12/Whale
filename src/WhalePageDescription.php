@@ -7,7 +7,7 @@ use MediaWiki\Output\OutputPage;
 use MediaWiki\Registration\ExtensionRegistry;
 use MediaWiki\Request\DerivativeRequest;
 
-/** Connect TextExtracts lead summaries to the page description. */
+/** Describe a page with its first prose paragraph or its TextExtracts lead. */
 class WhalePageDescription {
 	private const MAX_LENGTH = 60;
 	/** @var WeakMap<OutputPage, true>|null */
@@ -32,9 +32,7 @@ class WhalePageDescription {
 	public static function addToOutput( OutputPage $out ): void {
 		$registry = ExtensionRegistry::getInstance();
 		// Either extension owns its description. Do not emit a second one.
-		if ( class_exists( 'ArticleMetaDescription' ) || class_exists( 'Description2' ) ||
-			!$registry->isLoaded( 'TextExtracts' )
-		) {
+		if ( class_exists( 'ArticleMetaDescription' ) || class_exists( 'Description2' ) ) {
 			return;
 		}
 		foreach ( [ 'ArticleMetaDescription', 'Description2', 'WikiSEO' ] as $extension ) {
@@ -55,12 +53,22 @@ class WhalePageDescription {
 		) {
 			return;
 		}
-		// Empty extracts and failures must not trigger another query for the same output.
+		// Empty results and failures must not trigger another query for the same output.
 		$attempts = self::$attempts ??= new WeakMap();
 		if ( isset( $attempts[$out] ) ) {
 			return;
 		}
 		$attempts[$out] = true;
+
+		// The lead extract is empty before a first heading and can start with a navigation box.
+		$paragraph = WhaleLeadParagraph::find( $out->mBodytext );
+		if ( $paragraph !== null ) {
+			self::addDescription( $out, $paragraph );
+			return;
+		}
+		if ( !$registry->isLoaded( 'TextExtracts' ) ) {
+			return;
+		}
 
 		try {
 			$context = new DerivativeContext( $out->getContext() );
@@ -100,12 +108,16 @@ class WhalePageDescription {
 			if ( !is_string( $extract ) ) {
 				continue;
 			}
-			$text = trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $extract ) ?? '' );
-			$description = rtrim( mb_substr( $text, 0, self::MAX_LENGTH, 'UTF-8' ) );
-			if ( $description !== '' ) {
-				$out->addMeta( 'description', $description );
-			}
+			self::addDescription( $out, $extract );
 			return;
+		}
+	}
+
+	private static function addDescription( OutputPage $out, string $source ): void {
+		$text = trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $source ) ?? '' );
+		$description = rtrim( mb_substr( $text, 0, self::MAX_LENGTH, 'UTF-8' ) );
+		if ( $description !== '' ) {
+			$out->addMeta( 'description', $description );
 		}
 	}
 }

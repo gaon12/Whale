@@ -286,6 +286,7 @@
 		"WhaleNavbarParser": "src/WhaleNavbarParser.php",
 		"WhaleContributionGraph": "src/WhaleContributionGraph.php",
 		"WhaleArticleDecorator": "src/WhaleArticleDecorator.php",
+		"WhaleLeadParagraph": "src/WhaleLeadParagraph.php",
 		"WhalePageDescription": "src/WhalePageDescription.php",
 		"WhaleSocialMetadata": "src/WhaleSocialMetadata.php",
 		"WhaleMainPage": "src/WhaleMainPage.php",

@@ -3,6 +3,7 @@
 /** Check the TextExtracts metadata bridge without starting MediaWiki. */
 require_once __DIR__ . '/../tests/phpstan/mediawiki-stubs.php';
 require_once __DIR__ . '/../src/WhaleHooks.php';
+require_once __DIR__ . '/../src/WhaleLeadParagraph.php';
 require_once __DIR__ . '/../src/WhalePageDescription.php';
 
 use MediaWiki\Api\ApiMain;
@@ -85,6 +86,8 @@ WhalePageDescription::addToOutput( $out );
 if ( $out->meta !== [] || ApiMain::$testCalls !== 0 ) {
 	throw new RuntimeException( 'A disabled TextExtracts extension must not query or emit a raw HTML fallback.' );
 }
+// Each output is described at most once, so use a new one after the empty attempt.
+$out = clone $out;
 ExtensionRegistry::$testExtensions['TextExtracts'] = true;
 foreach ( [ 'ArticleMetaDescription', 'Description2', 'WikiSEO' ] as $extension ) {
 	ExtensionRegistry::$testExtensions[$extension] = true;
@@ -145,6 +148,33 @@ foreach ( [
 		throw new RuntimeException( 'Extract text must normalize spaces and preserve Unicode within 60 characters.' );
 	}
 }
+$prose = '이 문장은 문서의 첫 번째 본문 문단이며 설명문으로 쓰인다.';
+$section = static fn ( string $html ): string =>
+	'<div class="mw-parser-output"><section data-mw-section-id="0">' . $html . '</section></div>';
+foreach ( [
+	'heading' => $section( '<h2>개요</h2><p>' . $prose . '</p>' ),
+	'template' => $section( '<div about="#mwt1"><p>펼치기 접기 단추가 들어 있는 둘러보기 상자의 긴 문장이다.</p></div>' .
+		'<p about="#mwt1">틀이 직접 만든 최상위 문단은 설명문이 될 수 없다.</p><p>' . $prose . '</p>' ),
+	'quote' => $section( '<blockquote><p>인용 상자 안에 들어 있는 문장은 설명문으로 고르지 않는다.</p></blockquote><p>' .
+		$prose . '</p>' ),
+	'noise' => $section( '<p>짧은 문단</p><p>' . $prose .
+		'<sup class="mw-ref reference">[1]</sup><del>농담</del><style>.a{}</style></p>' ),
+	'missing template' => $section( '<p><a class="new" typeof="mw:Transclusion mw:LocalizedAttrs">' .
+		'틀:이름이 아주 길어서 최소 길이를 넘는 없는 정보상자 틀</a></p><p>' . $prose . '</p>' ),
+	'math' => $section( '<p>[math]\\displaystyle{ 0.123456789012345 }[/math]</p><p>' . $prose . '</p>' ),
+	'legacy' => '<div class="mw-parser-output"><p>' . $prose . '</p></div>',
+] as $case => $html ) {
+	$out = clone $out;
+	$out->meta = [];
+	$out->mBodytext = $html;
+	$calls = ApiMain::$testCalls;
+	WhalePageDescription::addToOutput( $out );
+	if ( $out->meta !== [ 'description' => [ $prose ] ] || ApiMain::$testCalls !== $calls ) {
+		throw new RuntimeException( "The first prose paragraph must be used without an extract query: $case." );
+	}
+}
+$out->mBodytext = '<style>CSS must never be used as a fallback.</style>';
+
 foreach ( [ null, [], [ 'query' => [ 'pages' => null ] ],
 	[ 'query' => [ 'pages' => [ 'invalid', [ 'missing' => true ], [ 'extract' => '' ] ] ] ],
 	[ 'query' => [ 'pages' => [ [ 'extract' => [ '*' => [] ] ] ] ] ],
