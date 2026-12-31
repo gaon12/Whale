@@ -578,7 +578,14 @@ class WhaleArticleDecorator {
 
 		$label = $dom->createElement( 'span' );
 		$label->setAttribute( 'class', 'mw-headline' );
+		$startMarker = null;
 		foreach ( iterator_to_array( $heading->childNodes ) as $child ) {
+			// DiscussionTools reads the heading ID from the parent of this marker.
+			// The ID is on the heading, so the marker must stay directly inside it.
+			if ( $child instanceof DOMElement && $child->hasAttribute( 'data-mw-comment-start' ) ) {
+				$startMarker = $child;
+				continue;
+			}
 			if ( $child instanceof DOMElement && (
 				self::hasClass( $child, 'mw-editsection' ) ||
 				self::hasClass( $child, 'whale-section-toggle' ) ||
@@ -588,7 +595,7 @@ class WhaleArticleDecorator {
 			}
 			$label->appendChild( $child );
 		}
-		$heading->insertBefore( $label, $heading->firstChild );
+		$heading->insertBefore( $label, $startMarker ? $startMarker->nextSibling : $heading->firstChild );
 	}
 
 	private static function getHeadingLabelNode( DOMElement $heading ): DOMElement {

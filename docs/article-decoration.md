@@ -102,6 +102,11 @@ cannot find its tags, and the reply buttons are missing. Whale hides the prefix
 before parsing and restores it after serializing. `composer test:sections`
 checks that these tags survive decoration.
 
+DiscussionTools also puts an empty `span[data-mw-comment-start]` in each topic
+heading. It reads the heading ID from the parent of this span. Whale keeps the
+span directly inside the heading, before the `mw-headline` label. If the span
+moves into the label, clicking a reply button shows a "comment not found" error.
+
 ## Reusing decorated HTML
 
 The [`OutputPageBeforeHTML` result](https://www.mediawiki.org/wiki/Manual:Hooks/OutputPageBeforeHTML)

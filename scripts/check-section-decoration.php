@@ -263,3 +263,17 @@ if ( !str_contains( $output, $placeholders ) || !str_contains( $output, 'whale-s
 	fwrite( STDERR, "Section decoration must keep temporary extension tags unchanged.\n" );
 	exit( 1 );
 }
+
+// DiscussionTools finds the topic ID through the parent of the start marker.
+$startMarker = '<span data-mw-comment-start="" id="h-topic"></span>';
+$output = WhaleArticleDecorator::decorateArticleHtml(
+	'<div class="mw-heading mw-heading2"><h2 id="topic">' . $startMarker .
+		'Topic<span data-mw-comment-end="h-topic"></span></h2></div><p>Comment</p>',
+	'all',
+	'default',
+	true
+);
+if ( !preg_match( '~<h2 id="topic"[^>]*>' . preg_quote( $startMarker, '~' ) . '<span class="mw-headline">~', $output ) ) {
+	fwrite( STDERR, "The topic start marker must stay directly inside its heading, before the label.\n" );
+	exit( 1 );
+}
