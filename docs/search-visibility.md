@@ -92,7 +92,8 @@ skipped views, Unicode text, configured URLs, malformed images, and credentials.
 
 Whale uses MediaWiki's configured public URL for its canonical fallback. No
 site-specific domain or extra settings file is needed. `og:url` helps sharing
-previews but does not replace `<link rel="canonical">`. Inspect the final head
+previews but does not replace `<link rel="canonical">`. When a redirect points to a
+section, `og:url` leaves out the `#section` part. Inspect the final head
 to confirm there is exactly one canonical link on a normal article. Sites that
 already enable the [core canonical setting](https://www.mediawiki.org/wiki/Manual:$wgEnableCanonicalServerLink)
 keep core handling of page URLs, actions, and language variants.

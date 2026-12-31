@@ -208,6 +208,13 @@ $tags = array_column( $out->meta, 1, 0 );
 if ( $tags['og:title'] !== 'Example Wiki' || $tags['og:url'] !== $out->canonical ) {
 	throw new RuntimeException( 'Use the site name for the main page and honor an explicit canonical URL.' );
 }
+$out->meta = [];
+$out->canonical = 'https://wiki.example/wiki/Canonical#Section';
+WhaleSocialMetadata::addToOutput( $out, $config );
+if ( array_column( $out->meta, 1, 0 )['og:url'] !== 'https://wiki.example/wiki/Canonical' ) {
+	throw new RuntimeException( 'The shared page address must not include a section from a redirect.' );
+}
+$out->canonical = 'https://wiki.example/wiki/Canonical';
 foreach ( [
 	[ '/custom.png', 'https://wiki.example/custom.png' ],
 	[ '//cdn.example/image.png', 'https://cdn.example/image.png' ],

@@ -25,7 +25,9 @@ class WhaleSocialMetadata {
 		$siteName = $config->get( 'Sitename' );
 		$siteName = is_string( $siteName ) ? $siteName : '';
 		$canonical = $out->getCanonicalUrl();
-		$url = self::absoluteHttpUrl( is_string( $canonical ) ? $canonical : $title->getCanonicalURL() );
+		// A redirect to a section adds "#section". The page address must not include it.
+		$pageUrl = explode( '#', is_string( $canonical ) ? $canonical : $title->getCanonicalURL(), 2 )[0];
+		$url = self::absoluteHttpUrl( $pageUrl );
 		if ( $canonical === false && $url !== null &&
 			$config->get( 'WhaleEnableCanonicalLink' ) !== false &&
 			!$config->get( 'EnableCanonicalServerLink' ) && !self::hasCanonicalLink( $out )
