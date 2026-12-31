@@ -90,6 +90,18 @@ fixtures and exercise parent and child folding independently.
 Run `heading-wrapping.spec.mjs` for long Korean titles, inline links, deep section
 numbers, narrow screens, and copy controls in both parser formats.
 
+## Temporary tags from extensions
+
+Some extensions put temporary tags such as `<mw:dt-replybuttonscontent>` in the
+page and replace them with real controls later. DiscussionTools does this for
+its reply buttons. MediaWiki runs Whale's hook before DiscussionTools, even when
+DiscussionTools is loaded first in `LocalSettings.php`.
+
+The PHP HTML parser drops the `mw:` part of these tag names. DiscussionTools then
+cannot find its tags, and the reply buttons are missing. Whale hides the prefix
+before parsing and restores it after serializing. `composer test:sections`
+checks that these tags survive decoration.
+
 ## Reusing decorated HTML
 
 The [`OutputPageBeforeHTML` result](https://www.mediawiki.org/wiki/Manual:Hooks/OutputPageBeforeHTML)

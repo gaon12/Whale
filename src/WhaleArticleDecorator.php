@@ -8,6 +8,7 @@ class WhaleArticleDecorator {
 	public const FOLDING_MODE_DEFAULT = 'default';
 	public const FOLDING_MODE_OPEN = 'open';
 	public const FOLDING_MODE_OFF = 'off';
+	private const TAG_PREFIX_MARKER = 'whale-kept-mw-prefix-';
 
 	public static function normalizeSectionMode( mixed $sectionMode ): string {
 		if ( in_array( $sectionMode, [
@@ -675,15 +676,27 @@ class WhaleArticleDecorator {
 		return null;
 	}
 
+	/**
+	 * Parse an HTML fragment, let the callback change it, and return the new HTML.
+	 *
+	 * Extensions such as DiscussionTools leave temporary tags like <mw:dt-...> in
+	 * the page and replace them after Whale runs. The PHP HTML parser drops the
+	 * "mw:" part, so hide it during parsing and put it back afterwards.
+	 */
 	private static function withHtmlFragment( string $html, callable $callback ): string {
 		if ( $html === '' || !class_exists( DOMDocument::class ) ) {
 			return $html;
 		}
 
+		$parserHtml = str_replace(
+			[ '<mw:', '</mw:' ],
+			[ '<' . self::TAG_PREFIX_MARKER, '</' . self::TAG_PREFIX_MARKER ],
+			$html
+		);
 		$dom = new DOMDocument();
 		$previous = libxml_use_internal_errors( true );
 		$loaded = $dom->loadHTML(
-			'<?xml encoding="utf-8" ?><div id="whale-fragment-root">' . $html . '</div>',
+			'<?xml encoding="utf-8" ?><div id="whale-fragment-root">' . $parserHtml . '</div>',
 			LIBXML_HTML_NODEFDTD | LIBXML_HTML_NOIMPLIED
 		);
 		libxml_clear_errors();
@@ -705,6 +718,7 @@ class WhaleArticleDecorator {
 		if ( $result === false ) {
 			return $html;
 		}
+		$result = str_replace( self::TAG_PREFIX_MARKER, 'mw:', $result );
 		$start = strpos( $result, '>' );
 		return $start === false ? $html : substr( $result, $start + 1, -strlen( '</div>' ) );
 	}

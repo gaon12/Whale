@@ -247,3 +247,19 @@ foreach ( [
 		exit( 1 );
 	}
 }
+
+// DiscussionTools replaces these temporary tags after Whale decorates the page.
+$placeholders = '<mw:dt-replybuttonscontent></mw:dt-replybuttonscontent>' .
+	'<mw:dt-ellipsisbutton data=\'{"id":"c-답글"}\'></mw:dt-ellipsisbutton>';
+$output = WhaleArticleDecorator::decorateArticleHtml(
+	'<h2 id="topic">Topic</h2><p>Comment ' . $placeholders . '</p>',
+	'all',
+	'default',
+	false
+);
+if ( !str_contains( $output, $placeholders ) || !str_contains( $output, 'whale-section-toggle' ) ||
+	str_contains( $output, 'whale-kept-mw-prefix' )
+) {
+	fwrite( STDERR, "Section decoration must keep temporary extension tags unchanged.\n" );
+	exit( 1 );
+}
