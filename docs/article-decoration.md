@@ -107,6 +107,10 @@ heading. It reads the heading ID from the parent of this span. Whale keeps the
 span directly inside the heading, before the `mw-headline` label. If the span
 moves into the label, clicking a reply button shows a "comment not found" error.
 
+`less/extensions/DiscussionTools.less` puts the topic details (latest comment,
+comment count, and number of people) on a separate line in small text. MediaWiki
+loads this file only on pages that use DiscussionTools.
+
 ## Reusing decorated HTML
 
 The [`OutputPageBeforeHTML` result](https://www.mediawiki.org/wiki/Manual:Hooks/OutputPageBeforeHTML)

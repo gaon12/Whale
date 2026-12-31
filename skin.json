@@ -270,6 +270,7 @@
 	"ResourceModuleSkinStyles": {
 		"whale": {
 			"+ext.relatedArticles.readMore": "less/extensions/RelatedArticles.less",
+			"+ext.discussionTools.init.styles": "less/extensions/DiscussionTools.less",
 			"+ext.echo.ui": "less/extensions/Echo.less",
 			"+mediawiki.action.view.filepage": "less/skinStyles/mediawiki.action.view.filepage.less",
 			"+mediawiki.special.preferences.styles": "less/skinStyles/mediawiki.special.preferences.styles.less"
